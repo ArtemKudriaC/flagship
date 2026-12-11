@@ -1,0 +1,19 @@
+{
+  "asks": {
+    "$set": {
+      "ai-core:SQ-224": {
+        "id": "ai-core:SQ-224",
+        "project": "ai-core",
+        "kind": "approve",
+        "title": "SQ-224 merged",
+        "detail": "",
+        "card": "SQ-224",
+        "options": [],
+        "risk": "low",
+        "createdAt": "2026-12-11T11:41:00Z",
+        "status": "approved",
+        "actions": []
+      }
+    }
+  }
+}

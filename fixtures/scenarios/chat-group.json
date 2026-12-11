@@ -1,0 +1,121 @@
+{
+  "threads": {
+    "group-launch": {
+      "title": "release",
+      "members": [
+        "ai-core",
+        "sermon-clipper",
+        "zami"
+      ],
+      "defaultResponder": "ai-core",
+      "unread": 0
+    },
+    "lead-ai-core": {
+      "updatedAt": "2026-12-11T12:41:00Z"
+    },
+    "lead-sermon-clipper": {
+      "updatedAt": "2026-12-11T12:40:00Z"
+    },
+    "lead-zami": {
+      "updatedAt": "2026-12-11T12:39:00Z"
+    },
+    "lead-ksefdesk-backend": {
+      "updatedAt": "2026-12-11T12:30:00Z"
+    },
+    "topic-release-plan": {
+      "updatedAt": "2026-12-11T12:41:00Z"
+    },
+    "topic-vat": {
+      "updatedAt": "2026-12-11T12:40:00Z"
+    },
+    "topic-bench": null,
+    "archived-1": {
+      "id": "archived-1",
+      "kind": "topic",
+      "project": "ai-core",
+      "title": "old topic 1",
+      "members": [],
+      "archived": true,
+      "unread": 0,
+      "updatedAt": "2026-11-20T10:00:00Z"
+    },
+    "archived-2": {
+      "id": "archived-2",
+      "kind": "topic",
+      "project": "ai-core",
+      "title": "old topic 2",
+      "members": [],
+      "archived": true,
+      "unread": 0,
+      "updatedAt": "2026-11-20T10:00:00Z"
+    },
+    "archived-3": {
+      "id": "archived-3",
+      "kind": "topic",
+      "project": "ai-core",
+      "title": "old topic 3",
+      "members": [],
+      "archived": true,
+      "unread": 0,
+      "updatedAt": "2026-11-20T10:00:00Z"
+    }
+  },
+  "messages": {
+    "group-launch": {
+      "m1": {
+        "id": "m1",
+        "n": 1,
+        "ts": "2026-12-11T10:02:00Z",
+        "author": "owner",
+        "text": "What still blocks Friday's release?",
+        "attachments": [],
+        "cards": []
+      },
+      "m2": {
+        "id": "m2",
+        "n": 2,
+        "ts": "2026-12-11T10:03:00Z",
+        "author": "lead:ai-core",
+        "text": "SQ-229 waits for your approval. Everything else in ai-core is merged.",
+        "attachments": [],
+        "cards": []
+      },
+      "m3": {
+        "id": "m3",
+        "n": 3,
+        "ts": "2026-12-11T10:05:00Z",
+        "author": "owner",
+        "text": "@zami lead is the VAT line in?",
+        "attachments": [],
+        "cards": []
+      },
+      "m4": {
+        "id": "m4",
+        "n": 4,
+        "ts": "2026-12-11T10:06:00Z",
+        "author": "lead:zami",
+        "text": "Not yet. ZM-88 needs a Stripe test key, then it takes about 40 minutes.",
+        "attachments": [],
+        "cards": []
+      },
+      "m5": {
+        "id": "m5",
+        "n": 5,
+        "ts": "2026-12-11T10:08:00Z",
+        "author": "owner",
+        "text": "@all post one line each when your part is merged.",
+        "attachments": [],
+        "cards": []
+      },
+      "m6": {
+        "id": "m6",
+        "n": 6,
+        "ts": "2026-12-11T10:09:00Z",
+        "author": "lead:sermon-clipper",
+        "text": "SC-55 waits for you, it runs in production. The rest is merged.",
+        "attachments": [],
+        "cards": []
+      }
+    }
+  }
+}

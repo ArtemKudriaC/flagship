@@ -1,0 +1,140 @@
+{
+  "asks": {
+    "ai-core:SQ-229": {
+      "title": "The cleanup fix works, but it changes the file that tests it. Review it before it merges?",
+      "detail": "Squad now stops the processes a card's tests leave running. A change to its own test file always waits for you.",
+      "createdAt": "2026-12-11T12:31:00Z",
+      "view": {
+        "row": "Review the cleanup fix before it merges",
+        "age": "12m",
+        "pr": {
+          "label": "PR 263 on GitHub",
+          "url": "https://github.com/"
+        },
+        "checks": [
+          {
+            "text": "A card still ends done when its tests leave a process running",
+            "state": "met"
+          },
+          {
+            "text": "Squad stops only the processes it started",
+            "state": "met"
+          },
+          {
+            "text": "Every existing card ends the same way",
+            "state": "met",
+            "note": "58 of 58 tests"
+          },
+          {
+            "text": "No new dependency",
+            "state": "met"
+          },
+          {
+            "text": "The change stays under 120 lines",
+            "state": "met",
+            "note": "59 lines"
+          }
+        ],
+        "files": [
+          {
+            "path": "bin/drain",
+            "delta": "+21 −6"
+          },
+          {
+            "path": "bin/squad-host-check",
+            "delta": "+18 −3"
+          },
+          {
+            "path": "tests/test_drain_reap.py",
+            "delta": "+9 −2"
+          }
+        ],
+        "diff": {
+          "file": "bin/drain",
+          "range": "lines 212 to 236",
+          "lines": [
+            {
+              "kind": "ctx",
+              "text": "    def finish(card, run):"
+            },
+            {
+              "kind": "ctx",
+              "text": "        result = run.wait()"
+            },
+            {
+              "kind": "add",
+              "text": "+       for proc in run.children(started_by=SQUAD):"
+            },
+            {
+              "kind": "add",
+              "text": "+           proc.terminate(grace=5)"
+            },
+            {
+              "kind": "add",
+              "text": "+       log.event(\"reaped\", card=card.id, n=len(run.children()))"
+            },
+            {
+              "kind": "del",
+              "text": "-       run.leave_running()"
+            },
+            {
+              "kind": "ctx",
+              "text": "        return verdict(card, result)"
+            }
+          ]
+        }
+      }
+    },
+    "sermon-clipper:SC-55": {
+      "createdAt": "2026-12-11T12:18:00Z",
+      "view": {
+        "row": "Captions are ready to merge, high risk",
+        "age": "25m"
+      }
+    },
+    "zami:q1": {
+      "kind": "secret",
+      "title": "The zami lead needs a Stripe test key",
+      "detail": "ZM-88 adds the VAT line to invoices. Its tests call Stripe in test mode.",
+      "card": "ZM-88",
+      "options": [],
+      "actions": [],
+      "risk": "low",
+      "createdAt": "2026-12-11T12:02:00Z",
+      "view": {
+        "row": "The lead needs a Stripe test key",
+        "age": "41m",
+        "secret": {
+          "project": "zami",
+          "name": "STRIPE_TEST_KEY"
+        }
+      }
+    },
+    "ksefdesk-backend:KSF-72": {
+      "createdAt": "2026-12-11T11:43:00Z",
+      "view": {
+        "row": "Ivan P. still asks for changes after 2 rounds",
+        "age": "1h"
+      }
+    },
+    "ai-core:SQ-226": {
+      "kind": "question",
+      "title": "Which repos should the nightly bench run on?",
+      "detail": "The card says three repos. These three are onboarded and have tests: ksefdesk-backend, zami, sermon-clipper.",
+      "card": "AIC-433",
+      "options": [
+        "Those three",
+        "Only ksefdesk-backend and zami"
+      ],
+      "default": "Those three",
+      "actions": [],
+      "risk": "low",
+      "createdAt": "2026-12-11T10:43:00Z",
+      "view": {
+        "row": "AIC-433: which repos does the nightly bench use?",
+        "age": "2h",
+        "waiting": 4
+      }
+    }
+  }
+}
