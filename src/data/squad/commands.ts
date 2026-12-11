@@ -8,6 +8,7 @@ import { askId } from '../areas/shared'
 import { fail, SourceError, type DataArea, type SquadCtx, type SquadHandler } from '../source'
 import type { AppState } from './appstate'
 import { planOpen, type OpenMode } from './attach'
+import { checkServer, type Machines } from './machine'
 import { modelAlias, type Refs } from './map'
 import { NOT_SERVED_TEXT, pairThisMac } from './remote'
 import { isTimeout, SLOW_TIMEOUT, type Exec, type Squad } from './runner'
@@ -23,6 +24,7 @@ export interface RealCtx extends SquadCtx {
   host: Host
   exec: Exec
   remote: () => boolean
+  switchMachine(change: (m: Machines) => void): Promise<void>
   root: string
   userData: string
   setFolder(key: string, info: FolderInfo): void
@@ -255,8 +257,11 @@ const handlers: Partial<Record<CommandName, Handler>> = {
     await c.squad(['card', 'edit', ref.project, ref.key, '--after', names.join(','), '--json'])
   },
   'card.sendToMachine': async () => fail('only-this-mac', ONLY_THIS_MAC, 'card.sendToMachine'),
-  'machine.switch': async () => fail('only-this-mac', ONLY_THIS_MAC, 'machine.switch'),
-  'machine.connect': async () => fail('only-this-mac', ONLY_THIS_MAC, 'machine.connect'),
+  'machine.switch': async ({ id }, c) => c.switchMachine((m) => m.use(id)),
+  'machine.connect': async ({ host, user }, c) => {
+    const server = checkServer(host, user)
+    await c.switchMachine((m) => m.connect(server))
+  },
   'remote.pair': async ({ name }, c) => {
     if (!c.snap.settings.remote?.on) fail('invalid-command', 'This Mac is not set to work with a server', 'remote.pair')
     c.setLive(['settings', 'remote', 'pairCommand'], await pairThisMac(c.squad, name))

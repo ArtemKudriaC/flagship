@@ -45,6 +45,8 @@ export interface Input {
   drafts: Map<string, Raw>
   app: { discardedDrafts: string[]; editedDrafts: string[]; chiefStarts: { id: string; ts: string }[]; proposals: Record<string, string>; settings: Record<string, unknown>; marks?: Record<string, number>; dismissedAsks?: string[]; deletedThreads?: string[]; hiddenAt?: Record<string, string> }
   now: number
+  remote?: boolean
+  leadStates?: Map<string, Lead['state']>
 }
 
 export interface Refs {
@@ -118,10 +120,19 @@ const workerState = (w: Raw | undefined, held: Raw | undefined, after: boolean):
   }
 }
 
-function leadOf(l: Raw, id: string, st: { asks: number; cap: number }, cfg: Raw | undefined, model: Raw | undefined): Lead {
+const LEAD_NULLS = ['pid', 'status', 'alive', 'login', 'since']
+
+export function leadUnknown(l: Raw, row: Raw | undefined): boolean {
+  if (l.alive !== null || l.since != null || l.session === null) return false
+  const lead = row?.status?.lead
+  return !lead || LEAD_NULLS.every((k) => lead[k] == null)
+}
+
+function leadOf(l: Raw, id: string, st: { asks: number; cap: number; unknown?: Lead['state'] | 'none' }, cfg: Raw | undefined, model: Raw | undefined): Lead {
   const alive = l.alive === true
   const working = Boolean(l.now?.text) || (l.workers_running ?? 0) > 0
-  const state: Lead['state'] = alive ? (st.asks ? 'waiting' : working ? 'working' : 'idle') : l.asleep ? 'asleep' : 'stopped'
+  const known: Lead['state'] = alive ? (st.asks ? 'waiting' : working ? 'working' : 'idle') : l.asleep ? 'asleep' : 'stopped'
+  const state: Lead['state'] = st.unknown ? (st.unknown === 'none' || st.unknown === 'stopped' ? 'asleep' : st.unknown) : known
   const ICONS: Record<Lead['state'], { icon: LeadIcon; text: string }> = {
     working: { icon: 'working', text: 'Working' },
     waiting: { icon: 'question', text: `${st.asks} waiting for you` },
@@ -326,7 +337,13 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
       plan: { perDay: 0, mainGreen: true },
     }
     s.projects[id] = project
-    s.leads[id] = leadOf(l, id, { asks: openByProject.get(id) ?? 0, cap }, input.configs.get(id), input.models.get(id))
+    s.leads[id] = leadOf(
+      l,
+      id,
+      { asks: openByProject.get(id) ?? 0, cap, unknown: input.remote && leadUnknown(l, rowOf.get(id)) ? input.leadStates?.get(id) ?? 'none' : undefined },
+      input.configs.get(id),
+      input.models.get(id),
+    )
   })
   input.archivedProjects.forEach((a, i) => {
     if (s.projects[a.id]) return

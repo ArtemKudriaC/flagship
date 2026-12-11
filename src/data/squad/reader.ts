@@ -5,7 +5,7 @@ import { buildSnapshot, legacyRaw, type Input, type Raw, type RawEvent, type Ref
 import type { AppState } from './appstate'
 import { isUnreachable } from './remote'
 import type { Squad } from './runner'
-import type { Snapshot } from '../../shared/contract'
+import type { Lead, Snapshot } from '../../shared/contract'
 
 const TAIL_BYTES = 512 * 1024
 const CARD_TAIL_BYTES = 64 * 1024
@@ -84,6 +84,7 @@ export class Reader {
   private queueAt = 0
   private remote = false
   private seen = ''
+  private leadStates = new Map<string, Lead['state']>()
   refs: Refs = { cards: new Map(), threads: new Map(), leadThreads: new Map() }
 
   constructor(private squad: Squad, private root: string, private app: AppState) {}
@@ -92,6 +93,7 @@ export class Reader {
     if (this.remote === on) return
     this.remote = on
     this.seen = ''
+    this.leadStates.clear()
     this.tells.clear()
     this.models.clear()
     this.cardEvents.clear()
@@ -351,9 +353,12 @@ export class Reader {
       drafts: this.drafts,
       app: this.app.value,
       now: Date.now(),
+      remote: this.remote,
+      leadStates: this.leadStates,
     }
     const { snap, refs } = buildSnapshot(input, this.root)
     this.refs = refs
+    this.leadStates = new Map(Object.values(snap.leads).map((l) => [l.project, l.state]))
     if (refs.marksChanged) this.app.update(() => {})
     return snap
   }

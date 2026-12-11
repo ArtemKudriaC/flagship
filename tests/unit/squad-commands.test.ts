@@ -103,8 +103,8 @@ const refused: [CommandName, Record<string, unknown>, string][] = [
   ['archive.restore', { kind: 'card', id: 'z' }, 'missing-squad-command'],
   ['archive.delete', { kind: 'thread', id: 'team' }, 'missing-squad-command'],
   ['chief.send', { text: 'look', attachments: [{ path: '/tmp/a' }] }, 'missing-squad-command'],
-  ['machine.switch', { id: 'mac' }, 'only-this-mac'],
-  ['machine.connect', { host: 'box' }, 'only-this-mac'],
+  ['machine.switch', { id: 'nobody@nowhere' }, 'not-found'],
+  ['machine.connect', { host: '-oProxyCommand=x' }, 'invalid-command'],
   ['card.sendToMachine', { key: 'a', machine: 'box' }, 'only-this-mac'],
   ['team.invite', { name: 'Ann' }, 'failed'],
   ['card.create', { project: 'app', title: 'x', effort: 'huge' }, 'invalid-command'],
@@ -125,8 +125,8 @@ for (const [name, args, code] of refused) {
 
 test('only-this-mac carries exactly the agreed words', async () => {
   const s = stub()
-  for (const name of ['machine.switch', 'machine.connect', 'card.sendToMachine'] as const) {
-    await assert.rejects(s.run({ name, args: { id: 'x', host: 'x', key: 'a', machine: 'x' } }), (e: unknown) => e instanceof SourceError && e.error.message === 'Only this Mac for now')
+  for (const name of ['card.sendToMachine'] as const) {
+    await assert.rejects(s.run({ name, args: { key: 'a', machine: 'x' } }), (e: unknown) => e instanceof SourceError && e.error.message === 'Only this Mac for now')
   }
 })
 

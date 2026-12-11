@@ -92,13 +92,16 @@ export function explain(args: string[], e: unknown): SourceError {
   return new SourceError({ code: 'failed', message: text.slice(0, 400) || `squad ${args[0]} failed` })
 }
 
-export function makeSquad(bin: string, root: string, exec: Exec = nodeExec, base: NodeJS.ProcessEnv = process.env, remote: () => boolean = () => false): Squad {
+export function makeSquad(bin: string, root: string, exec: Exec = nodeExec, base: NodeJS.ProcessEnv = process.env, remote: () => boolean = () => false, machine: () => string | undefined = () => undefined): Squad {
   return async (args, opts = {}) => {
     if (remote()) refuseAttachments(args)
+    const env = ownerEnv(base, root)
+    const file = machine()
+    if (file) env.SQUAD_MACHINE = file
     try {
       const { stdout } = await exec(bin, args, {
         cwd: root,
-        env: ownerEnv(base, root),
+        env,
         timeout: opts.timeout ?? DEFAULT_TIMEOUT,
         maxBuffer: 64e6,
         input: opts.input,

@@ -4,6 +4,7 @@ import path from 'node:path'
 import { areas } from '../../src/data/areas'
 import type { Snapshot } from '../../src/shared/contract'
 import { AppState } from '../../src/data/squad/appstate'
+import { Machines } from '../../src/data/squad/machine'
 import { realHandlers, type RealCtx } from '../../src/data/squad/commands'
 import { buildSnapshot, type Input, type Raw } from '../../src/data/squad/map'
 import { makeSquad, type Exec, type ExecOptions } from '../../src/data/squad/runner'
@@ -129,6 +130,8 @@ export function stub(reply: (args: string[]) => string = () => '{}', remote = fa
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'flagship-unit-'))
   const { snap, refs } = build()
   let n = 0
+  const app = new AppState(dir)
+  const machines = new Machines(app, dir, path.join(dir, 'owner-machine.yaml'))
   const ctx: RealCtx = {
     snap,
     refs,
@@ -137,7 +140,8 @@ export function stub(reply: (args: string[]) => string = () => '{}', remote = fa
     remote: () => remote,
     root: '/root',
     userData: dir,
-    app: new AppState(dir),
+    app,
+    switchMachine: async (change) => change(machines),
     host: { open: async (file, mode) => void opened.push({ file, mode }) },
     setFolder: (key, info) => void (snap.folders[key] = info),
     setLive: (p, value) => {
