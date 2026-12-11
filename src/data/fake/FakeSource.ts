@@ -52,7 +52,7 @@ export class FakeSource implements Source {
     else {
       if (this.root) fs.rmSync(this.root, { recursive: true, force: true })
       this.root = fs.mkdtempSync(path.join(os.tmpdir(), 'flagship-fake-'))
-      fs.cpSync(this.opts.fixtures, this.root, { recursive: true })
+      if (fs.existsSync(this.opts.fixtures)) fs.cpSync(this.opts.fixtures, this.root, { recursive: true })
     }
     this.model = emptySnapshot()
     this.view = this.model

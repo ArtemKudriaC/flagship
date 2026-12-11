@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Connection } from '../../../shared/contract'
 import type { RestSettings } from '../../../shared/contract-rest'
 import { href, setQuery } from '../../router'
@@ -7,6 +7,7 @@ import { dispatch, set, useStore } from '../../store'
 import { Avatar, Button, Modal, Segmented, Switch } from '../../ui'
 import { BrandIcon, type BrandKind } from './brands'
 import { Chevron, RestHeader } from './common'
+import { checkForUpdates, installUpdate, updateValue, useUpdates, wireUpdates } from './updates'
 
 const KINDS: { kind: BrandKind; name: string; connected: string; none: string }[] = [
   { kind: 'claude', name: 'Claude Code', connected: 'signed in, runs leads and workers', none: 'runs leads and workers' },
@@ -150,6 +151,23 @@ function TeamSection() {
   )
 }
 
+function UpdatesRow() {
+  const u = useUpdates()
+  useEffect(wireUpdates, [])
+  const busy = u.status === 'checking' || u.status === 'available' || u.status === 'downloading'
+  return (
+    <div className="rrow" data-testid="updates-row">
+      <span className="rrow__label">Updates</span>
+      <span style={{ flex: 1 }} data-testid="updates-value" data-state={u.status}>{updateValue(u)}</span>
+      {u.status === 'ready' ? (
+        <Button variant="primary" data-testid="updates-restart" onClick={installUpdate}>Restart to update</Button>
+      ) : (
+        <Button data-testid="updates-check" disabled={busy} onClick={checkForUpdates}>{u.status === 'checking' ? 'Checking' : 'Check for updates'}</Button>
+      )}
+    </div>
+  )
+}
+
 function ThisMac() {
   const mac = useStore((s) => s.snap.settings.thisMac)
   const days = useStore((s) => s.snap.settings.archiveAfterDays)
@@ -190,6 +208,7 @@ function ThisMac() {
           onChange={(v) => void dispatch('settings.set', { key: 'pushToPhone', value: v }, () => [set(['settings', 'pushToPhone'], v)])}
         />
       </div>
+      <UpdatesRow />
     </section>
   )
 }

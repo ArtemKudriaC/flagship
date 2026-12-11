@@ -57,6 +57,12 @@ export const boards: BoardSpec[] = [
     controls: [...rail(), ...settingsControls('connect')],
   },
   {
+    board: 'Settings+updates',
+    route: '#/settings',
+    scenario: 'rest-settings',
+    controls: [{ testid: 'updates-check', expect: 'state:[data-testid=updates-value][data-state=none]' }],
+  },
+  {
     board: 'Limits',
     route: '#/limits',
     scenario: 'rest-limits',
