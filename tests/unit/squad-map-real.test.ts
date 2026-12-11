@@ -164,9 +164,26 @@ test('a stuck ask that only starts like a queue line stays in the inbox', () => 
 
 test('ten lost cards beside cards that ran here are real failures, not missing history', () => {
   const { i, row } = real()
-  for (let n = 0; n < 12; n++) row.status.workers.push({ key: `lost${n}`, status: 'orphaned' })
+  for (let n = 0; n < 12; n++) row.status.workers.push({ key: `lost${n}`, status: 'orphaned', started: T, session: 's' })
   row.status.workers.push({ key: 'ran', status: 'merged' })
   assert.notEqual(buildSnapshot(i, '/root').snap.projects.app.noHistory, true)
+})
+
+test('cards that ran on another Mac leave the board even beside cards that ran here', () => {
+  const { i, row } = real()
+  const list = i.cardLists.get('app')!
+  for (let n = 0; n < 12; n++) {
+    row.status.workers.push({ key: `far${n}`, status: 'orphaned', started: null, session: null, task_id: null })
+    row.cards.push({ key: `far${n}`, fields: { title: `far${n}` } })
+    list.push({ key: `far${n}`, archived: false, fields: { title: `far${n}` }, body: '' })
+  }
+  row.status.workers.push({ key: 'crashed', status: 'orphaned', started: T, session: 's' })
+  row.cards.push({ key: 'crashed', fields: { title: 'crashed' } })
+  list.push({ key: 'crashed', archived: false, fields: { title: 'crashed' }, body: '' })
+  const { snap } = buildSnapshot(i, '/root')
+  assert.equal(snap.projects.app.noHistory, true)
+  assert.equal(snap.cards.far3.state, 'archived')
+  assert.equal(snap.cards.crashed.state, 'failed')
 })
 
 test('a deleted chat comes back when someone writes in it afterwards', () => {

@@ -346,6 +346,8 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
   const keyFor = new Map<string, string>()
   const taken = new Set<string>()
   const live = (id: string) => (id.includes('/') ? id.split('/').pop() ?? id : id)
+  const neverRanHere = (w: Raw): boolean => w.status === 'orphaned' && !w.started && !w.session && !w.task_id
+  const strangers = projectRows.reduce((n, p) => n + ((p.status?.workers ?? []) as Raw[]).filter(neverRanHere).length, 0)
   for (const id of Object.keys(s.projects)) {
     if (s.projects[id].archived) continue
     const row = rowOf.get(id) ?? {}
@@ -363,8 +365,8 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
     if (s.projects[id].archived) continue
     const row = rowOf.get(id) ?? {}
     const workers = new Map<string, Raw>(((row.status?.workers ?? []) as Raw[]).map((w) => [String(w.key), w]))
-    const orphaned = [...workers.values()].filter((w) => w.status === 'orphaned')
-    const noHistory = orphaned.length >= NO_HISTORY_MIN && orphaned.length === workers.size
+    const orphaned = strangers >= NO_HISTORY_MIN ? [...workers.values()].filter(neverRanHere) : []
+    const noHistory = orphaned.length > 0
     if (noHistory) {
       s.projects[id].noHistory = true
       for (const w of orphaned) delete s.asks[`${id}:orphan-${w.key}`]
@@ -383,7 +385,7 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
       const stateInfo = archived ? { state: 'archived' as CardState, blocker: 'ready' as Blocker } : workerState(w, heldBy.get(real), deps.length > 0 && !deps.every((d) => s.cards[d]?.state === 'done'))
       const events = input.cardEvents.get(`${id}/${real}`) ?? []
       const closing = [...events].sort((a, b) => b.n - a.n).find((e) => e.type === 'decision' || e.type === 'outcome')
-      if (noHistory && w?.status === 'orphaned' && stateInfo.state === 'failed') stateInfo.state = 'archived'
+      if (noHistory && w && neverRanHere(w) && stateInfo.state === 'failed') stateInfo.state = 'archived'
       if (stateInfo.state === 'failed' && closing?.type === 'decision' && /^merged\b/i.test(String(closing.text ?? ''))) stateInfo.state = 'done'
       const card: Card = {
         key,
