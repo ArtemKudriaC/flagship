@@ -1,0 +1,43 @@
+import { useMemo } from 'react'
+import type { Lead, Project } from '../../../shared/contract'
+import { dispatch, set, useStore } from '../../store'
+import { ChatMessage, Composer } from '../../ui'
+
+export function LeadPanel({ project, lead }: { project: Project; lead: Lead }) {
+  const thread = `lead-${project.id}`
+  const messages = useStore((s) => s.snap.messages[thread])
+  const list = useMemo(() => Object.values(messages ?? {}).sort((a, b) => a.n - b.n), [messages])
+  const stopped = lead.state === 'stopped'
+  const name = lead.name ?? `${project.name} lead`
+  return (
+    <section className="lead" aria-label={`Talk to the ${name}`} data-testid="lead-panel">
+      <div className="lead__head">
+        <b>{name}</b>
+        {stopped ? (
+          <span style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-2)' }}>Does nothing until you start it</span>
+        ) : (
+          <span style={{ fontSize: 'var(--fs-meta)', color: 'var(--ink-strong-2)' }} data-testid="lead-now">
+            <span className="lead__dot" />
+            Now: {lead.now}
+          </span>
+        )}
+      </div>
+      <div className="lead__log" data-testid="lead-log">
+        {list.map((m) => <ChatMessage key={m.id} msg={m} variant="panel" leadName={name} />)}
+      </div>
+      <div className="lead__compose">
+        <Composer
+          compact
+          placeholder={`Tell the ${project.name} lead`}
+          testid="lead-composer"
+          onSend={(text, attachments) => {
+            const n = list.length + 1
+            void dispatch('lead.tell', { project: project.id, text, attachments }, () => [
+              set(['messages', thread, `pending-${n}`], { id: `pending-${n}`, n, ts: new Date().toISOString(), author: 'owner', text, attachments, cards: [] }),
+            ])
+          }}
+        />
+      </div>
+    </section>
+  )
+}
