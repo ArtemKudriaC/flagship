@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import type { AttachmentX } from '../../../shared/contract-inbox'
-import { toast } from '../../store'
-import { IconButton } from '../../ui'
+import { IconButton, useVoice } from '../../ui'
 import { LeadMark, SendArrow } from './parts'
 import type { Shape } from '../../../shared/contract'
 
@@ -37,11 +36,12 @@ function useDraft(seedText: string, seedFiles: AttachmentX[]) {
 }
 
 function Tools({ draft }: { draft: ReturnType<typeof useDraft> }) {
+  const voice = useVoice((t) => draft.setText((cur) => (cur ? `${cur} ${t}` : t)))
   return (
     <>
       <input ref={draft.input} type="file" multiple hidden onChange={(e) => draft.pick(e.target.files)} data-testid="composer-file" />
       <IconButton icon="attach" label="Attach a file" iconSize={15} onClick={() => draft.input.current?.click()} data-testid="composer-attach" />
-      <IconButton icon="mic" label="Speak" iconSize={15} onClick={() => toast('Voice input arrives with the local speech model')} data-testid="composer-mic" />
+      <IconButton icon="mic" label="Speak" iconSize={15} onClick={voice.toggle} data-testid="composer-mic" />
     </>
   )
 }
