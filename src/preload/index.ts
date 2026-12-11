@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
+import type { UpdateState } from '../shared/updates'
 
 ipcRenderer.on('flagship-port', (e) => {
   window.postMessage('flagship-port', '*', e.ports)
@@ -7,5 +8,15 @@ ipcRenderer.on('flagship-port', (e) => {
 contextBridge.exposeInMainWorld('flagship', {
   ready: () => ipcRenderer.send('flagship-ready'),
   chooseFolder: (): Promise<string | null> => ipcRenderer.invoke('flagship-choose-folder'),
+  updates: {
+    state: (): Promise<UpdateState> => ipcRenderer.invoke('flagship-updates-state'),
+    check: (): Promise<UpdateState> => ipcRenderer.invoke('flagship-updates-check'),
+    install: (): Promise<UpdateState> => ipcRenderer.invoke('flagship-updates-install'),
+    onChange: (cb: (s: UpdateState) => void): (() => void) => {
+      const h = (_e: unknown, s: UpdateState) => cb(s)
+      ipcRenderer.on('flagship-updates-changed', h)
+      return () => ipcRenderer.removeListener('flagship-updates-changed', h)
+    },
+  },
   e2e: process.argv.includes('--flagship-e2e'),
 })
