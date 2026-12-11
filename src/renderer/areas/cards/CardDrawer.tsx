@@ -3,7 +3,7 @@ import type { Card, Project } from '../../../shared/contract'
 import { setQuery } from '../../router'
 import { cardActions } from './actions'
 import { dispatch, set, useStore } from '../../store'
-import { Button, Composer, Drawer, Icon, IconButton, JiraMark, Markdown, Menu, ProjectMark, hhmm } from '../../ui'
+import { Answering, Button, ChatScroller, Composer, Drawer, Icon, IconButton, JiraMark, Markdown, Menu, ProjectMark, hhmm } from '../../ui'
 import { Anchor, useMenu } from './menus'
 import { badgeText, checkSummary, firstInLine, initials, jiraUrl, riskLabel, STATE_LABEL } from './model'
 import { Shot } from './Shot'
@@ -259,7 +259,8 @@ export function CardDrawer({ cardKey }: { cardKey: string }) {
   const card = useStore((s) => s.snap.cards[cardKey])
   const project = useStore((s) => (card ? s.snap.projects[card.project] : undefined))
   const queue = useStore((s) => (card ? s.snap.queue[card.project] : undefined))
-  const leadState = useStore((s) => (card ? s.snap.leads[card.project]?.state : undefined))
+  const lead = useStore((s) => (card ? s.snap.leads[card.project] : undefined))
+  const leadState = lead?.state
   const cards = useStore((s) => s.snap.cards)
   const jiraAccount = useStore((s) => s.snap.settings.connections.jira?.account)
   const menu = useMenu('card')
@@ -281,6 +282,7 @@ export function CardDrawer({ cardKey }: { cardKey: string }) {
   const legacy = !['queued', 'held', 'review', 'failed', 'done'].includes(card.state) || (card.state === 'review' && !card.review)
   const items = cardActions(card, close)
   const chips = [STATE_LABEL[card.state], riskLabel(card), `${project.name} lead`, card.source, card.detail?.spent ? `Spent ${card.detail.spent}` : undefined].filter((c): c is string => !!c)
+  const said = card.activity.map((a, n) => ({ author: a.who === 'You' && a.say ? 'owner' : a.who.endsWith(' lead') ? 'lead' : a.who, ts: a.ts, n }))
   const tell = (text: string) =>
     void dispatch('lead.tell', { project: card.project, text: `${key}: ${text}` }, (snap) => [
       set(['cards', key, 'activity'], [...(snap.cards[key]?.activity ?? []), { ts: new Date().toISOString(), who: 'You', text: 'to the lead', say: text }]),
@@ -307,7 +309,19 @@ export function CardDrawer({ cardKey }: { cardKey: string }) {
           <IconButton icon="close" label="Close" size="s" iconSize={14} onClick={close} className="cards-close" data-testid="card-close" />
         </div>
         {menu.open && <Menu items={items} onClose={menu.close} testid="card-menu" />}
-        <div className="cards-body" data-testid="card-drawer">
+        <ChatScroller
+          count={card.activity.length}
+          ownLast={said.at(-1)?.author === 'owner'}
+          resetKey={cardKey}
+          startAtTop
+          scrollClassName="cards-body"
+          testid="card-drawer"
+          tail={
+            leadState === 'stopped' || leadState === 'asleep' ? null : (
+              <Answering lead={lead} messages={said} author="lead" name={`${project.name} lead`} variant="panel" />
+            )
+          }
+        >
           <h1 className="cards-title">{card.title}</h1>
           <div className="cards-chips">
             {chips.map((c) => <span key={c} className="cards-chip">{c}</span>)}
@@ -322,7 +336,7 @@ export function CardDrawer({ cardKey }: { cardKey: string }) {
               <Activity card={card} project={project} legacy={legacy} />
             </>
           )}
-        </div>
+        </ChatScroller>
         {leadState === 'stopped' && (
           <div className="cards-leadoff" data-testid="card-lead-stopped">
             <span>The {project.name} lead is stopped, so nobody will answer.</span>

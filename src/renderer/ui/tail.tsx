@@ -10,6 +10,7 @@ interface ScrollerProps {
   count: number
   ownLast: boolean
   resetKey?: string
+  startAtTop?: boolean
   className?: string
   scrollClassName?: string
   contentClassName?: string
@@ -21,7 +22,7 @@ interface ScrollerProps {
 
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function ChatScroller({ count, ownLast, resetKey, className, scrollClassName, contentClassName, testid, scrollRef, tail, children }: ScrollerProps) {
+export function ChatScroller({ count, ownLast, resetKey, startAtTop, className, scrollClassName, contentClassName, testid, scrollRef, tail, children }: ScrollerProps) {
   const own = useRef<HTMLDivElement>(null)
   const scroll = scrollRef ?? own
   const content = useRef<HTMLDivElement>(null)
@@ -30,6 +31,7 @@ export function ChatScroller({ count, ownLast, resetKey, className, scrollClassN
   const sticking = useRef(false)
   const settle = useRef(0)
   const seen = useRef(count)
+  const moved = useRef(!startAtTop)
   const [behind, setBehind] = useState(false)
   const [unseen, setUnseen] = useState(0)
 
@@ -46,7 +48,7 @@ export function ChatScroller({ count, ownLast, resetKey, className, scrollClassN
           return
         }
         pinned.current = e.isIntersecting
-        setBehind(!e.isIntersecting)
+        setBehind(!e.isIntersecting && moved.current)
         if (e.isIntersecting) setUnseen(0)
       },
       { root: el, rootMargin: `0px 0px ${SLACK_PX}px 0px` },
@@ -56,7 +58,10 @@ export function ChatScroller({ count, ownLast, resetKey, className, scrollClassN
       touched = performance.now()
     }
     const onScroll = () => {
-      if (performance.now() - touched < 800) pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight <= SLACK_PX
+      if (performance.now() - touched >= 800) return
+      moved.current = true
+      pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight <= SLACK_PX
+      setBehind(!pinned.current)
     }
     const hands = ['wheel', 'touchmove', 'pointerdown', 'pointermove', 'keydown'] as const
     for (const h of hands) el.addEventListener(h, touch, { passive: true })
@@ -74,12 +79,14 @@ export function ChatScroller({ count, ownLast, resetKey, className, scrollClassN
   }, [scroll])
 
   useLayoutEffect(() => {
-    pinned.current = true
+    pinned.current = !startAtTop
+    moved.current = !startAtTop
     settle.current = performance.now() + 2000
     seen.current = count
     setUnseen(0)
+    setBehind(false)
     const el = scroll.current
-    if (el) el.scrollTop = el.scrollHeight
+    if (el) el.scrollTop = startAtTop ? 0 : el.scrollHeight
   }, [resetKey])
 
   useLayoutEffect(() => {

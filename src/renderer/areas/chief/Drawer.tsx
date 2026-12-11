@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Attachment, ChiefMessage } from '../../../shared/contract'
 import { href, setQuery, useRoute } from '../../router'
 import { dispatch, set, useStore } from '../../store'
-import { Button, ChiefMark, Composer, Drawer, Markdown, Menu } from '../../ui'
+import { Button, ChatScroller, ChiefMark, Composer, Drawer, Markdown, Menu } from '../../ui'
 import { isMarkdown } from '../../ui/mdparse'
 import { ActionRows, Spinner, Steps } from './parts'
 import { sendToChief, sortedMessages } from './send'
@@ -98,13 +98,8 @@ export function ChiefDrawer() {
   const effort = picked ?? commonEffort
   const canPick = useStore((s) => s.snap.settings.chief?.canPickModel === true)
   const [history, setHistory] = useState(false)
-  const log = useRef<HTMLDivElement>(null)
   const close = () => setQuery({ o: null, c: null, att: null })
   const preset: Attachment[] = route.query.att ? [{ id: 'preset', name: route.query.att, kind: 'image', size: '1 KB' }] : []
-
-  useEffect(() => {
-    if (log.current) log.current.scrollTop = log.current.scrollHeight
-  }, [messages.length])
 
   const newConversation = () => {
     const id = `chief-${Date.now().toString(36)}`
@@ -136,14 +131,22 @@ export function ChiefDrawer() {
         <Button size="s" onClick={newConversation} data-testid="chief-new">New</Button>
         <a className="chief__x" href={href(route.path, { ...route.query, o: null, c: null, att: null })} aria-label="Close" data-testid="chief-close">✕</a>
       </header>
-      <div className="chief__log" ref={log} data-testid="chief-log">
+      <ChatScroller
+        count={messages.length}
+        ownLast={messages[messages.length - 1]?.author === 'owner'}
+        resetKey={conv?.id}
+        contentClassName="chief__log"
+        testid="chief-log"
+        tail={
+          messages.length > 0 && messages[messages.length - 1].author === 'owner' ? (
+            <div className="chief__thinking" data-testid="chief-thinking"><span className="chief__pending"><Spinner />Thinking</span></div>
+          ) : null
+        }
+      >
         {messages.map((m) => (
           <ChiefLine key={m.id} conv={conv!.id} msg={m} />
         ))}
-        {messages.length > 0 && messages[messages.length - 1].author === 'owner' && (
-          <div className="chief__thinking" data-testid="chief-thinking"><span className="chief__pending"><Spinner />Thinking</span></div>
-        )}
-      </div>
+      </ChatScroller>
       <Composer
         key={`${conv?.id}-${route.query.att ?? ''}`}
         placeholder="Ask the chief, or tell a lead"
