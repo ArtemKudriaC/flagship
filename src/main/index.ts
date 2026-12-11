@@ -4,6 +4,7 @@ import { restartDelay } from './restart'
 import { startUpdates } from './updates'
 
 const e2e = process.env.FLAGSHIP_E2E === '1'
+if (!app.isPackaged) app.setPath('userData', path.join(app.getPath('appData'), 'Flagship-dev'))
 if (e2e) {
   app.commandLine.appendSwitch('use-fake-device-for-media-stream')
   app.commandLine.appendSwitch('use-fake-ui-for-media-stream')
