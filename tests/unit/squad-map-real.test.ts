@@ -143,3 +143,40 @@ test('a chat deleted in the app leaves the snapshot with its messages', () => {
   assert.equal(after.threads[id], undefined)
   assert.equal(after.messages[id], undefined)
 })
+
+test('a dismissed ask comes back when squad raises it again later', () => {
+  const { i } = real()
+  i.snapshot.asks = [{ project: 'app', items: [{ id: 'q-again', project: 'app', question: 'Ship it?', ts: '2026-03-02T10:00:00Z', status: 'open' }] }]
+  i.queue = []
+  i.app.dismissedAsks = ['q-again']
+  i.app.hiddenAt = { 'ask:q-again': '2026-03-03T10:00:00Z' }
+  assert.equal(buildSnapshot(i, '/root').snap.asks['q-again'], undefined)
+  i.app.hiddenAt = { 'ask:q-again': '2026-03-01T10:00:00Z' }
+  assert.ok(buildSnapshot(i, '/root').snap.asks['q-again'])
+})
+
+test('a stuck ask that only starts like a queue line stays in the inbox', () => {
+  const { i } = real()
+  i.snapshot.asks = [{ project: 'app', items: [{ id: 'queue:app:d', project: 'app', card: 'd', question: 'waiting d: the worker died twice', ts: T, status: 'open' }] }]
+  i.queue = []
+  assert.ok(buildSnapshot(i, '/root').snap.asks['queue:app:d'])
+})
+
+test('ten lost cards beside cards that ran here are real failures, not missing history', () => {
+  const { i, row } = real()
+  for (let n = 0; n < 12; n++) row.status.workers.push({ key: `lost${n}`, status: 'orphaned' })
+  row.status.workers.push({ key: 'ran', status: 'merged' })
+  assert.notEqual(buildSnapshot(i, '/root').snap.projects.app.noHistory, true)
+})
+
+test('a deleted chat comes back when someone writes in it afterwards', () => {
+  const { i } = real()
+  const before = buildSnapshot(i, '/root').snap
+  const t = Object.values(before.threads).find((x) => x.kind !== 'lead')
+  if (!t) return
+  i.app.deletedThreads = [t.id]
+  i.app.hiddenAt = { [`thread:${t.id}`]: '2000-01-01T00:00:00Z' }
+  assert.ok(buildSnapshot(i, '/root').snap.threads[t.id])
+  i.app.hiddenAt = { [`thread:${t.id}`]: '2999-01-01T00:00:00Z' }
+  assert.equal(buildSnapshot(i, '/root').snap.threads[t.id], undefined)
+})
