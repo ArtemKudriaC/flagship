@@ -42,7 +42,7 @@ export class FakeSource implements Source {
     if (live) this.root = live
     else {
       this.root = fs.mkdtempSync(path.join(os.tmpdir(), 'flagship-fake-'))
-      fs.cpSync(this.opts.fixtures, this.root, { recursive: true })
+      if (fs.existsSync(this.opts.fixtures)) fs.cpSync(this.opts.fixtures, this.root, { recursive: true })
     }
     for (const rel of fs.readdirSync(this.root, { recursive: true }) as string[]) {
       if (fs.statSync(path.join(this.root, rel)).isFile()) this.ingest(rel.split(path.sep).join('/'))

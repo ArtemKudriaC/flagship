@@ -1,5 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, MessageChannelMain, shell, utilityProcess } from 'electron'
 import path from 'node:path'
+import { startUpdates } from './updates'
 
 const e2e = process.env.FLAGSHIP_E2E === '1'
 let win: BrowserWindow | null = null
@@ -9,7 +10,7 @@ let quitting = false
 function startData(): void {
   data = utilityProcess.fork(path.join(__dirname, 'data.cjs'), [], {
     serviceName: 'flagship-data',
-    env: { ...process.env, FLAGSHIP_USER_DATA: app.getPath('userData') } as Record<string, string>,
+    env: { ...process.env, FLAGSHIP_SOURCE: process.env.FLAGSHIP_SOURCE ?? (app.isPackaged ? 'squad' : 'fake'), FLAGSHIP_USER_DATA: app.getPath('userData') } as Record<string, string>,
   })
   data.on('message', (m) => {
     if (m?.type === 'fatal') console.error('data layer failed:', m.message)
@@ -77,6 +78,7 @@ app.whenReady().then(() => {
     const home = app.getPath('home')
     return r.filePaths[0].startsWith(home) ? `~${r.filePaths[0].slice(home.length)}` : r.filePaths[0]
   })
+  startUpdates()
   createWindow()
   app.on('activate', () => {
     if (!BrowserWindow.getAllWindows().length) createWindow()
