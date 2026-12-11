@@ -42,9 +42,10 @@ export function Rail() {
           {machine?.name ?? 'Mac'}
         </span>
       </a>
-      <a className="rail__item rail__chief" href={withO('chief')} aria-keyshortcuts="Meta+K" title="Chief, ⌘K" data-testid="rail-chief">
+      <a className="rail__item rail__chief" href={withO('chief')} aria-keyshortcuts="Meta+K" data-testid="rail-chief">
         <ChiefMark />
         Chief
+        <span className="rail__tip" role="tooltip" data-testid="rail-chief-tip">Ask the chief<kbd>⌘K</kbd></span>
       </a>
       {ITEMS.map((it) => (
         <a key={it.id} className={tile(it.id)} href={href(it.to)} aria-current={active === it.id ? 'page' : undefined} data-testid={it.testid}>

@@ -57,6 +57,11 @@ const open = async (route: string) => {
   await page.waitForSelector('[data-testid="message-list"], [data-testid="lead-log"]')
 }
 
+const wheelUp = async (list: Locator, by: number) => {
+  await list.hover()
+  await page.mouse.wheel(0, -by)
+}
+
 const gap = (list: Locator) => list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight)
 
 const incoming = (lead: string, text: string): string => {
@@ -76,7 +81,7 @@ test('jump to latest appears when scrolled up, counts new messages and does not 
   expect(await gap(list)).toBeLessThan(2)
   expect(await page.locator('[data-testid="answering-row"]').count()).toBe(0)
 
-  await list.evaluate((el) => (el.scrollTop = 400))
+  await wheelUp(list, 1200)
   await expect(jump).toBeVisible()
   await expect(jump).toHaveAttribute('aria-label', 'Jump to latest')
   const box = await jump.boundingBox()
@@ -105,7 +110,7 @@ test('a new message keeps the list pinned while at the bottom, and End jumps fro
   expect(await gap(list)).toBeLessThan(2)
   await expect(page.locator('[data-testid="jump-to-latest"]')).toBeHidden()
 
-  await list.evaluate((el) => (el.scrollTop = 0))
+  await wheelUp(list, 20000)
   await expect(page.locator('[data-testid="jump-to-latest"]')).toBeVisible()
   await list.focus()
   await page.keyboard.press('End')
@@ -116,7 +121,7 @@ test('a new message keeps the list pinned while at the bottom, and End jumps fro
 test('sending shows the answering row at once and the answer removes it', async () => {
   const list = page.locator('[data-testid="message-list"]')
   const rowEl = page.locator('[data-testid="answering-row"]')
-  await list.evaluate((el) => (el.scrollTop = 0))
+  await wheelUp(list, 20000)
   await expect(page.locator('[data-testid="jump-to-latest"]')).toBeVisible()
   await page.fill('[data-testid="composer-input"]', 'Please look at the retry limit.')
   await page.press('[data-testid="composer-input"]', 'Enter')
@@ -140,11 +145,15 @@ test('sending shows the answering row at once and the answer removes it', async 
 test('an asleep lead and a stopped lead show one muted line instead of dots', async () => {
   await open('#/chat/lead-habits-ios')
   const line = page.locator('[data-testid="answering-line"]')
+  await page.fill('[data-testid="composer-input"]', 'Are you there?')
+  await page.press('[data-testid="composer-input"]', 'Enter')
   await expect(line).toHaveText('habits-ios lead is asleep, it answers when it wakes')
   await expect(page.locator('[data-testid="answering-dots"]')).toHaveCount(0)
   await page.screenshot({ path: path.join(shots, 'asleep.png') })
 
   await open('#/chat/lead-zami')
+  await page.fill('[data-testid="composer-input"]', 'Are you there?')
+  await page.press('[data-testid="composer-input"]', 'Enter')
   await expect(line).toHaveText('zami lead is stopped')
   await expect(page.locator('[data-testid="answering-dots"]')).toHaveCount(0)
   await page.screenshot({ path: path.join(shots, 'stopped.png') })
@@ -156,7 +165,7 @@ test('the lead chat on the Projects screen has the button and the row too', asyn
   const jump = page.locator('[data-testid="lead-panel"] [data-testid="jump-to-latest"]')
   await expect(page.locator('[data-testid="lead-panel"] [data-testid="msg-m60"]')).toBeVisible()
   await expect(jump).toBeHidden()
-  await log.evaluate((el) => (el.scrollTop = 0))
+  await wheelUp(log, 20000)
   await expect(jump).toBeVisible()
   await page.screenshot({ path: path.join(shots, 'projects-jump.png') })
   await page.fill('[data-testid="lead-composer-input"]', 'And one more thing for the lead.')

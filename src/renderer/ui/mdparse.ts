@@ -1,4 +1,4 @@
-export type Inline = { kind: 'text'; text: string } | { kind: 'code'; text: string } | { kind: 'bold'; text: string }
+export type Inline = { kind: 'text'; text: string; url?: undefined } | { kind: 'code'; text: string; url?: undefined } | { kind: 'bold'; text: string; url?: undefined } | { kind: 'link'; text: string; url: string }
 
 export type Block =
   | { kind: 'heading'; level: number; inline: Inline[] }
@@ -12,23 +12,25 @@ const ITEM = /^\s*(?:[-*+]|\d+[.)])\s+(.*)$/
 const ORDERED = /^\s*\d+[.)]\s/
 
 export function isMarkdown(text: string): boolean {
-  return /^\s{0,3}#{1,6}\s+\S/m.test(text) || /^\s*(?:[-*+]|\d+[.)])\s+\S/m.test(text) || /^\s*```/m.test(text) || /`[^`\n]+`/.test(text) || /\[[^\]\n]+\]\([^)\s]+\)/.test(text) || /\*\*[^*\n]+\*\*/.test(text)
+  return /^\s{0,3}#{1,6}\s+\S/m.test(text) || /^\s*(?:[-*+]|\d+[.)])\s+\S/m.test(text) || /^\s*```/m.test(text) || /`[^`\n]+`/.test(text) || /\[[^\]\n]+\]\([^)\s]+\)/.test(text) || /\*\*[^*\n]+\*\*/.test(text) || /https?:\/\/\S/.test(text)
 }
 
 export function parseInline(text: string): Inline[] {
   const out: Inline[] = []
-  const push = (kind: Inline['kind'], t: string) => {
+  const push = (kind: 'text' | 'code' | 'bold', t: string) => {
     if (!t) return
     const last = out[out.length - 1]
     if (kind === 'text' && last?.kind === 'text') last.text += t
     else out.push({ kind, text: t })
   }
-  const re = /`([^`\n]+)`|\*\*([^*\n]+)\*\*|!?\[([^\]\n]*)\]\(([^)\s]*)\)/g
+  const re = /`([^`\n]+)`|\*\*([^*\n]+)\*\*|!?\[([^\]\n]*)\]\(([^)\s]*)\)|(https?:\/\/[^\s<>"')\]]*[^\s<>"')\].,;:!?])/g
   let at = 0
   for (let m = re.exec(text); m; m = re.exec(text)) {
     push('text', text.slice(at, m.index))
     if (m[1] !== undefined) push('code', m[1])
     else if (m[2] !== undefined) push('bold', m[2])
+    else if (m[5] !== undefined) out.push({ kind: 'link', text: m[5], url: m[5] })
+    else if (/^https?:\/\//.test(m[4] ?? '') && !m[0].startsWith('!')) out.push({ kind: 'link', text: m[3] || m[4], url: m[4] })
     else push('text', m[3] || m[4])
     at = m.index + m[0].length
   }

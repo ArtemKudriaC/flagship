@@ -186,3 +186,4 @@
 .ic-gsend--round { border-radius: 50%; }
 .ic-composer:focus-within { box-shadow: var(--shadow-ring-inset), 0 0 0 1px var(--line-strong), var(--shadow-chip); }
 .ic-leadmark { display: inline-flex; width: 15px; flex: none; }
+.ic-lead__md { margin-top: 2px; font-size: var(--fs-prose); line-height: 1.55; }

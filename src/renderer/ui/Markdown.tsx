@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react'
 import { isMarkdown, parseMarkdown, type Inline } from './mdparse'
 
 const inline = (parts: Inline[]): ReactNode =>
-  parts.map((p, i) => (p.kind === 'code' ? <code key={i}>{p.text}</code> : p.kind === 'bold' ? <b key={i}>{p.text}</b> : <Fragment key={i}>{p.text}</Fragment>))
+  parts.map((p, i) => (p.kind === 'link' ? <a key={i} href={p.url} target="_blank" rel="noreferrer">{p.text}</a> : p.kind === 'code' ? <code key={i}>{p.text}</code> : p.kind === 'bold' ? <b key={i}>{p.text}</b> : <Fragment key={i}>{p.text}</Fragment>))
 
 export function Markdown({ text, className }: { text: string; className?: string }) {
   if (!isMarkdown(text)) return <p className={className}>{text}</p>

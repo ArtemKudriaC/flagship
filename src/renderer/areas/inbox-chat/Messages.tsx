@@ -4,7 +4,8 @@ import type { Card, Thread } from '../../../shared/contract'
 import { authorProject, leadAuthor, type MessageX } from '../../../shared/contract-inbox'
 import { href, useRoute } from '../../router'
 import { dispatch, set, useStore } from '../../store'
-import { Answering, Button, ChatScroller, JiraMark } from '../../ui'
+import { Answering, Button, ChatScroller, JiraMark, Markdown } from '../../ui'
+import { isMarkdown } from '../../ui/mdparse'
 import { hhmm } from '../../ui/util'
 import { AttachmentView, eyeFor, LeadMark } from './parts'
 import { leadName, mergeMessages, responders } from './threads'
@@ -113,7 +114,7 @@ const MessageRow = memo(function MessageRow({ m, variant, thread }: { m: Message
             <b>{name}</b>
             <span className="msg-time">{hhmm(m.ts)}</span>
           </div>
-          <div className="ic-lead__plain">{m.text}</div>
+          {isMarkdown(m.text) ? <Markdown text={m.text} className="ic-lead__md" /> : <div className="ic-lead__plain">{m.text}</div>}
         </div>
       </div>
     )
@@ -131,9 +132,13 @@ const MessageRow = memo(function MessageRow({ m, variant, thread }: { m: Message
           <QuestionBlock m={m} />
         ) : (
           <>
-            {paragraphs.map((p, i) => (
-              <p key={i} className="ic-lead__p">{p}</p>
-            ))}
+            {isMarkdown(m.text) ? (
+              <Markdown text={m.text} className="ic-lead__md" />
+            ) : (
+              paragraphs.map((p, i) => (
+                <p key={i} className="ic-lead__p">{p}</p>
+              ))
+            )}
             {m.cards.map((k) => (
               <MiniCardLink key={k} cardKey={k} />
             ))}

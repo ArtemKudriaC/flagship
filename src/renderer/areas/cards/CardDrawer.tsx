@@ -259,6 +259,7 @@ export function CardDrawer({ cardKey }: { cardKey: string }) {
   const card = useStore((s) => s.snap.cards[cardKey])
   const project = useStore((s) => (card ? s.snap.projects[card.project] : undefined))
   const queue = useStore((s) => (card ? s.snap.queue[card.project] : undefined))
+  const leadState = useStore((s) => (card ? s.snap.leads[card.project]?.state : undefined))
   const cards = useStore((s) => s.snap.cards)
   const jiraAccount = useStore((s) => s.snap.settings.connections.jira?.account)
   const menu = useMenu('card')
@@ -322,6 +323,17 @@ export function CardDrawer({ cardKey }: { cardKey: string }) {
             </>
           )}
         </div>
+        {leadState === 'stopped' && (
+          <div className="cards-leadoff" data-testid="card-lead-stopped">
+            <span>The {project.name} lead is stopped, so nobody will answer.</span>
+            <Button size="s" onClick={() => void dispatch('lead.start', { project: project.id }, () => [set(['leads', project.id, 'state'], 'working')])} data-testid="card-lead-start">Start the lead</Button>
+          </div>
+        )}
+        {leadState === 'asleep' && (
+          <div className="cards-leadoff" data-testid="card-lead-asleep">
+            <span>The {project.name} lead is asleep, it answers when it wakes.</span>
+          </div>
+        )}
         <Composer line placeholder={`Tell the ${project.name} lead about ${key}`} onSend={(text) => tell(text)} testid="card-composer" />
       </div>
     </Drawer>

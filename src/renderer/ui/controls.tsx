@@ -168,7 +168,7 @@ export function DropdownPill({ label, value, options, onChange, testid }: { labe
         <Menu
           onClose={() => setOpen(false)}
           style={{ width: 160, bottom: 30, left: 0 }}
-          items={options.map((o) => ({ id: o, label: o, icon: 'check' as const, onSelect: () => onChange?.(o), testid: `${testid}-${o}` }))}
+          items={options.map((o) => ({ id: o, label: o, icon: 'check' as const, checked: o.toLowerCase() === value.toLowerCase(), onSelect: () => onChange?.(o), testid: `${testid}-${o}` }))}
         />
       )}
     </span>

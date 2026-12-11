@@ -28,6 +28,7 @@ export function ChatScroller({ count, ownLast, resetKey, className, scrollClassN
   const end = useRef<HTMLDivElement>(null)
   const pinned = useRef(true)
   const sticking = useRef(false)
+  const settle = useRef(0)
   const seen = useRef(count)
   const [behind, setBehind] = useState(false)
   const [unseen, setUnseen] = useState(0)
@@ -37,8 +38,13 @@ export function ChatScroller({ count, ownLast, resetKey, className, scrollClassN
     const tailEl = end.current
     const body = content.current
     if (!el || !tailEl || !body) return
+    let touched = -1e9
     const watch = new IntersectionObserver(
       ([e]) => {
+        if (!e.isIntersecting && pinned.current && performance.now() < settle.current && performance.now() - touched >= 800) {
+          el.scrollTop = el.scrollHeight
+          return
+        }
         pinned.current = e.isIntersecting
         setBehind(!e.isIntersecting)
         if (e.isIntersecting) setUnseen(0)
@@ -46,7 +52,6 @@ export function ChatScroller({ count, ownLast, resetKey, className, scrollClassN
       { root: el, rootMargin: `0px 0px ${SLACK_PX}px 0px` },
     )
     watch.observe(tailEl)
-    let touched = -1e9
     const touch = () => {
       touched = performance.now()
     }
@@ -70,6 +75,7 @@ export function ChatScroller({ count, ownLast, resetKey, className, scrollClassN
 
   useLayoutEffect(() => {
     pinned.current = true
+    settle.current = performance.now() + 2000
     seen.current = count
     setUnseen(0)
     const el = scroll.current

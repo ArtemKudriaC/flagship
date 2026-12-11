@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Attachment, ChiefMessage } from '../../../shared/contract'
 import { href, setQuery, useRoute } from '../../router'
 import { dispatch, set, useStore } from '../../store'
-import { Button, ChiefMark, Composer, Drawer, Menu } from '../../ui'
+import { Button, ChiefMark, Composer, Drawer, Markdown, Menu } from '../../ui'
 import { ActionRows, Spinner, Steps } from './parts'
 import { sendToChief, sortedMessages } from './send'
 
@@ -67,7 +67,7 @@ function ChiefLine({ conv, msg }: { conv: string; msg: ChiefMessage }) {
         ) : (
           <>
             <Steps steps={msg.steps} small />
-            {msg.text}
+            <Markdown text={msg.text} />
             <ActionRows actions={msg.actions.filter((a) => a.text)} />
             {msg.draft && <Draft conv={conv} msg={msg} />}
           </>

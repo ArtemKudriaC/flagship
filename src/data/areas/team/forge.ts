@@ -196,6 +196,8 @@ async function listGitlab(r: Repo, prev: Map<string, TeamMr>): Promise<TeamMr[]>
 
 export const listMrs = (r: Repo, prev: Map<string, TeamMr>): Promise<TeamMr[]> => (r.forge === 'github' ? listGithub(r) : listGitlab(r, prev))
 
+const STILL_DRAFT = /still a draft|is in draft|draft (pull|merge) request/i
+
 export type MrWrite = 'approve' | 'requestChanges' | 'merge' | 'comment'
 
 export function writeMr(r: Repo, number: number, what: MrWrite, text = ''): Promise<string> {
@@ -212,5 +214,11 @@ export function writeMr(r: Repo, number: number, what: MrWrite, text = ''): Prom
     merge: ['mr', 'merge', n, '--yes'],
     comment: ['mr', 'note', n, '--message', text],
   }
-  return run(bin(r), (r.forge === 'github' ? github : gitlab)[what], { cwd: r.dir })
+  const go = () => run(bin(r), (r.forge === 'github' ? github : gitlab)[what], { cwd: r.dir })
+  if (what !== 'merge') return go()
+  return go().catch(async (e: unknown) => {
+    if (!STILL_DRAFT.test(e instanceof Error ? e.message : String(e))) throw e
+    await run(bin(r), r.forge === 'github' ? ['pr', 'ready', n] : ['mr', 'update', n, '--ready'], { cwd: r.dir })
+    return go()
+  })
 }
