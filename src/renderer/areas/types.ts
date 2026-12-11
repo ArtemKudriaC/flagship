@@ -3,7 +3,8 @@ import type { ReactNode } from 'react'
 export interface BoardControl {
   testid: string
   expect: string
-  fill?: { testid: string; text: string }
+  steps?: string[]
+  fill?: { testid: string; text: string } | { testid: string; text: string }[]
 }
 
 export interface BoardSpec {

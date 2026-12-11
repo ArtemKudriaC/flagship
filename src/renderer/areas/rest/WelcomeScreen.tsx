@@ -1,8 +1,9 @@
 import type { Connection } from '../../../shared/contract'
-import { navigate } from '../../router'
+import { href, navigate } from '../../router'
 import { Screen } from '../../shell/Screen'
 import { dispatch, set, useStore } from '../../store'
 import { Button } from '../../ui'
+import { JIRA_CONNECT_MODAL } from './JiraConnect'
 
 const pickFolder = (): Promise<string | null> | null => {
   const fl = (window as unknown as { flagship?: { chooseFolder?: () => Promise<string | null> } }).flagship
@@ -75,7 +76,7 @@ export function WelcomeScreen() {
               <Button size="s" data-testid="connect-gitlab" onClick={() => connect('gitlab')}>Connect GitLab</Button>
             </Step>
             <Step testid="step-jira" dot={<Dot kind="later" />} title="Jira" sub="Issues can become cards.">
-              <Button size="s" data-testid="connect-jira" onClick={() => connect('jira')}>Connect</Button>
+              <Button size="s" href={href('/welcome', { m: JIRA_CONNECT_MODAL })} data-testid="connect-jira">Connect</Button>
             </Step>
           </section>
         </div>

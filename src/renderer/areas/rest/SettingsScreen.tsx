@@ -4,9 +4,10 @@ import type { RestSettings } from '../../../shared/contract-rest'
 import { href, setQuery } from '../../router'
 import { Screen } from '../../shell/Screen'
 import { dispatch, set, useStore } from '../../store'
-import { Avatar, Button, Modal, Segmented, Switch } from '../../ui'
+import { Avatar, Button, ConfirmModal, Modal, Segmented, Switch } from '../../ui'
 import { BrandIcon, type BrandKind } from './brands'
 import { Chevron, RestHeader } from './common'
+import { JIRA_CONNECT_MODAL, JiraConnectModal } from './JiraConnect'
 import { checkForUpdates, installUpdate, updateValue, useUpdates, wireUpdates } from './updates'
 
 const KINDS: { kind: BrandKind; name: string; connected: string; none: string }[] = [
@@ -42,6 +43,8 @@ function ConnectionRow({ kind, name, connected, none }: (typeof KINDS)[number]) 
         <Button variant="primary" data-testid={`signin-${kind}`} onClick={() => void dispatch('connection.signin', { kind }, () => next('connected'))}>
           Sign in again
         </Button>
+      ) : kind === 'jira' ? (
+        <Button href={href('/settings', { m: JIRA_CONNECT_MODAL })} data-testid="connect-jira">Connect</Button>
       ) : (
         <Button
           variant={claude ? 'primary' : 'ghost'}
@@ -56,11 +59,55 @@ function ConnectionRow({ kind, name, connected, none }: (typeof KINDS)[number]) 
   )
 }
 
+function ManageJira() {
+  const conn = useStore((s) => s.snap.settings.connections.jira) as Connection | undefined
+  const [confirming, setConfirming] = useState(false)
+  const close = () => setQuery({ m: null })
+  const disconnect = () => {
+    void dispatch('connection.disconnect', { kind: 'jira' }, () => [set(['settings', 'connections', 'jira'], { kind: 'jira', state: 'none', account: '', required: false })])
+    close()
+  }
+  return (
+    <>
+      <Modal
+        title="Jira"
+        onClose={close}
+        footer={
+          <>
+            <Button data-testid="manage-close" onClick={close}>Close</Button>
+            <Button href={href('/settings', { m: JIRA_CONNECT_MODAL })} data-testid="manage-change">Change</Button>
+            <Button variant="primary" data-testid="manage-disconnect" onClick={() => setConfirming(true)}>Disconnect</Button>
+          </>
+        }
+      >
+        <div className="rrow rrow--first rrow--44">
+          <span className="rrow__label">Site</span>
+          <span data-testid="manage-site">{conn?.account}</span>
+        </div>
+        <div className="rrow rrow--44">
+          <span className="rrow__label">Email</span>
+          <span data-testid="manage-email">{conn?.email}</span>
+        </div>
+      </Modal>
+      {confirming && (
+        <ConfirmModal
+          title="Disconnect Jira"
+          body="The token is removed from the Keychain and Jira issues stop loading. You can connect again later."
+          confirmLabel="Disconnect"
+          onCancel={() => setConfirming(false)}
+          onConfirm={disconnect}
+        />
+      )}
+    </>
+  )
+}
+
 function ManageModal({ kind }: { kind: string }) {
   const meta = KINDS.find((k) => k.kind === kind)
   const conn = useStore((s) => s.snap.settings.connections[kind]) as Connection | undefined
   const close = () => setQuery({ m: null })
   if (!meta) return null
+  if (kind === 'jira') return <ManageJira />
   return (
     <Modal
       title={meta.name}
@@ -256,4 +303,5 @@ export function SettingsScreen() {
 export const settingsModals = {
   manage: (arg: string) => <ManageModal kind={arg} />,
   invite: () => <InviteModal />,
+  [JIRA_CONNECT_MODAL]: () => <JiraConnectModal />,
 }

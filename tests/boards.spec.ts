@@ -89,7 +89,11 @@ test('every board: screenshot and every control', async () => {
         let problem: string | null = null
         const el = page.getByTestId(c.testid).first()
         try {
-          if (c.fill) await page.getByTestId(c.fill.testid).first().fill(c.fill.text, { timeout: 2000 })
+          for (const id of c.steps ?? []) {
+            await page.getByTestId(id).first().click({ timeout: 2000 })
+            await page.waitForTimeout(150)
+          }
+          for (const f of c.fill ? [c.fill].flat() : []) await page.getByTestId(f.testid).first().fill(f.text, { timeout: 2000 })
           await el.click({ timeout: 2000 })
           await page.waitForTimeout(120)
           problem = await check(c.expect, before)
