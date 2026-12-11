@@ -142,3 +142,6 @@
 .cards-zoom { padding: 8px; border-radius: var(--r-10); box-shadow: var(--shadow-ring-inset); background: var(--ground); }
 .cards-mrdesc { margin: 0 0 12px; line-height: 1.55; }
 .cards-prose.md { margin: 0 0 4px; }
+.cards-drawer__head > * { flex: none; white-space: nowrap; }
+.cards-drawer__head > b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cards-drawer__head > span:not(.cards-chip) { flex: 0 2 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
