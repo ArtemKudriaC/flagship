@@ -1,0 +1,16 @@
+{
+ "cards": {
+  "$set": {}
+ },
+ "queue": {
+  "$set": {
+   "ai-core": [],
+   "sermon-clipper": [],
+   "zami": [],
+   "ksefdesk-backend": []
+  }
+ },
+ "asks": {
+  "$set": {}
+ }
+}
