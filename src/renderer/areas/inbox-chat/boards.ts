@@ -32,7 +32,7 @@ const threadLinks = (ids: string[]): BoardControl[] => ids.map((id) => ({ testid
 
 const composer = (send: string, text: string): BoardControl[] => [
   { testid: 'composer-attach', expect: 'state:[data-testid="composer-file"]' },
-  { testid: 'composer-mic', expect: 'state:[data-testid="toast"]' },
+  { testid: 'composer-mic', expect: 'state:[data-voice=recording]' },
   { testid: 'composer-send', expect: `command:${send}`, fill: { testid: 'composer-input', text } },
 ]
 

@@ -16,7 +16,7 @@ const searchFocus = { testid: 'team-search', expect: 'state:input[data-testid="t
 
 const comment = (id: string, command: string): BoardControl[] => [
   { testid: `${id}-attach`, expect: `state:input[data-testid="${id}-file"]` },
-  { testid: `${id}-mic`, expect: 'state:[data-testid="toast"]' },
+  { testid: `${id}-mic`, expect: 'state:[data-voice=recording]' },
   { testid: `${id}-send`, expect: `command:${command}`, fill: { testid: `${id}-input`, text: 'Looks good to me.' } },
 ]
 

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { AttachmentX } from '../../../shared/contract-inbox'
-import { IconButton, useVoice } from '../../ui'
+import { Icon, IconButton, useVoice } from '../../ui'
 import { LeadMark, SendArrow } from './parts'
 import type { Shape } from '../../../shared/contract'
 
@@ -41,7 +41,9 @@ function Tools({ draft }: { draft: ReturnType<typeof useDraft> }) {
     <>
       <input ref={draft.input} type="file" multiple hidden onChange={(e) => draft.pick(e.target.files)} data-testid="composer-file" />
       <IconButton icon="attach" label="Attach a file" iconSize={15} onClick={() => draft.input.current?.click()} data-testid="composer-attach" />
-      <IconButton icon="mic" label="Speak" iconSize={15} onClick={voice.toggle} data-testid="composer-mic" />
+      <button type="button" className="ibtn" aria-label="Speak" aria-pressed={voice.state === 'recording'} data-voice={voice.state} onClick={voice.toggle} data-testid="composer-mic">
+        <Icon name="mic" size={15} />
+      </button>
     </>
   )
 }

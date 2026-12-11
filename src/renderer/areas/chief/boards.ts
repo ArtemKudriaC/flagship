@@ -27,7 +27,7 @@ export const boards: BoardSpec[] = [
       { testid: 'chief-composer-model', expect: 'state:[role=menu]' },
       { testid: 'chief-composer-effort', expect: 'state:[role=menu]' },
       { testid: 'chief-composer-attach', expect: 'state:[data-testid=chief-composer-file]' },
-      { testid: 'chief-composer-mic', expect: 'state:[data-testid=toast],[data-voice=recording]' },
+      { testid: 'chief-composer-mic', expect: 'state:[data-voice=recording]' },
       { testid: 'chief-composer-send', expect: 'command:chief.send', fill: { testid: 'chief-composer-input', text: 'Who is on the release?' } },
     ],
   },

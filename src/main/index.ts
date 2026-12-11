@@ -1,7 +1,11 @@
-import { app, BrowserWindow, dialog, ipcMain, MessageChannelMain, shell, utilityProcess } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, MessageChannelMain, session, shell, systemPreferences, utilityProcess } from 'electron'
 import path from 'node:path'
 
 const e2e = process.env.FLAGSHIP_E2E === '1'
+if (e2e) {
+  app.commandLine.appendSwitch('use-fake-device-for-media-stream')
+  app.commandLine.appendSwitch('use-fake-ui-for-media-stream')
+}
 let win: BrowserWindow | null = null
 let data: Electron.UtilityProcess | null = null
 let quitting = false
@@ -65,6 +69,13 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
+  session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) => {
+    if (permission !== 'media' || wc !== win?.webContents) return callback(false)
+    const audioOnly = !('mediaTypes' in details) || (details.mediaTypes ?? []).every((t) => t === 'audio')
+    if (!audioOnly) return callback(false)
+    if (e2e || process.platform !== 'darwin') return callback(true)
+    void systemPreferences.askForMediaAccess('microphone').then(callback)
+  })
   startData()
   ipcMain.on('flagship-ready', (e) => {
     if (win && e.sender === win.webContents) connect()
