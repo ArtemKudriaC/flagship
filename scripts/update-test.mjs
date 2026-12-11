@@ -64,7 +64,7 @@ async function launch(app, dir) {
   const electronApp = await electron.launch({
     executablePath: exe(app),
     args: [`--user-data-dir=${userData}`],
-    env: { ...process.env, FLAGSHIP_SOURCE: 'fake', FLAGSHIP_E2E: '', FLAGSHIP_UPDATE_FEED: dir ? `${base}/${dir}/releases.json` : '' },
+    env: { ...process.env, FLAGSHIP_SOURCE: 'fake', FLAGSHIP_E2E: '', FLAGSHIP_UPDATE_TEST: '1', FLAGSHIP_UPDATE_FEED: dir ? `${base}/${dir}/releases.json` : '' },
   })
   const page = await electronApp.firstWindow()
   await page.waitForFunction(() => window.flagship?.updates)

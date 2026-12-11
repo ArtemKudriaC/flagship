@@ -9,7 +9,11 @@ built-in `autoUpdater` (Squirrel.Mac) instead of Sparkle.
 `src/main/updates.ts` (main process only). 10 seconds after start, then every 24 hours, and when the owner presses
 `Check for updates` in Settings (row `Updates` at the end of the "This Mac" card), it reads
 `https://github.com/ArtemKudriaC/flagship-releases/releases/latest/download/releases.json`. `FLAGSHIP_UPDATE_FEED`
-overrides that URL. If the feed names a newer version, Squirrel downloads the zip, checks that its code signature
+overrides that URL only in a dev run (not packaged), or in a packaged app when `FLAGSHIP_UPDATE_TEST=1` is set and the
+URL starts with `http://127.0.0.1`; otherwise it is ignored. The app reads the feed itself first and compares
+`currentRelease` with its own version by number (`src/main/feed.ts`); only a strictly greater version is handed to
+Squirrel, anything else ends in `none` (so a feed cannot downgrade a copy). If the feed cannot be read the state is
+`error`. If the feed names a newer version, Squirrel downloads the zip, checks that its code signature
 satisfies the running app's, and the state becomes `ready`. The app never restarts on its own: the owner presses
 `Restart to update`.
 
@@ -19,7 +23,7 @@ signature, a check ends in `error`: `Updates need a signed build` (dev) or `The 
 
 The feed is Squirrel.Mac's `json` server type:
 `{ currentRelease, releases: [{ version, updateTo: { version, pub_date, notes, name, url } }] }`; `url` is the zip of the
-release. Squirrel updates when `currentRelease` differs from the running version.
+release. The app hands the feed to Squirrel only when `currentRelease` is greater than the running version.
 
 ## The two repos and a release
 
@@ -51,7 +55,7 @@ exist. Without it, nothing leaves this Mac.
 ## Test locally
 
 `npm run test:update` builds and signs version A (the current one) and B (patch + 1) under `out/update-test/`, serves B and
-a feed from `127.0.0.1`, launches A with `FLAGSHIP_UPDATE_FEED`, checks until `ready`, installs, and asserts the bundle
+a feed from `127.0.0.1`, launches A with `FLAGSHIP_UPDATE_FEED` and `FLAGSHIP_UPDATE_TEST=1`, checks until `ready`, installs, and asserts the bundle
 and the relaunched app are B. Negative case: an ad hoc signed B must end in `error` and leave A untouched. Nothing is
 installed in `/Applications`; the copy that updates lives in `out/update-test/`.
 

@@ -1,7 +1,7 @@
 import { app, autoUpdater, BrowserWindow, ipcMain, net } from 'electron'
 import type { UpdateState } from '../shared/updates'
+import { feedUrl, isNewerVersion } from './feed'
 
-const DEFAULT_FEED = 'https://github.com/ArtemKudriaC/flagship-releases/releases/latest/download/releases.json'
 const NEEDS_SIGNED = 'Updates need a signed build'
 const FIRST_CHECK_MS = 10_000
 const EVERY_MS = 24 * 60 * 60 * 1000
@@ -25,26 +25,45 @@ function failure(e: unknown): void {
   set({ status: 'error', error })
 }
 
-function feedUrl(): string {
-  return process.env.FLAGSHIP_UPDATE_FEED || DEFAULT_FEED
+const feed = (): string => feedUrl(process.env, app.isPackaged)
+
+function readFeed(): Promise<string | null> {
+  return new Promise((resolve) => {
+    const req = net.request(feed())
+    let body = ''
+    req.on('response', (res) => {
+      res.on('data', (c) => (body += c))
+      res.on('end', () => {
+        try {
+          const next = JSON.parse(body).currentRelease
+          resolve(typeof next === 'string' ? next : null)
+        } catch {
+          resolve(null)
+        }
+      })
+      res.on('error', () => resolve(null))
+    })
+    req.on('error', () => resolve(null))
+    req.end()
+  })
 }
 
 function readNextVersion(): void {
-  const req = net.request(feedUrl())
-  let body = ''
-  req.on('response', (res) => {
-    res.on('data', (c) => (body += c))
-    res.on('end', () => {
-      try {
-        const next = JSON.parse(body).currentRelease
-        if (typeof next === 'string' && state.status !== 'ready') set({ next })
-      } catch {
-        return
-      }
-    })
+  void readFeed().then((next) => {
+    if (next && state.status !== 'ready') set({ next })
   })
-  req.on('error', () => undefined)
-  req.end()
+}
+
+async function checkFeed(): Promise<void> {
+  const next = await readFeed()
+  if (next === null) return failure(new Error('The update feed could not be read'))
+  if (!isNewerVersion(app.getVersion(), next)) return set({ status: 'none' })
+  try {
+    autoUpdater.setFeedURL({ url: feed(), serverType: 'json' })
+    autoUpdater.checkForUpdates()
+  } catch (e) {
+    failure(e)
+  }
 }
 
 export function check(): UpdateState {
@@ -58,12 +77,7 @@ export function check(): UpdateState {
     failure(new Error('code signature for running application'))
     return state
   }
-  try {
-    autoUpdater.setFeedURL({ url: feedUrl(), serverType: 'json' })
-    autoUpdater.checkForUpdates()
-  } catch (e) {
-    failure(e)
-  }
+  void checkFeed()
   return state
 }
 
