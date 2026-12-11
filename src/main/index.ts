@@ -1,0 +1,81 @@
+import { app, BrowserWindow, ipcMain, MessageChannelMain, utilityProcess } from 'electron'
+import path from 'node:path'
+
+const e2e = process.env.FLAGSHIP_E2E === '1'
+let win: BrowserWindow | null = null
+let data: Electron.UtilityProcess | null = null
+let quitting = false
+
+function startData(): void {
+  data = utilityProcess.fork(path.join(__dirname, 'data.cjs'), [], {
+    serviceName: 'flagship-data',
+    env: { ...process.env, FLAGSHIP_USER_DATA: app.getPath('userData') } as Record<string, string>,
+  })
+  data.on('message', (m) => {
+    if (m?.type === 'fatal') console.error('data layer failed:', m.message)
+  })
+}
+
+function connect(): void {
+  if (!win || !data) return
+  const { port1, port2 } = new MessageChannelMain()
+  data.postMessage({ type: 'port' }, [port1])
+  win.webContents.postMessage('flagship-port', null, [port2])
+}
+
+function createWindow(): void {
+  win = new BrowserWindow({
+    width: 1440,
+    height: 900,
+    minWidth: 1180,
+    minHeight: 760,
+    useContentSize: true,
+    show: false,
+    titleBarStyle: 'hidden',
+    trafficLightPosition: { x: 11, y: 13 },
+    backgroundColor: '#fafafa',
+    webPreferences: {
+      preload: path.join(__dirname, '../preload/index.cjs'),
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+      additionalArguments: e2e ? ['--flagship-e2e'] : [],
+    },
+  })
+  win.once('ready-to-show', () => win?.show())
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  win.webContents.on('will-navigate', (e, url) => {
+    if (!url.startsWith('file://') && !url.startsWith(process.env.ELECTRON_RENDERER_URL ?? 'file://')) e.preventDefault()
+  })
+  if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL)
+  else void win.loadFile(path.join(__dirname, '../renderer/index.html'))
+  win.on('closed', () => (win = null))
+}
+
+app.whenReady().then(() => {
+  startData()
+  ipcMain.on('flagship-ready', (e) => {
+    if (win && e.sender === win.webContents) connect()
+  })
+  createWindow()
+  app.on('activate', () => {
+    if (!BrowserWindow.getAllWindows().length) createWindow()
+  })
+})
+
+app.on('window-all-closed', () => app.quit())
+
+app.on('before-quit', (e) => {
+  if (quitting || !data) return
+  quitting = true
+  e.preventDefault()
+  const done = () => app.exit(0)
+  const t = setTimeout(done, 500)
+  data.once('message', (m) => {
+    if (m?.type === 'quit-ack') {
+      clearTimeout(t)
+      done()
+    }
+  })
+  data.postMessage({ type: 'quit' })
+})

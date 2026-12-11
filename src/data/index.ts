@@ -1,0 +1,122 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { validateCommand, isErr, type Op, type Snapshot, type ToData, type ToRenderer } from '../shared/contract'
+import { areas } from './areas'
+import { FakeSource } from './fake/FakeSource'
+import { diff } from './snapshot'
+import { SourceError, type Source } from './source'
+import { SquadSource } from './squad/SquadSource'
+
+interface Port {
+  postMessage(m: ToRenderer): void
+  on(ev: 'message', cb: (e: { data: ToData }) => void): void
+  start(): void
+}
+
+const parent = (process as unknown as { parentPort: { on(ev: 'message', cb: (e: { data: any; ports: Port[] }) => void): void; postMessage(m: unknown): void } }).parentPort
+const userData = process.env.FLAGSHIP_USER_DATA ?? ''
+const cacheFile = userData ? path.join(userData, 'last-snapshot.json') : ''
+
+const root = path.resolve(__dirname, '..', '..')
+const source: Source =
+  process.env.FLAGSHIP_SOURCE === 'squad'
+    ? new SquadSource(areas)
+    : new FakeSource({
+        fixtures: process.env.FLAGSHIP_FIXTURES ?? path.join(root, 'fixtures', 'squad-root'),
+        scenarios: path.join(root, 'fixtures', 'scenarios'),
+        scenario: process.env.FLAGSHIP_SCENARIO || undefined,
+        areas,
+      })
+
+let cached: Snapshot | null = null
+try {
+  if (cacheFile) cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'))
+} catch {
+  cached = null
+}
+
+const ports = new Set<Port>()
+let ready = false
+let rev = 0
+let queue: Op[] = []
+let timer: NodeJS.Timeout | undefined
+let sentCached: Snapshot | null = null
+
+const toAll = (m: ToRenderer) => ports.forEach((p) => p.postMessage(m))
+
+function flush(): void {
+  clearTimeout(timer)
+  timer = undefined
+  if (!queue.length) return
+  const ops = queue
+  queue = []
+  toAll({ t: 'patch', patch: { rev: ++rev, ops } })
+}
+
+function emit(ops: Op[]): void {
+  if (!ready) return
+  queue.push(...ops)
+  timer ??= setTimeout(flush, 16)
+}
+
+const full = (): Snapshot => ({ ...source.snapshot(), rev })
+
+function hello(port: Port): void {
+  if (ready) port.postMessage({ t: 'snapshot', snap: full(), cached: false })
+  else if (cached) {
+    sentCached = cached
+    port.postMessage({ t: 'snapshot', snap: cached, cached: true })
+  }
+}
+
+async function handle(port: Port, m: ToData): Promise<void> {
+  if (m.t === 'hello') return hello(port)
+  if (m.t !== 'cmd') return
+  const cmd = validateCommand(m.cmd)
+  if (isErr(cmd)) return port.postMessage({ t: 'result', id: m.id, ok: false, error: cmd })
+  try {
+    await source.run(cmd)
+    flush()
+    port.postMessage({ t: 'result', id: m.id, ok: true })
+  } catch (e) {
+    flush()
+    const error = e instanceof SourceError ? e.error : { code: 'failed' as const, message: e instanceof Error ? e.message : String(e) }
+    port.postMessage({ t: 'result', id: m.id, ok: false, error })
+  }
+}
+
+parent.on('message', (e) => {
+  const d = e.data
+  if (d?.type === 'port' && e.ports[0]) {
+    const port = e.ports[0]
+    ports.add(port)
+    port.on('message', (ev) => void handle(port, ev.data))
+    port.start()
+  } else if (d?.type === 'quit') {
+    try {
+      if (cacheFile && ready) {
+        fs.mkdirSync(userData, { recursive: true })
+        fs.writeFileSync(cacheFile, JSON.stringify(source.snapshot()))
+      }
+    } catch {
+      parent.postMessage({ type: 'quit-ack' })
+    }
+    source.stop()
+    parent.postMessage({ type: 'quit-ack' })
+  }
+})
+
+source
+  .start(emit)
+  .then((snap) => {
+    ready = true
+    if (sentCached) {
+      const ops = diff(sentCached, snap)
+      sentCached = null
+      if (ops.length) toAll({ t: 'patch', patch: { rev: ++rev, ops } })
+      else toAll({ t: 'patch', patch: { rev: ++rev, ops: [] } })
+    } else ports.forEach((p) => p.postMessage({ t: 'snapshot', snap: full(), cached: false }))
+  })
+  .catch((e) => {
+    parent.postMessage({ type: 'fatal', message: e instanceof Error ? e.message : String(e) })
+  })
