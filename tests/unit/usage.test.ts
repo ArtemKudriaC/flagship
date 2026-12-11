@@ -70,7 +70,7 @@ test('rows match the board, the battery follows the week, a low window names its
 test('only the week window left still fills the battery', () => {
   const l = buildLimits(parseUsage(answer({ five_hour: null, seven_day: win(78) })), new Date(2026, 11, 11))
   assert.equal(l.percentLeft, 22)
-  assert.equal(l.windows.length, 1)
+  assert.deepEqual(l.windows.map((w) => [w.label, w.percentLeft, w.resets]), [['Claude Code, 5 hours', 100, ''], ['Claude Code, this week', 22, l.windows[1].resets]])
 })
 
 test('no answer builds the unknown state, never 100', () => {

@@ -164,7 +164,7 @@ export function buildLimits(windows: UsageWindow[] | null, now: Date): RestLimit
     state,
     refill: state === 'ok' || !when ? '' : `Refills ${when}`,
     startsLeft: 0,
-    windows: windows.map((w) => {
+    windows: (windows.some((w) => w.key === 'five_hour') || !windows.some((w) => w.key === 'seven_day') ? windows : [{ key: 'five_hour' as const, left: 100, resets: null }, ...windows]).map((w) => {
       const r = resetWhen(w.resets, now)
       return { label: LABELS[w.key], percentLeft: w.left, resets: r ? `resets ${r}` : '' }
     }),
