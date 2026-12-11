@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Effort, Lead, Project } from '../../../shared/contract'
 import { MODELS, projectSlug, SOURCE_LABELS, type TaskSource } from '../../../shared/contract-projects'
 import { href, navigate, useRoute } from '../../router'
-import { dispatch, set, useStore } from '../../store'
+import { dispatch, REMOTE_REASON, set, useRemoteOn, useStore } from '../../store'
 import { Button } from '../../ui'
 import { Check, EFFORT_IDS, EFFORT_LABELS, Select, Stepper } from './fields'
 
@@ -17,6 +17,7 @@ const chooseFolder = (): Promise<string | null> => {
 
 export function AddProjectModal({ arg }: { arg: string }) {
   const route = useRoute()
+  const remote = useRemoteOn()
   const projects = useStore((s) => s.snap.projects)
   const defaultModel = useStore((s) => Object.values(s.snap.leads)[0]?.model ?? MODELS[0])
   const [path, setPath] = useState(arg)
@@ -91,7 +92,7 @@ export function AddProjectModal({ arg }: { arg: string }) {
               onKeyDown={(e) => e.key === 'Enter' && setTarget(path.trim())}
               data-testid="addp-folder"
             />
-            <Button onClick={() => void choose()} data-testid="addp-choose">Choose folder</Button>
+            <Button disabled={remote} title={remote ? REMOTE_REASON : undefined} onClick={() => void choose()} data-testid="addp-choose">Choose folder</Button>
           </div>
           {info && (
             <div style={{ marginTop: 10 }} data-testid="addp-checks">

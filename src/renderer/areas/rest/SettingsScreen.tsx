@@ -9,6 +9,7 @@ import { BrandIcon, type BrandKind } from './brands'
 import { Chevron, RestHeader } from './common'
 import { JIRA_CONNECT_MODAL, JiraConnectModal } from './JiraConnect'
 import { ChiefSection } from './SettingsChief'
+import { RemoteSection } from './SettingsRemote'
 import { ProjectsSection } from './SettingsProjects'
 import { VoiceSection } from './SettingsVoice'
 import { checkForUpdates, installUpdate, updateValue, useUpdates, wireUpdates } from './updates'
@@ -296,6 +297,7 @@ export function SettingsScreen() {
           </section>
           <TeamSection />
           <ThisMac />
+          <RemoteSection />
           <Links />
           <ChiefSection />
           <ProjectsSection />

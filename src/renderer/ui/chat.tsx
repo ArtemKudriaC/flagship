@@ -3,7 +3,7 @@ import { Markdown } from './Markdown'
 import { isMarkdown } from './mdparse'
 import type { Attachment, Message, Project } from '../../shared/contract'
 import { href, useRoute } from '../router'
-import { toast, useStore } from '../store'
+import { toast, useRemoteOn, useStore } from '../store'
 import { Button, DropdownPill, IconButton } from './controls'
 import { Icon } from './icons'
 import { JiraMark, ProjectMark } from './marks'
@@ -24,6 +24,7 @@ interface ComposerProps {
 
 export function Composer({ placeholder, onSend, line, compact, pills, testid = 'composer', initialAttachments = [], micTone = 'plain' }: ComposerProps) {
   const [text, setText] = useState('')
+  const remote = useRemoteOn()
   const voice = useVoice((t) => setText((cur) => (cur ? `${cur} ${t}` : t)))
   const [files, setFiles] = useState<Attachment[]>(initialAttachments)
   const input = useRef<HTMLInputElement>(null)
@@ -47,7 +48,7 @@ export function Composer({ placeholder, onSend, line, compact, pills, testid = '
   const tools = (
     <>
       <input ref={input} type="file" multiple hidden onChange={(e) => pick(e.target.files)} data-testid={`${testid}-file`} />
-      <IconButton icon="attach" label="Attach a file" onClick={() => input.current?.click()} data-testid={`${testid}-attach`} />
+      {!remote && <IconButton icon="attach" label="Attach a file" onClick={() => input.current?.click()} data-testid={`${testid}-attach`} />}
       <VoiceMic voice={voice} className={micTone === 'ring' ? 'ibtn--ring' : undefined} testid={`${testid}-mic`} />
       <button type="button" className={cx('ibtn', 'ibtn--ink', compact && 'ibtn--compact')} aria-label="Send" onClick={send} data-testid={`${testid}-send`}>
         <Icon name="send" size={14} />

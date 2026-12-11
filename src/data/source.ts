@@ -37,6 +37,7 @@ export type SquadHandler = (args: any, ctx: SquadCtx) => Promise<void>
 export interface RealReadCtx {
   root: string
   snap: Snapshot
+  remote?: boolean
 }
 
 export type RealReader = (ctx: RealReadCtx) => Promise<Entry[]>

@@ -7,6 +7,7 @@ import { jiraEmailProblem, jiraSiteHost, normaliseJiraSite } from '../../shared/
 import type { ImproveMetric, RestProposal } from '../../shared/contract-rest'
 import { fail, spread, type DataArea, type Entry, type FakeCtx, type RealReadCtx } from '../source'
 import type { RealCtx } from '../squad/commands'
+import { deviceName } from '../squad/remote'
 import type { Exec } from '../squad/runner'
 import { OPEN_REFRESH_MS, UsagePoller } from '../squad/usage'
 import { need } from './shared'
@@ -286,7 +287,7 @@ let poller: UsagePoller | undefined
 
 export const area: DataArea = {
   name: 'rest',
-  reads: [readSettings, async (ctx) => readProposals(ctx.root)],
+  reads: [readSettings, async (ctx) => (ctx.remote ? [] : readProposals(ctx.root))],
   rules: [
     { pattern: /^machine\.json$/, json: (_m, d) => [{ path: ['machine'], value: d.id }] },
     { pattern: /^machines\/([^/]+)\.json$/, json: (m, d) => [{ path: ['machines', m[1]], value: d }] },
@@ -316,6 +317,10 @@ export const area: DataArea = {
     'machine.connect': ({ host }, ctx) => {
       const id = host.toLowerCase().replace(/[^a-z0-9]+/g, '-')
       ctx.write(`machines/${id}.json`, { id, name: host, kind: 'server', detail: 'just connected', online: true, current: false })
+    },
+    'remote.pair': ({ name }, ctx) => {
+      const command = `squad devices add ${deviceName(name)} ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBoardsFixtureKeyNotARealKey000000`
+      ctx.write('settings.json', { ...settingsFile(ctx), remote: { ...ctx.snap.settings.remote, paired: true, pairCommand: command } })
     },
     'settings.set': ({ key, value }, ctx) => {
       const problem = settingKeyProblem(key)

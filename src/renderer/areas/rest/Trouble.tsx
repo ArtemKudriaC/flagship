@@ -69,9 +69,23 @@ function LimitBanner() {
   )
 }
 
+function OfflineBanner() {
+  const remote = useStore((s) => s.snap.settings.remote)
+  if (!remote?.offline) return null
+  return (
+    <div role="alert" className="rbanner" data-testid="banner-offline">
+      <AlertIcon />
+      <span className="rbanner__text">
+        <b>Cannot reach {remote.host}.</b> What you see is the last data from the server. It updates when the connection is back.
+      </span>
+    </div>
+  )
+}
+
 export function TroubleBanner() {
   const signedOut = useStore((s) => Object.values(s.snap.settings.connections).some((c) => c?.state === 'expired'))
-  return signedOut ? <SigninBanner /> : <LimitBanner />
+  const offline = useStore((s) => s.snap.settings.remote?.offline ?? false)
+  return offline ? <OfflineBanner /> : signedOut ? <SigninBanner /> : <LimitBanner />
 }
 
 export function TroubleScreen({ kind }: { kind: 'signin' | 'limit' }) {

@@ -114,7 +114,7 @@ export interface Stub {
 
 export const BASE_ENV: NodeJS.ProcessEnv = { PATH: '/usr/bin', HOME: '/h', CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 's', CLAUDE_CODE_ENTRYPOINT: 'cli', SQUAD_ROLE: 'lead' }
 
-export function stub(reply: (args: string[]) => string = () => '{}'): Stub {
+export function stub(reply: (args: string[]) => string = () => '{}', remote = false): Stub {
   const squad: Call[] = []
   const other: Call[] = []
   const opened: { file: string; mode: string }[] = []
@@ -132,8 +132,9 @@ export function stub(reply: (args: string[]) => string = () => '{}'): Stub {
   const ctx: RealCtx = {
     snap,
     refs,
-    squad: makeSquad('squad', '/root', exec, BASE_ENV),
+    squad: makeSquad('squad', '/root', exec, BASE_ENV, () => remote),
     exec,
+    remote: () => remote,
     root: '/root',
     userData: dir,
     app: new AppState(dir),

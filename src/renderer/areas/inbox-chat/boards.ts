@@ -85,6 +85,12 @@ export const boards: BoardSpec[] = [
     ],
   },
   {
+    board: 'Chat+remote',
+    route: CHAT_SCENARIO_ROUTE,
+    scenario: 'rest-remote',
+    controls: [{ testid: 'composer-input', expect: 'state:body:not(:has([data-testid=composer-attach]))' }],
+  },
+  {
     board: 'Chat',
     route: `${CHAT_SCENARIO_ROUTE}?menu=thread:topic-bench`,
     scenario: 'chat',
