@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { emptySnapshot, type Ask, type Command, type Lead, type Op, type Project, type Snapshot } from '../../shared/contract'
-import { diff } from '../snapshot'
+import { diff, setIn } from '../snapshot'
 import { fail, SourceError, type DataArea, type Source, type SquadCtx, type SquadHandler } from '../source'
 
 const COLORS = ['#1084fe', '#ff6700', '#00bca6', '#9159fe', '#e5484d', '#f5a524']
@@ -29,7 +29,7 @@ export class SquadSource implements Source {
   private busy = false
   private root = discoverRoot()
 
-  constructor(areas: DataArea[], private bin = process.env.SQUAD_BIN || 'squad') {
+  constructor(private areas: DataArea[], private bin = process.env.SQUAD_BIN || 'squad') {
     for (const a of areas) for (const [n, h] of Object.entries(a.squad)) this.handlers.set(n, h as SquadHandler)
   }
 
@@ -121,6 +121,10 @@ export class SquadSource implements Source {
       }
       s.asks[ask.id] = ask
     }
+    const entries = await Promise.all(
+      this.areas.flatMap((a) => a.reads ?? []).map((r) => r({ root: this.root, snap: s }).catch(() => [])),
+    )
+    for (const list of entries) for (const e of list) setIn(s as unknown as Record<string, unknown>, e.path, e.value)
     return s
   }
 }
