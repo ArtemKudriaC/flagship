@@ -164,7 +164,7 @@ export function MessageList({ thread, variant }: { thread: Thread; variant: Vari
     overscan: 6,
     paddingStart: padY,
     paddingEnd: padY,
-    getItemKey: (i) => list[i].id,
+    getItemKey: (i) => list[i]?.id ?? i,
   })
   const count = list.length
   useEffect(() => {
@@ -173,7 +173,7 @@ export function MessageList({ thread, variant }: { thread: Thread; variant: Vari
   return (
     <div ref={parent} className={group ? 'ic-msgs ic-msgs--group' : 'ic-msgs'} data-testid="message-list">
       <div style={{ height: v.getTotalSize(), position: 'relative', width: '100%' }}>
-        {v.getVirtualItems().map((r) => (
+        {v.getVirtualItems().filter((r) => r.index < count).map((r) => (
           <div
             key={r.key}
             ref={v.measureElement}
