@@ -1,3 +1,5 @@
+import type { CardDetail } from './contract-cards'
+
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
 export type Risk = 'low' | 'medium' | 'high'
 export type Shape = 'circle' | 'blob' | 'squircle' | 'square'
@@ -41,6 +43,8 @@ export interface ReviewComment {
   text: string
   file?: string
   resolved: boolean
+  at?: string
+  fix?: string
 }
 
 export interface ReviewData {
@@ -49,6 +53,7 @@ export interface ReviewData {
   maxRounds: number
   mr: { id: string; url: string; ci: 'passed' | 'running' | 'failed'; description: string; before?: string; after?: string }
   comments: ReviewComment[]
+  mergeNote?: string
 }
 
 export interface Card {
@@ -71,8 +76,9 @@ export interface Card {
   mr?: string
   source?: string
   review?: ReviewData
-  activity: { ts: string; who: string; text: string; code?: string }[]
+  activity: { ts: string; who: string; text: string; code?: string; say?: string }[]
   doneAt?: string
+  detail?: CardDetail
 }
 
 export interface Ask {
@@ -253,7 +259,8 @@ export const COMMANDS = {
   'project.add': { path: 's', name: 's?' },
   'project.archive': { project: 's' },
   'project.unarchive': { project: 's' },
-  'card.create': { project: 's', title: 's', body: 's?', effort: 's?', jira: 's?' },
+  'card.create': { project: 's', title: 's', body: 's?', effort: 's?', jira: 's?', risk: 's?', hold: 'b?' },
+  'card.archive': { key: 's' },
   'card.update': { key: 's', title: 's?', body: 's?', effort: 's?' },
   'card.delete': { key: 's' },
   'card.hold': { key: 's' },
