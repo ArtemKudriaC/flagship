@@ -1,0 +1,63 @@
+{
+  "proposals": {
+    "$set": {
+      "p1": {
+        "id": "p1",
+        "title": "Make a fix card for the flaky test",
+        "why": "test_watch.py failed 23 runs this week with no code change",
+        "evidence": "",
+        "status": "open"
+      },
+      "p2": {
+        "id": "p2",
+        "title": "The lead splits a card over 400 lines before it starts",
+        "why": "Cards over 400 lines fail 3 times as often",
+        "evidence": "",
+        "status": "open"
+      }
+    }
+  },
+  "machines": {
+    "studio": {
+      "id": "studio",
+      "name": "studio server",
+      "kind": "server",
+      "detail": "1 project, 0 of 6 workers busy",
+      "online": true,
+      "current": false
+    }
+  },
+  "settings": {
+    "archiveAfterDays": 7,
+    "pushToPhone": true,
+    "connections": {
+      "claude": {
+        "kind": "claude",
+        "state": "none",
+        "account": "",
+        "required": true
+      },
+      "github": {
+        "kind": "github",
+        "state": "none",
+        "account": "",
+        "required": false
+      },
+      "gitlab": {
+        "kind": "gitlab",
+        "state": "none",
+        "account": "",
+        "required": false
+      },
+      "jira": {
+        "kind": "jira",
+        "state": "none",
+        "account": "",
+        "required": false
+      }
+    },
+    "team": {
+      "$set": {}
+    }
+  }
+}

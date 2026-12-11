@@ -1,0 +1,54 @@
+{
+  "settings": {
+    "firstRun": true,
+    "connections": {
+      "claude": {
+        "state": "connected",
+        "account": "",
+        "required": true
+      },
+      "github": {
+        "kind": "github",
+        "state": "none",
+        "account": "",
+        "required": false
+      },
+      "gitlab": {
+        "kind": "gitlab",
+        "state": "none",
+        "account": "",
+        "required": false
+      },
+      "jira": {
+        "kind": "jira",
+        "state": "none",
+        "account": "",
+        "required": false
+      }
+    }
+  },
+  "projects": {
+    "$set": {}
+  },
+  "leads": {
+    "$set": {}
+  },
+  "cards": {
+    "$set": {}
+  },
+  "queue": {
+    "$set": {}
+  },
+  "asks": {
+    "$set": {}
+  },
+  "threads": {
+    "$set": {}
+  },
+  "messages": {
+    "$set": {}
+  },
+  "chief": {
+    "$set": {}
+  }
+}

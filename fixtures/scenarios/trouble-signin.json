@@ -1,0 +1,27 @@
+{
+  "settings": {
+    "connections": {
+      "github": {
+        "state": "expired"
+      }
+    }
+  },
+  "leads": {
+    "ksefdesk-backend": {
+      "sources": [
+        "ClaudeCode",
+        "Jira"
+      ],
+      "status": {
+        "icon": "failed",
+        "text": "Lead stopped unexpectedly"
+      }
+    },
+    "zami": {
+      "sources": [
+        "ClaudeCode",
+        "Jira"
+      ]
+    }
+  }
+}

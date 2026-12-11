@@ -1,0 +1,13 @@
+{
+  "limits": {
+    "percentLeft": 0,
+    "state": "used",
+    "refill": "Refills at 16:40",
+    "startsLeft": 0
+  },
+  "leads": {
+    "ai-core": {
+      "now": "waits for the limit"
+    }
+  }
+}
