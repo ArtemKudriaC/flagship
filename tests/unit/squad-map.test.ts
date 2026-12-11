@@ -106,3 +106,18 @@ test('model names go to squad as aliases and come back as labels', () => {
   assert.equal(modelLabel('sonnet'), 'Sonnet 5.5')
   assert.equal(modelLabel(null), '')
 })
+
+test('a project keeps its mark when another project is added before it', () => {
+  const first = input()
+  first.app.marks = {}
+  const a = buildSnapshot(first, '/root')
+  assert.equal(a.refs.marksChanged, true)
+  const before = { ...a.snap.projects.web.mark }
+  const second = input()
+  second.app.marks = first.app.marks
+  const extra = second.snapshot.leads as { project: string; channel: string }[]
+  extra.push({ project: 'aaa', channel: 'project' })
+  const b = buildSnapshot(second, '/root')
+  assert.deepEqual(b.snap.projects.web.mark, before)
+  assert.notDeepEqual(b.snap.projects.aaa.mark, before)
+})
