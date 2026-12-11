@@ -1,8 +1,14 @@
 import { setQuery } from '../../router'
-import { Placeholder } from '../../shell/Placeholder'
 import { dispatch, useStore } from '../../store'
 import { Icon, Popover } from '../../ui'
+import { ProjectsScreen } from '../projects/ProjectsScreen'
 import type { AreaModule } from '../types'
+import { ArchiveScreen } from './ArchiveScreen'
+import { ImproveScreen } from './ImproveScreen'
+import { LimitsPanel } from './LimitsPanel'
+import { SettingsScreen, settingsModals } from './SettingsScreen'
+import { TroubleScreen } from './Trouble'
+import { WelcomeScreen } from './WelcomeScreen'
 import './rest.css'
 
 function MachinesPopover() {
@@ -41,14 +47,22 @@ function MachinesPopover() {
 export const area: AreaModule = {
   name: 'rest',
   routes: [
-    { path: '/settings', render: () => <Placeholder title="Settings" boards="Settings, SettingsEmpty" /> },
-    { path: '/limits', render: () => <Placeholder title="Limits" boards="Limits" /> },
-    { path: '/archive', render: () => <Placeholder title="Archive" boards="Archive, ArchiveEmpty" /> },
-    { path: '/improve', render: () => <Placeholder title="Improvements" boards="Improve" /> },
-    { path: '/welcome', render: () => <Placeholder title="Welcome" boards="Welcome" /> },
-    { path: '/trouble/signin', render: () => <Placeholder title="Sign-in expired" boards="TroubleSignin" /> },
-    { path: '/trouble/limit', render: () => <Placeholder title="Limit used up" boards="TroubleLimit" /> },
+    { path: '/settings', render: () => <SettingsScreen /> },
+    {
+      path: '/limits',
+      render: () => (
+        <>
+          <ProjectsScreen />
+          <LimitsPanel asRoute />
+        </>
+      ),
+    },
+    { path: '/archive', render: () => <ArchiveScreen /> },
+    { path: '/improve', render: () => <ImproveScreen /> },
+    { path: '/welcome', render: () => <WelcomeScreen /> },
+    { path: '/trouble/signin', render: () => <TroubleScreen kind="signin" /> },
+    { path: '/trouble/limit', render: () => <TroubleScreen kind="limit" /> },
   ],
-  overlays: { machines: () => <MachinesPopover /> },
-  modals: {},
+  overlays: { machines: () => <MachinesPopover />, limits: () => <LimitsPanel /> },
+  modals: settingsModals,
 }
