@@ -332,7 +332,7 @@ export const COMMANDS = {
 export type CommandName = keyof typeof COMMANDS
 export interface Command { name: CommandName; args: Record<string, unknown> }
 
-export type ErrorCode = 'missing-squad-command' | 'invalid-command' | 'failed' | 'not-found' | 'voice-model-missing'
+export type ErrorCode = 'missing-squad-command' | 'invalid-command' | 'failed' | 'not-found' | 'voice-model-missing' | 'only-this-mac'
 export interface CommandError { code: ErrorCode; message: string; command?: string }
 
 export function isErr(x: Command | CommandError): x is CommandError {

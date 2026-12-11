@@ -12,6 +12,7 @@ export interface FolderInfo {
   branch: string
   remote: { host: 'GitLab' | 'GitHub'; origin: string }
   tests: string
+  known?: boolean
 }
 
 export const MODELS = ['Opus 5.5', 'Sonnet 5.5']

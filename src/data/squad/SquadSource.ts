@@ -1,13 +1,15 @@
-import { execFile } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { emptySnapshot, type Ask, type Command, type Lead, type Op, type Project, type Snapshot } from '../../shared/contract'
+import type { Command, Op, Snapshot } from '../../shared/contract'
+import type { RestProposal } from '../../shared/contract-rest'
 import { diff, setIn, writeOps } from '../snapshot'
-import { fail, SourceError, type DataArea, type LiveApi, type Source, type SquadCtx, type SquadHandler } from '../source'
-
-const COLORS = ['#1084fe', '#ff6700', '#00bca6', '#9159fe', '#e5484d', '#f5a524']
-const SHAPES = ['circle', 'blob', 'squircle', 'square'] as const
+import { fail, type DataArea, type LiveApi, type Source, type SquadHandler } from '../source'
+import { AppState } from './appstate'
+import { realHandlers, type Host, type RealCtx } from './commands'
+import { Reader } from './reader'
+import { makeSquad, nodeExec, type Exec, type Squad } from './runner'
 
 export function discoverRoot(): string {
   if (process.env.SQUAD_ROOT) return process.env.SQUAD_ROOT
@@ -20,53 +22,65 @@ export function discoverRoot(): string {
   return process.cwd()
 }
 
+export interface SquadOptions {
+  bin?: string
+  root?: string
+  userData?: string
+  host?: Host
+  exec?: Exec
+}
+
+const NO_HOST: Host = { open: async () => fail('failed', 'No window to open the file in') }
+
 export class SquadSource implements Source {
-  private snap: Snapshot = emptySnapshot()
+  private snap: Snapshot
   private emit: (ops: Op[]) => void = () => {}
-  private handlers = new Map<string, SquadHandler>()
-  private areas: DataArea[]
+  private handlers: Map<string, SquadHandler>
   private stops: (() => void)[] = []
   private live = new Map<string, { path: string[]; value: unknown }>()
   private watcher?: fs.FSWatcher
   private timer?: NodeJS.Timeout
-  private busy = false
-  private root = discoverRoot()
+  private changed = new Set<string>()
+  private chain: Promise<void> = Promise.resolve()
+  private root: string
+  private squad: Squad
+  private reader: Reader
+  private app: AppState
+  private host: Host
+  private exec: Exec
 
-  constructor(areas: DataArea[], private bin = process.env.SQUAD_BIN || 'squad') {
-    this.areas = areas
-    for (const a of areas) for (const [n, h] of Object.entries(a.squad)) this.handlers.set(n, h as SquadHandler)
+  constructor(private areas: DataArea[], opts: SquadOptions = {}) {
+    this.root = opts.root ?? discoverRoot()
+    this.exec = opts.exec ?? nodeExec
+    this.squad = makeSquad(opts.bin ?? process.env.SQUAD_BIN ?? 'squad', this.root, this.exec)
+    this.app = new AppState(opts.userData ?? process.env.FLAGSHIP_USER_DATA ?? '')
+    this.reader = new Reader(this.squad, this.root, this.app)
+    this.host = opts.host ?? NO_HOST
+    this.handlers = realHandlers(areas)
+    this.snap = this.reader.build()
   }
-
-  private squad = (args: string[]): Promise<string> =>
-    new Promise((resolve, reject) => {
-      execFile(this.bin, args, { cwd: this.root, env: { ...process.env, SQUAD_ROOT: this.root }, maxBuffer: 64e6, timeout: 30000 }, (err, out, errOut) => {
-        if (err) reject(new SourceError({ code: 'failed', message: (errOut || err.message).trim().slice(0, 400) }))
-        else resolve(out)
-      })
-    })
 
   async start(emit: (ops: Op[]) => void): Promise<Snapshot> {
     this.emit = emit
-    this.snap = await this.read()
+    await this.reader.full()
+    this.snap = await this.compose()
     const api: LiveApi = {
       snapshot: () => this.snap,
-      set: (path, value) => {
-        const k = path.join('\u0000')
-        if (value === undefined) this.live.delete(k)
-        else this.live.set(k, { path, value })
-        const ops: Op[] = []
-        writeOps(this.snap as unknown as Record<string, unknown>, path, value, ops)
-        if (ops.length) this.emit(ops)
-      },
+      set: (p, value) => this.setLive(p, value),
     }
     for (const a of this.areas) if (a.live) this.stops.push(a.live(api))
     const dir = path.join(this.root, '.claude', 'squad')
     if (fs.existsSync(dir)) {
-      this.watcher = fs.watch(dir, { recursive: true }, () => {
+      this.watcher = fs.watch(dir, { recursive: true }, (_ev, name) => {
+        if (name) this.changed.add(name)
         clearTimeout(this.timer)
-        this.timer = setTimeout(() => void this.refresh(), 400)
+        this.timer = setTimeout(() => void this.schedule(() => this.onChanged()), 400)
       })
     }
+    void this.schedule(async () => {
+      await this.reader.refreshQueue(true)
+      await this.publish()
+    })
     return this.snap
   }
 
@@ -80,69 +94,73 @@ export class SquadSource implements Source {
     clearTimeout(this.timer)
   }
 
+  private setLive(p: string[], value: unknown): void {
+    const k = p.join('\u0000')
+    if (value === undefined) this.live.delete(k)
+    else this.live.set(k, { path: p, value })
+    const ops: Op[] = []
+    writeOps(this.snap as unknown as Record<string, unknown>, p, value, ops)
+    if (ops.length) this.emit(ops)
+  }
+
+  private schedule(job: () => Promise<void>): Promise<void> {
+    this.chain = this.chain.then(job, job).catch(() => undefined)
+    return this.chain
+  }
+
+  private async onChanged(): Promise<void> {
+    const names = [...this.changed]
+    this.changed.clear()
+    const { queue } = await this.reader.onFiles(names)
+    if (queue) await this.reader.refreshQueue()
+    await this.publish()
+  }
+
+  private async compose(): Promise<Snapshot> {
+    const s = this.reader.build()
+    const target = s as unknown as Record<string, unknown>
+    const entries = await Promise.all(this.areas.flatMap((a) => a.reads ?? []).map((r) => r({ root: this.root, snap: s }).catch(() => [])))
+    for (const list of entries) for (const e of list) setIn(target, e.path, e.value)
+    const app = this.app.value
+    for (const [k, v] of Object.entries(app.settings)) setIn(target, ['settings', k], v)
+    for (const [id, decided] of Object.entries(app.proposals)) {
+      const p = s.proposals[id] as RestProposal | undefined
+      if (p) s.proposals[id] = { ...p, status: decided }
+    }
+    if (this.reader.isLegacy) s.settings.thisMac = { ...s.settings.thisMac, version: 'older squad: cards and threads need squad snapshot' }
+    for (const e of this.live.values()) setIn(target, e.path, e.value)
+    return s
+  }
+
+  private async publish(): Promise<void> {
+    const next = await this.compose()
+    const ops = diff(this.snap, next)
+    this.snap = next
+    if (ops.length) this.emit(ops)
+  }
+
   async run(cmd: Command): Promise<void> {
     const h = this.handlers.get(cmd.name)
     if (!h) return fail('missing-squad-command', `squad has no command for ${cmd.name}`, cmd.name)
-    const ctx: SquadCtx = { snap: this.snap, squad: this.squad }
-    await h(cmd.args, ctx)
-    await this.refresh()
-  }
-
-  private async refresh(): Promise<void> {
-    if (this.busy) return
-    this.busy = true
+    const ctx: RealCtx = {
+      snap: this.snap,
+      squad: this.squad,
+      refs: this.reader.refs,
+      app: this.app,
+      host: this.host,
+      exec: this.exec,
+      setFolder: (key, info) => this.setLive(['folders', key], info),
+      requestId: () => `flagship-${randomUUID()}`,
+      now: () => new Date().toISOString(),
+    }
     try {
-      const next = await this.read()
-      const ops = diff(this.snap, next)
-      this.snap = next
-      if (ops.length) this.emit(ops)
-    } catch {
-      return
+      await h(cmd.args, ctx)
     } finally {
-      this.busy = false
+      await this.schedule(async () => {
+        await this.reader.full()
+        if (/^(ask|mr|jira)\./.test(cmd.name)) await this.reader.refreshQueue(true)
+        await this.publish()
+      })
     }
-  }
-
-  private async read(): Promise<Snapshot> {
-    const [status, queue] = await Promise.all([
-      this.squad(['status', '--json']).then(JSON.parse),
-      this.squad(['queue', '--json']).then(JSON.parse),
-    ])
-    const s = emptySnapshot()
-    s.machines.mac = { id: 'mac', name: 'Mac', kind: 'mac', detail: 'this Mac', online: true, current: true }
-    const leads: any[] = status.leads ?? []
-    const waiting = new Map<string, number>()
-    for (const it of queue.items ?? []) waiting.set(it.project, (waiting.get(it.project) ?? 0) + 1)
-    leads.forEach((l, i) => {
-      const id = String(l.project)
-      const project: Project = {
-        id, name: id, path: '', archived: false, machine: 'mac', order: i,
-        mark: { color: COLORS[i % COLORS.length], shape: SHAPES[i % SHAPES.length] },
-        plan: { perDay: 0, mainGreen: true },
-      }
-      const w = waiting.get(id) ?? 0
-      const lead: Lead = {
-        project: id, model: l.model ?? '', effort: (l.effort ?? 'medium') as Lead['effort'],
-        state: l.alive ? (w ? 'waiting' : 'working') : l.asleep ? 'asleep' : 'stopped',
-        status: w ? { icon: 'question', text: `${w} waiting for you` } : { icon: l.alive ? 'working' : 'stopped', text: l.alive ? 'Working' : 'Stopped' },
-        now: '', workers: { running: l.workers_running ?? 0, max: status.machine?.max ?? 0 }, sources: [],
-      }
-      s.projects[id] = project
-      s.leads[id] = lead
-    })
-    for (const it of queue.items ?? []) {
-      const ask: Ask = {
-        id: String(it.id), project: String(it.project), kind: it.kind === 'question' ? 'question' : it.kind === 'stuck' ? 'stuck' : 'approve',
-        title: String(it.title ?? ''), detail: String(it.detail ?? ''), options: [], risk: it.risk ?? 'low',
-        createdAt: String(it.created_at ?? ''), status: 'open', actions: it.actions ?? [],
-      }
-      s.asks[ask.id] = ask
-    }
-    const entries = await Promise.all(
-      this.areas.flatMap((a) => a.reads ?? []).map((r) => r({ root: this.root, snap: s }).catch(() => [])),
-    )
-    for (const list of entries) for (const e of list) setIn(s as unknown as Record<string, unknown>, e.path, e.value)
-    for (const e of this.live.values()) setIn(s as unknown as Record<string, unknown>, e.path, e.value)
-    return s
   }
 }
