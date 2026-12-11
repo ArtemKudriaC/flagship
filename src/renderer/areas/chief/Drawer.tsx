@@ -1,0 +1,158 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Attachment, ChiefMessage } from '../../../shared/contract'
+import { href, setQuery, useRoute } from '../../router'
+import { dispatch, set, useStore } from '../../store'
+import { Button, ChiefMark, Composer, Drawer, Menu } from '../../ui'
+import { ActionRows, Steps } from './parts'
+import { sendToChief, sortedMessages } from './send'
+
+const clock = (iso: string) => {
+  const d = new Date(iso)
+  return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`
+}
+
+const names = (to: string[]) => (to.length < 2 ? to.join('') : `${to.slice(0, -1).join(', ')} and ${to[to.length - 1]}`)
+
+function Spinner() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" className="spin">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="var(--fill-avatar)" strokeWidth="3" />
+      <path d="M12 3a9 9 0 0 1 9 9" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function Draft({ conv, msg }: { conv: string; msg: ChiefMessage }) {
+  const draft = msg.draft!
+  const [editing, setEditing] = useState(false)
+  const [body, setBody] = useState(draft.text)
+  const field = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    if (editing) field.current?.focus()
+  }, [editing])
+  const send = () => {
+    const text = body.trim() || draft.text
+    const sentText = `Sent to ${draft.to.length} ${draft.to.length === 1 ? 'lead' : 'leads'} at ${clock(new Date().toISOString())}.`
+    void dispatch('chief.confirm', editing ? { conversation: conv, draft: draft.id, text } : { conversation: conv, draft: draft.id }, () => [
+      set(['chief', conv, 'messages', msg.id], { ...msg, text: sentText, muted: true, draft: undefined }),
+    ])
+  }
+  return (
+    <>
+      <div className="chief__draft" data-testid="chief-draft">
+        <div className="chief__draftto">To {names(draft.to)} {draft.to.length === 1 ? 'lead' : 'leads'}</div>
+        {editing ? (
+          <textarea ref={field} className="chief__draftedit" value={body} onChange={(e) => setBody(e.target.value)} data-testid="chief-draft-field" />
+        ) : (
+          draft.text
+        )}
+      </div>
+      <div className="chief__draftbar">
+        <Button size="s" variant="primary" onClick={send} data-testid="chief-draft-send">Send</Button>
+        <Button size="s" onClick={() => setEditing(true)} data-testid="chief-draft-edit">Edit</Button>
+      </div>
+    </>
+  )
+}
+
+function ChiefLine({ conv, msg }: { conv: string; msg: ChiefMessage }) {
+  if (msg.author === 'owner') {
+    return (
+      <div className="chief__owner" data-testid={`chief-msg-${msg.id}`}>
+        <span className="chief__time">{clock(msg.ts)}</span>
+        <div className="chief__bubble">{msg.text}</div>
+      </div>
+    )
+  }
+  return (
+    <div className="chief__chiefmsg" data-testid={`chief-msg-${msg.id}`}>
+      <ChiefMark size={22} />
+      <div className="chief__chiefbody">
+        {msg.pending ? (
+          <span className="chief__pending"><Spinner />{msg.text}</span>
+        ) : msg.muted ? (
+          <span style={{ color: 'var(--text-2)' }}>{msg.text}</span>
+        ) : (
+          <>
+            <Steps steps={msg.steps} small />
+            {msg.text}
+            <ActionRows actions={msg.actions.filter((a) => a.text)} />
+            {msg.draft && <Draft conv={conv} msg={msg} />}
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export function ChiefDrawer() {
+  const route = useRoute()
+  const chief = useStore((s) => s.snap.chief)
+  const leads = useStore((s) => s.snap.leads)
+  const conv = useMemo(() => {
+    const given = route.query.c ? chief[route.query.c] : undefined
+    return given ?? Object.values(chief).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
+  }, [chief, route.query.c])
+  const messages = useMemo(() => sortedMessages(conv?.messages), [conv])
+  const models = useMemo(() => [...new Set(Object.values(leads).map((l) => l.model).filter(Boolean))], [leads])
+  const [model, setModel] = useState<string | undefined>()
+  const [effort, setEffort] = useState('high')
+  const [history, setHistory] = useState(false)
+  const log = useRef<HTMLDivElement>(null)
+  const close = () => setQuery({ o: null, c: null, att: null })
+  const preset: Attachment[] = route.query.att ? [{ id: 'preset', name: route.query.att, kind: 'image', size: '1 KB' }] : []
+
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight
+  }, [messages.length])
+
+  const newConversation = () => {
+    const id = `chief-${Date.now().toString(36)}`
+    const now = new Date().toISOString()
+    void dispatch('chief.new', { id }, () => [set(['chief', id], { id, title: 'New conversation', updatedAt: now, messages: {} })])
+    setQuery({ c: id })
+  }
+
+  return (
+    <Drawer label="Chief" width={460} onClose={close}>
+      <header className="chief__head">
+        <ChiefMark size={24} />
+        <b style={{ fontSize: 14 }}>Chief</b>
+        <span style={{ color: 'var(--text-2)', marginLeft: 4 }}>{conv?.title}</span>
+        <span style={{ flex: 1 }} />
+        <span style={{ position: 'relative' }}>
+          <Button size="s" onClick={() => setHistory((h) => !h)} data-testid="chief-history">History</Button>
+          {history && (
+            <Menu
+              testid="chief-history-menu"
+              onClose={() => setHistory(false)}
+              style={{ top: 34, right: 0 }}
+              items={Object.values(chief)
+                .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+                .map((c) => ({ id: c.id, label: c.title, icon: 'chat' as const, testid: `chief-history-${c.id}`, onSelect: () => setQuery({ c: c.id }) }))}
+            />
+          )}
+        </span>
+        <Button size="s" onClick={newConversation} data-testid="chief-new">New</Button>
+        <a className="chief__x" href={href(route.path, { ...route.query, o: null, c: null, att: null })} aria-label="Close" data-testid="chief-close">✕</a>
+      </header>
+      <div className="chief__log" ref={log} data-testid="chief-log">
+        {messages.map((m) => (
+          <ChiefLine key={m.id} conv={conv!.id} msg={m} />
+        ))}
+      </div>
+      <Composer
+        key={`${conv?.id}-${route.query.att ?? ''}`}
+        placeholder="Ask the chief, or tell a lead"
+        testid="chief-composer"
+        micTone="ring"
+        initialAttachments={preset}
+        pills={{ model: model ?? models[0] ?? '', effort, models, onModel: setModel, onEffort: (v) => setEffort(v.toLowerCase()) }}
+        onSend={(text, files) => {
+          sendToChief(conv?.id, text, { model: model ?? models[0], effort, attachments: files })
+          if (!conv) return
+        }}
+      />
+    </Drawer>
+  )
+}

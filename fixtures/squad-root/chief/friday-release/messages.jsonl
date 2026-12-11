@@ -1,2 +1,7 @@
 {"id":"c1","n":1,"ts":"2026-12-11T10:12:00Z","author":"owner","text":"What still blocks Friday's release?","steps":[],"actions":[]}
-{"id":"c2","n":2,"ts":"2026-12-11T10:13:00Z","author":"chief","text":"Two cards block it. sermon-clipper and ksefdesk-backend are merged.","steps":["Read 4 project queues","Asked the zami lead"],"actions":[{"label":"Approve","command":"ask.decide"}]}
+{"id":"c2","n":2,"ts":"2026-12-11T10:13:00Z","author":"chief","text":"Two cards block it. sermon-clipper and ksefdesk-backend are merged.","steps":["Read 4 project queues","Asked the zami lead"],"actions":[{"label":"Approve","command":"ask.decide","key":"SQ-229","text":"in ai-core waits for your approval.","primary":true,"args":{"id":"ai-core:SQ-229","decision":"approve"}},{"label":"Open","key":"ZM-88","text":"in zami needs a Stripe test key.","route":"/inbox"}]}
+{"id":"c3","n":3,"ts":"2026-12-11T10:14:00Z","author":"owner","text":"Tell all leads the release is Friday 16:00","steps":[],"actions":[]}
+{"id":"c4","n":4,"ts":"2026-12-11T10:14:00Z","author":"chief","text":"Send this to 3 leads?","steps":[],"actions":[],"draft":{"id":"d1","to":["ai-core","zami","sermon-clipper"],"text":"The release is Friday 16:00. Post one line when your part is merged."}}
+{"id":"c5","n":5,"ts":"2026-12-11T10:15:00Z","author":"chief","text":"Sent to 3 leads at 10:15.","steps":[],"actions":[],"muted":true}
+{"id":"c6","n":6,"ts":"2026-12-11T10:16:00Z","author":"owner","text":"Make a zami card for keeping the Stripe key in Keychain","steps":[],"actions":[]}
+{"id":"c7","n":7,"ts":"2026-12-11T10:16:00Z","author":"chief","text":"Asking the zami lead to write it","steps":[],"actions":[],"pending":true}

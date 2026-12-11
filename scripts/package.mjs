@@ -10,6 +10,7 @@ const paths = await packager({
   platform: 'darwin',
   arch: 'arm64',
   overwrite: true,
+  extendInfo: { NSMicrophoneUsageDescription: 'Flagship uses the microphone to turn your speech into text on this Mac. Nothing is uploaded.' },
   prune: true,
   ignore: (file) => {
     if (!file) return false

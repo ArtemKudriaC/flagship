@@ -6,6 +6,7 @@ import { Button, DropdownPill, IconButton } from './controls'
 import { Icon } from './icons'
 import { JiraMark, ProjectMark } from './marks'
 import { cap, cx, EFFORTS, hhmm } from './util'
+import { useVoice } from './voice'
 
 interface ComposerProps {
   placeholder: string
@@ -15,10 +16,12 @@ interface ComposerProps {
   pills?: { model: string; effort: string; models: string[]; onModel?: (v: string) => void; onEffort?: (v: string) => void }
   testid?: string
   initialAttachments?: Attachment[]
+  micTone?: 'plain' | 'ring'
 }
 
-export function Composer({ placeholder, onSend, line, compact, pills, testid = 'composer', initialAttachments = [] }: ComposerProps) {
+export function Composer({ placeholder, onSend, line, compact, pills, testid = 'composer', initialAttachments = [], micTone = 'plain' }: ComposerProps) {
   const [text, setText] = useState('')
+  const voice = useVoice((t) => setText((cur) => (cur ? `${cur} ${t}` : t)))
   const [files, setFiles] = useState<Attachment[]>(initialAttachments)
   const input = useRef<HTMLInputElement>(null)
   const send = () => {
@@ -42,7 +45,9 @@ export function Composer({ placeholder, onSend, line, compact, pills, testid = '
     <>
       <input ref={input} type="file" multiple hidden onChange={(e) => pick(e.target.files)} data-testid={`${testid}-file`} />
       <IconButton icon="attach" label="Attach a file" onClick={() => input.current?.click()} data-testid={`${testid}-attach`} />
-      <IconButton icon="mic" label="Speak" onClick={() => toast('Voice input arrives with the local speech model')} data-testid={`${testid}-mic`} />
+      <button type="button" className={cx('ibtn', micTone === 'ring' && 'ibtn--ring')} aria-label="Speak" aria-pressed={voice.state === 'recording'} data-voice={voice.state} onClick={voice.toggle} data-testid={`${testid}-mic`}>
+        <Icon name="mic" size={15} />
+      </button>
       <button type="button" className={cx('ibtn', 'ibtn--ink', compact && 'ibtn--compact')} aria-label="Send" onClick={send} data-testid={`${testid}-send`}>
         <Icon name="send" size={14} />
       </button>

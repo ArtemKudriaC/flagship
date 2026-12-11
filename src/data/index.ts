@@ -4,6 +4,7 @@ import { validateCommand, isErr, type Op, type Snapshot, type ToData, type ToRen
 import { areas } from './areas'
 import { FakeSource } from './fake/FakeSource'
 import { diff } from './snapshot'
+import { transcribe } from './voice'
 import { SourceError, type Source } from './source'
 import { SquadSource } from './squad/SquadSource'
 
@@ -75,6 +76,10 @@ async function handle(port: Port, m: ToData): Promise<void> {
   const cmd = validateCommand(m.cmd)
   if (isErr(cmd)) return port.postMessage({ t: 'result', id: m.id, ok: false, error: cmd })
   try {
+    if (cmd.name === 'voice.transcribe') {
+      const text = await transcribe(cmd.args.pcm, Number(cmd.args.rate), userData)
+      return port.postMessage({ t: 'result', id: m.id, ok: true, data: { text } })
+    }
     await source.run(cmd)
     flush()
     port.postMessage({ t: 'result', id: m.id, ok: true })
