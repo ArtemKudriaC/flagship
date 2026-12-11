@@ -1,0 +1,979 @@
+{
+  "cards": {
+    "$set": {
+      "AIC-418": {
+        "key": "AIC-418",
+        "project": "ai-core",
+        "title": "Weekly wiki lint pass",
+        "state": "queued",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-418",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [
+          {
+            "text": "Every broken link in the wiki is fixed or removed",
+            "state": "open"
+          },
+          {
+            "text": "Pages with no links in or out are listed",
+            "state": "open"
+          },
+          {
+            "text": "The change stays under 200 lines",
+            "state": "open"
+          }
+        ],
+        "activity": [
+          {
+            "ts": "2026-12-11T09:10:00Z",
+            "who": "ai-core lead",
+            "text": "wrote the card from Jira AIC-418"
+          },
+          {
+            "ts": "2026-12-11T12:28:00Z",
+            "who": "ai-core lead",
+            "text": "put it first in the queue"
+          }
+        ],
+        "age": "40m",
+        "detail": {
+          "eta": "in about 20 minutes"
+        }
+      },
+      "SQ-231": {
+        "key": "SQ-231",
+        "project": "ai-core",
+        "title": "Measure the three new website references",
+        "state": "queued",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [],
+        "age": "1h"
+      },
+      "KSF-77": {
+        "key": "KSF-77",
+        "project": "ksefdesk-backend",
+        "title": "Renew the KSeF test certificate",
+        "state": "queued",
+        "blocker": "ready",
+        "risk": "medium",
+        "effort": "medium",
+        "jira": "KSF-77",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [],
+        "age": "2h"
+      },
+      "SC-58": {
+        "key": "SC-58",
+        "project": "sermon-clipper",
+        "title": "Thumbnails for exported clips",
+        "state": "queued",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [],
+        "age": "3h"
+      },
+      "AIC-409": {
+        "key": "AIC-409",
+        "project": "ai-core",
+        "title": "Retry runs that fail after making progress",
+        "state": "running",
+        "blocker": "ready",
+        "risk": "medium",
+        "effort": "medium",
+        "jira": "AIC-409",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "11 of 28 runs today ended as failed after the agent had already made progress. Give such runs one retry, keep the retry limit at 2, and show the count before and after in the next daily report.",
+        "checks": [
+          {
+            "text": "Runs that progressed, then failed, get one retry",
+            "state": "met"
+          },
+          {
+            "text": "The retry limit stays 2",
+            "state": "met"
+          },
+          {
+            "text": "All tests pass",
+            "state": "partial",
+            "note": "41 of 58"
+          },
+          {
+            "text": "The next daily report shows before and after",
+            "state": "open"
+          },
+          {
+            "text": "The change stays under 150 lines",
+            "state": "open"
+          }
+        ],
+        "activity": [
+          {
+            "ts": "2026-12-11T07:00:00Z",
+            "who": "Daily job",
+            "text": "filed this card"
+          },
+          {
+            "ts": "2026-12-11T12:17:00Z",
+            "who": "ai-core lead",
+            "text": "gave it to Worker 1 and started a run"
+          },
+          {
+            "ts": "2026-12-11T12:24:00Z",
+            "who": "Worker 1",
+            "text": "changed 3 files",
+            "code": "bin/drain +22 \u22127\nbin/squad-watch +8 \u22122\ntests/test_retry.py +13"
+          },
+          {
+            "ts": "2026-12-11T12:26:00Z",
+            "who": "You",
+            "text": "to the lead",
+            "say": "Keep the retry limit at 2."
+          },
+          {
+            "ts": "2026-12-11T12:27:00Z",
+            "who": "ai-core lead",
+            "text": "replied",
+            "say": "Passed it to Worker 1. The limit stays 2."
+          }
+        ],
+        "age": "14m",
+        "worker": "Worker 1",
+        "progress": {
+          "label": "Tests 41 of 58",
+          "pct": 71
+        },
+        "source": "From the daily job",
+        "detail": {
+          "spent": "1,84 USD"
+        }
+      },
+      "ZM-88": {
+        "key": "ZM-88",
+        "project": "zami",
+        "title": "Add the VAT line to Polish invoices",
+        "state": "running",
+        "blocker": "ready",
+        "risk": "medium",
+        "effort": "medium",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [],
+        "age": "41m",
+        "worker": "Worker 2",
+        "progress": {
+          "label": "Asks you for a test key",
+          "pct": 40
+        },
+        "detail": {
+          "needsYou": true
+        }
+      },
+      "AIC-412": {
+        "key": "AIC-412",
+        "project": "ai-core",
+        "title": "Write the planning-contract bench report",
+        "state": "running",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-412",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [],
+        "age": "3m",
+        "worker": "Worker 3",
+        "progress": {
+          "label": "Agent writing",
+          "pct": 30
+        }
+      },
+      "SQ-226": {
+        "key": "SQ-226",
+        "project": "ai-core",
+        "title": "Verdict times out on runs over 2 hours",
+        "state": "queued",
+        "blocker": "ready",
+        "risk": "high",
+        "effort": "medium",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [
+          {
+            "text": "A run over 2 hours still gets a verdict",
+            "state": "met"
+          },
+          {
+            "text": "The verdict file names the timeout",
+            "state": "met"
+          },
+          {
+            "text": "All tests pass",
+            "state": "open"
+          },
+          {
+            "text": "The bench job finishes under 3 hours",
+            "state": "open"
+          },
+          {
+            "text": "The change stays under 150 lines",
+            "state": "open"
+          }
+        ],
+        "activity": [
+          {
+            "ts": "2026-12-11T10:12:00Z",
+            "who": "Worker 2",
+            "text": "run 1 failed: tests timed out"
+          },
+          {
+            "ts": "2026-12-11T10:20:00Z",
+            "who": "ai-core lead",
+            "text": "split the slow test and started run 2"
+          },
+          {
+            "ts": "2026-12-11T11:40:00Z",
+            "who": "Worker 2",
+            "text": "run 2 failed: tests timed out"
+          },
+          {
+            "ts": "2026-12-11T11:41:00Z",
+            "who": "ai-core lead",
+            "text": "stopped after 2 runs, waits for you"
+          }
+        ],
+        "age": "1h 08m",
+        "progress": {
+          "label": "2 of 5 checks met",
+          "pct": 40
+        },
+        "note": "failed checks twice",
+        "detail": {
+          "failure": {
+            "headline": "Both runs failed the checks.",
+            "text": "The tests hit the 2-hour limit on the bench job, so the verdict never finished.",
+            "runs": 2,
+            "retryHours": 4
+          }
+        }
+      },
+      "KSF-74": {
+        "key": "KSF-74",
+        "project": "ksefdesk-backend",
+        "title": "Retry the KSeF session after a 503",
+        "state": "checks",
+        "blocker": "ready",
+        "risk": "medium",
+        "effort": "medium",
+        "jira": "KSF-74",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [],
+        "age": "1h",
+        "progress": {
+          "label": "5 of 6 checks met",
+          "pct": 83
+        }
+      },
+      "SQ-229": {
+        "key": "SQ-229",
+        "project": "ai-core",
+        "title": "Clean up processes a card leaves running",
+        "state": "waiting",
+        "blocker": "ready",
+        "risk": "medium",
+        "effort": "medium",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [],
+        "age": "12m",
+        "progress": {
+          "label": "Changes its own test file",
+          "pct": 100
+        },
+        "note": "Changes its own test file",
+        "detail": {
+          "needsYou": true
+        }
+      },
+      "SC-55": {
+        "key": "SC-55",
+        "project": "sermon-clipper",
+        "title": "Captions in exported clips",
+        "state": "waiting",
+        "blocker": "ready",
+        "risk": "high",
+        "effort": "medium",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [],
+        "age": "25m",
+        "progress": {
+          "label": "Runs in production",
+          "pct": 100
+        },
+        "note": "Runs in production",
+        "detail": {
+          "needsYou": true
+        }
+      },
+      "AIC-407": {
+        "key": "AIC-407",
+        "project": "ai-core",
+        "title": "Weekly retry chart",
+        "state": "review",
+        "blocker": "ready",
+        "risk": "medium",
+        "effort": "medium",
+        "jira": "AIC-407",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [
+          {
+            "ts": "Fri 17:10",
+            "who": "ai-core lead",
+            "text": "opened MR 264, asked Maria K. to review"
+          },
+          {
+            "ts": "Mon 10:41",
+            "who": "Maria K.",
+            "text": "left 2 comments"
+          },
+          {
+            "ts": "Mon 11:02",
+            "who": "ai-core lead",
+            "text": "round 1: fixed both, pushed a1c9f02, replied on GitLab"
+          },
+          {
+            "ts": "14:05",
+            "who": "Maria K.",
+            "text": "resolved 2 threads, left 1 comment"
+          },
+          {
+            "ts": "14:06",
+            "who": "ai-core lead",
+            "text": "round 2 started"
+          }
+        ],
+        "age": "2h",
+        "mr": "MR 264",
+        "progress": {
+          "label": "Lead fixing, round 2",
+          "pct": 60
+        },
+        "review": {
+          "reviewer": "Maria K.",
+          "round": 2,
+          "maxRounds": 2,
+          "mergeNote": "only she can merge",
+          "mr": {
+            "id": "MR 264",
+            "url": "https://gitlab.example.invalid/ai-core/-/merge_requests/264",
+            "ci": "running",
+            "description": "The weekly report gets a chart of retried runs per ISO week, so you see whether retries go down after a fix.",
+            "before": "retry-chart-before",
+            "after": "retry-chart-after"
+          },
+          "comments": [
+            {
+              "id": "c1",
+              "author": "Maria K.",
+              "file": "bin/report:88",
+              "at": "Mon 10:40",
+              "text": "Use the ISO week, not the last 7 days.",
+              "resolved": true,
+              "fix": "Fixed by the lead in round 1, commit a1c9f02"
+            },
+            {
+              "id": "c2",
+              "author": "Maria K.",
+              "file": "tests/test_report.py",
+              "at": "Mon 10:41",
+              "text": "Add a case for a week with no runs.",
+              "resolved": true,
+              "fix": "Fixed by the lead in round 1, commit a1c9f02"
+            },
+            {
+              "id": "c3",
+              "author": "Maria K.",
+              "file": "bin/report:102",
+              "at": "14:05",
+              "text": "The axis should say runs, not tasks.",
+              "resolved": false
+            }
+          ]
+        }
+      },
+      "ZM-86": {
+        "key": "ZM-86",
+        "project": "zami",
+        "title": "Credit notes for Polish invoices",
+        "state": "review",
+        "blocker": "ready",
+        "risk": "medium",
+        "effort": "medium",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [],
+        "age": "1d",
+        "mr": "MR 58",
+        "progress": {
+          "label": "Maria K. reviewing",
+          "pct": 30
+        }
+      },
+      "KSF-72": {
+        "key": "KSF-72",
+        "project": "ksefdesk-backend",
+        "title": "Split the KSeF client",
+        "state": "review",
+        "blocker": "ready",
+        "risk": "high",
+        "effort": "medium",
+        "jira": "KSF-72",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [],
+        "age": "1d",
+        "mr": "MR 41",
+        "progress": {
+          "label": "Still asks for changes",
+          "pct": 100
+        },
+        "detail": {
+          "needsYou": true
+        }
+      },
+      "AIC-405": {
+        "key": "AIC-405",
+        "project": "ai-core",
+        "title": "Pin PATH for ksefdesk bench runs",
+        "state": "queued",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-405",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [
+          {
+            "text": "Bench runs find the ksefdesk toolchain",
+            "state": "met"
+          },
+          {
+            "text": "All tests pass",
+            "state": "met"
+          },
+          {
+            "text": "The change stays under 50 lines",
+            "state": "met"
+          }
+        ],
+        "activity": [
+          {
+            "ts": "2026-12-11T11:00:00Z",
+            "who": "ai-core lead",
+            "text": "gave it to Worker 2"
+          },
+          {
+            "ts": "2026-12-11T11:16:00Z",
+            "who": "Worker 2",
+            "text": "changed 2 files, tests pass"
+          },
+          {
+            "ts": "2026-12-11T11:20:00Z",
+            "who": "ai-core lead",
+            "text": "opened PR 262, merged it after checks"
+          }
+        ],
+        "mr": "PR 262",
+        "doneAt": "2026-12-11T11:20:00Z",
+        "detail": {
+          "merge": {
+            "url": "https://github.example.invalid/ai-core/pull/262",
+            "forge": "GitHub",
+            "at": "11:20",
+            "how": "itself",
+            "runs": 1,
+            "minutes": 18,
+            "jiraMoved": true
+          }
+        }
+      },
+      "AIC-401": {
+        "key": "AIC-401",
+        "project": "ai-core",
+        "title": "Planning contract bench, 8 tasks by 2 arms",
+        "state": "done",
+        "blocker": "ready",
+        "risk": "medium",
+        "effort": "medium",
+        "jira": "AIC-401",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [],
+        "mr": "PR 261",
+        "doneAt": "2026-12-11T10:05:00Z"
+      },
+      "ZM-85": {
+        "key": "ZM-85",
+        "project": "zami",
+        "title": "Invoice numbering per year",
+        "state": "done",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [],
+        "mr": "MR 57",
+        "doneAt": "2026-12-11T09:40:00Z"
+      },
+      "AIC-399": {
+        "key": "AIC-399",
+        "project": "ai-core",
+        "title": "Daily failure report from score runs",
+        "state": "done",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-399",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [],
+        "mr": "PR 259",
+        "doneAt": "2026-12-11T08:15:00Z"
+      },
+      "AIC-300": {
+        "key": "AIC-300",
+        "project": "ai-core",
+        "title": "Archived card 1",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-300",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-301": {
+        "key": "AIC-301",
+        "project": "ai-core",
+        "title": "Archived card 2",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-301",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-302": {
+        "key": "AIC-302",
+        "project": "ai-core",
+        "title": "Archived card 3",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-302",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-303": {
+        "key": "AIC-303",
+        "project": "ai-core",
+        "title": "Archived card 4",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-303",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-304": {
+        "key": "AIC-304",
+        "project": "ai-core",
+        "title": "Archived card 5",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-304",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-305": {
+        "key": "AIC-305",
+        "project": "ai-core",
+        "title": "Archived card 6",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-305",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-306": {
+        "key": "AIC-306",
+        "project": "ai-core",
+        "title": "Archived card 7",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-306",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-307": {
+        "key": "AIC-307",
+        "project": "ai-core",
+        "title": "Archived card 8",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-307",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-308": {
+        "key": "AIC-308",
+        "project": "ai-core",
+        "title": "Archived card 9",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-308",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-309": {
+        "key": "AIC-309",
+        "project": "ai-core",
+        "title": "Archived card 10",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-309",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-310": {
+        "key": "AIC-310",
+        "project": "ai-core",
+        "title": "Archived card 11",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-310",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-311": {
+        "key": "AIC-311",
+        "project": "ai-core",
+        "title": "Archived card 12",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-311",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-312": {
+        "key": "AIC-312",
+        "project": "ai-core",
+        "title": "Archived card 13",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-312",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-313": {
+        "key": "AIC-313",
+        "project": "ai-core",
+        "title": "Archived card 14",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-313",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-314": {
+        "key": "AIC-314",
+        "project": "ai-core",
+        "title": "Archived card 15",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-314",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-315": {
+        "key": "AIC-315",
+        "project": "ai-core",
+        "title": "Archived card 16",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-315",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-316": {
+        "key": "AIC-316",
+        "project": "ai-core",
+        "title": "Archived card 17",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-316",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-317": {
+        "key": "AIC-317",
+        "project": "ai-core",
+        "title": "Archived card 18",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-317",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-318": {
+        "key": "AIC-318",
+        "project": "ai-core",
+        "title": "Archived card 19",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-318",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-319": {
+        "key": "AIC-319",
+        "project": "ai-core",
+        "title": "Archived card 20",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-319",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-320": {
+        "key": "AIC-320",
+        "project": "ai-core",
+        "title": "Archived card 21",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-320",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-321": {
+        "key": "AIC-321",
+        "project": "ai-core",
+        "title": "Archived card 22",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-321",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-322": {
+        "key": "AIC-322",
+        "project": "ai-core",
+        "title": "Archived card 23",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-322",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      },
+      "AIC-323": {
+        "key": "AIC-323",
+        "project": "ai-core",
+        "title": "Archived card 24",
+        "state": "archived",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "jira": "AIC-323",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": []
+      }
+    }
+  },
+  "queue": {
+    "$set": {
+      "ai-core": [
+        "AIC-418",
+        "SQ-231"
+      ],
+      "ksefdesk-backend": [
+        "KSF-77"
+      ],
+      "sermon-clipper": [
+        "SC-58"
+      ],
+      "zami": []
+    }
+  },
+  "machines": {
+    "homelab": {
+      "detail": "ai-core lead runs there, 3 of 6 workers busy"
+    },
+    "devbox": {
+      "id": "devbox",
+      "name": "devbox",
+      "kind": "server",
+      "detail": "offline since 09:12",
+      "online": false,
+      "current": false
+    }
+  }
+}

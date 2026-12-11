@@ -3,6 +3,7 @@ import type { Card, Lead, Project } from '../../../shared/contract'
 import { href } from '../../router'
 import { dispatch, set, useStore } from '../../store'
 import { Button, Icon, JiraMark } from '../../ui'
+import { refillTime } from '../rest/format'
 
 const BAR = ['var(--ink)', 'var(--icon)', 'var(--faint)', 'var(--line-strong)', 'var(--fill-avatar)']
 const BAR_STOPPED = 'var(--line-mid)'
@@ -83,6 +84,8 @@ function arrayMove(list: string[], from: number, to: number): string[] {
 export function PlanView({ project, lead }: { project: Project; lead: Lead }) {
   const plan = usePlan(project.id)
   const startsLeft = useStore((s) => s.snap.limits.startsLeft)
+  const limitUsed = useStore((s) => s.snap.limits.state === 'used')
+  const refill = useStore((s) => s.snap.limits.refill)
   const asks = useStore((s) => s.snap.asks)
   const [dragging, setDragging] = useState<string | null>(null)
   const [over, setOver] = useState<string | null>(null)
@@ -156,7 +159,7 @@ export function PlanView({ project, lead }: { project: Project; lead: Lead }) {
               </a>
             ))}
             {Array.from({ length: slots }, (_, i) => (
-              <div key={`free${i}`} className="slot slot--free">{i === 0 && next ? `free, ${next.key} starts here` : 'free'}</div>
+              <div key={`free${i}`} className="slot slot--free">{i === 0 && limitUsed ? `free, nothing starts until ${refillTime(refill)}` : i === 0 && next ? `free, ${next.key} starts here` : 'free'}</div>
             ))}
           </>
         )}

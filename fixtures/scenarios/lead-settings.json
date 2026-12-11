@@ -1,6 +1,11 @@
 {
   "leads": {
     "ai-core": {
+      "state": "working",
+      "status": {
+        "icon": "working",
+        "text": "Working"
+      },
       "name": "ai-core lead",
       "since": "2026-12-11T08:12:00Z",
       "tests": "bin/test-all --pr origin/main",

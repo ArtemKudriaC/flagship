@@ -29,14 +29,15 @@ export const boards: BoardSpec[] = [
   {
     board: 'Main',
     route: '#/projects/ai-core?tab=plan',
+    scenario: 'base',
     controls: [
       ...planControls,
-      { testid: 'lead-toggle', expect: 'command:lead.stop' },
       { testid: 'running-AIC-409', expect: 'overlay:card:AIC-409' },
       { testid: 'running-AIC-412', expect: 'overlay:card:AIC-412' },
       { testid: 'open-SQ-229', expect: 'route:/inbox' },
       { testid: 'approve-SQ-229', expect: 'command:ask.decide' },
       { testid: 'ask-lead-SQ-226', expect: 'command:lead.tell' },
+      { testid: 'lead-toggle', expect: 'command:lead.stop' },
     ],
   },
   {
@@ -105,8 +106,15 @@ export const boards: BoardSpec[] = [
     ],
   },
   {
+    board: 'LeadSettings+restore',
+    route: '#/archive',
+    scenario: 'base',
+    controls: [{ testid: 'restore-project-ai-core', expect: 'command:archive.restore' }],
+  },
+  {
     board: 'AddProject',
     route: '#/projects/ai-core?m=add-project:~/IdeaProjects/perlina',
+    scenario: 'base',
     controls: [
       { testid: 'addp-folder', expect: 'state:[data-testid="addp-folder"]:focus' },
       { testid: 'addp-choose', expect: 'state:[data-testid="addp-checks"]' },
@@ -125,10 +133,11 @@ export const boards: BoardSpec[] = [
   {
     board: 'Machines',
     route: '#/projects/ai-core?o=machines',
+    scenario: 'base',
     controls: [
-      { testid: 'machine-mac', expect: 'command:machine.switch' },
       { testid: 'machine-homelab', expect: 'command:machine.switch' },
       { testid: 'machine-connect', expect: 'state:[data-testid="machine-host"]' },
+      { testid: 'machine-mac', expect: 'command:machine.switch' },
     ],
   },
 ]

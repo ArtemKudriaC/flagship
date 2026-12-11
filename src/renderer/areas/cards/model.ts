@@ -55,7 +55,7 @@ export function buildBoard(cards: Record<string, Card>, order: Record<string, st
   const span = (DATES.find((d) => d.id === f.date)?.days ?? 7) * 86400000
   const q = f.q.trim().toLowerCase()
   const pos = new Map<string, number>()
-  for (const list of Object.values(order)) list.forEach((k, i) => pos.set(k, i))
+  for (const k of Object.values(order).flat()) pos.set(k, pos.size)
   const by = new Map<ColumnId, Card[]>(COLUMNS.map((c) => [c.id, []]))
   for (const c of all) {
     const col = COLUMN_OF[c.state]

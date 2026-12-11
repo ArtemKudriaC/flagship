@@ -1,5 +1,6 @@
 .body { flex: 1; display: flex; min-height: 0; }
-.plan { width: 796px; flex: none; padding: 16px 40px 24px 32px; overflow: auto; }
+.plan { width: 796px; flex: none; padding: 16px 40px 24px 32px; overflow: auto; scrollbar-width: none; }
+.plan::-webkit-scrollbar { display: none; }
 .plan__head { display: flex; align-items: baseline; gap: 12px; height: 29px; }
 .plan__title { font-size: var(--fs-plan); letter-spacing: -0.01em; white-space: nowrap; }
 .plan__sub { color: var(--text-2); white-space: nowrap; }
@@ -78,7 +79,7 @@
 .lcol { display: flex; flex-direction: column; gap: 16px; }
 .lsec { background: var(--surface); border-radius: var(--r-12); box-shadow: var(--shadow-ring); }
 .lsec h2 { margin: 0; padding: 14px 16px 10px; font-size: var(--fs-base); font-weight: 600; }
-.lrow { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border-top: 1px solid var(--line-soft); }
+.lrow { display: flex; box-sizing: content-box; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border-top: 1px solid var(--line-soft); }
 .lrow__k { width: 150px; flex: none; color: var(--text-2); }
 .lrow__grow { flex: 1; }
 .lrow__sub { color: var(--text-2); font-size: var(--fs-meta); }

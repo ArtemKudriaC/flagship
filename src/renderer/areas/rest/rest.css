@@ -1,15 +1,11 @@
-.machines__title { margin: 2px 12px 8px; font-size: var(--fs-base); font-weight: 600; }
-.machines__row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: var(--r-9); background: transparent; font: inherit; color: var(--ink); }
-.machines__row:hover, .machines__row[data-current='true'] { background: var(--fill); }
-.machines__row:disabled { opacity: 0.6; }
-.machines__icon { width: 30px; height: 30px; flex: none; border-radius: var(--r-8); box-shadow: var(--shadow-ring-inset); background: var(--surface); display: flex; align-items: center; justify-content: center; }
 
 .header.rhead { padding: 0 24px; }
 .rhead--crumb { gap: 8px; }
 .rhead__back { color: var(--text-2); text-decoration: none; }
 .rhead__sep { color: var(--faint); }
 
-.rpage { flex: 1; overflow: auto; padding: 24px; }
+.rpage { flex: 1; overflow: auto; padding: 24px; scrollbar-width: none; }
+.rpage::-webkit-scrollbar { display: none; }
 .rpage--improve { padding: 28px 24px; }
 .rpage--archive { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
 .rcol { max-width: var(--w-settings); margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
@@ -22,7 +18,7 @@
 .rsec__sq { width: 10px; height: 10px; flex: none; border-radius: 3px; background: var(--blue); }
 .rsec__n { color: var(--text-3); font-weight: 500; }
 
-.rrow { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border-top: 1px solid var(--line-soft); }
+.rrow { display: flex; box-sizing: content-box; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border-top: 1px solid var(--line-soft); }
 .rrow--56 { min-height: 56px; }
 .rrow--44 { min-height: 44px; }
 .rrow--first { border-top: 0; }

@@ -10,7 +10,7 @@ export const area: AreaModule = {
   name: 'cards',
   routes: [
     { path: '/cards', render: ({ query }) => <CardsScreen query={query} /> },
-    { path: '/cards/new', render: ({ query }) => <CardsScreen query={query}><NewCard query={query} /></CardsScreen> },
+    { path: '/cards/new', render: ({ query }) => <CardsScreen query={{ ...query, project: '' }}><NewCard query={query} /></CardsScreen> },
   ],
   overlays: { card: (key) => <CardDrawer cardKey={key} /> },
   modals: { move: (key) => <MoveModal cardKey={key} />, shot: (arg) => <ShotModal arg={arg} /> },

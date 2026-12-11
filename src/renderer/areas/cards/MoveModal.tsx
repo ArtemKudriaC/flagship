@@ -6,7 +6,7 @@ import { Button, Icon } from '../../ui'
 export function MoveModal({ cardKey }: { cardKey: string }) {
   const card = useStore((s) => s.snap.cards[cardKey])
   const machines = useStore((s) => s.snap.machines)
-  const others = Object.values(machines).filter((m) => !m.current)
+  const others = Object.values(machines).filter((m) => !m.current).sort((a, b) => Number(b.online) - Number(a.online))
   const [pick, setPick] = useState(others.find((m) => m.online)?.id)
   const close = () => setQuery({ m: null })
   const target = pick ? machines[pick] : undefined
@@ -17,7 +17,7 @@ export function MoveModal({ cardKey }: { cardKey: string }) {
   }
   return (
     <>
-      <div className="scrim" onClick={close} data-testid="scrim" />
+      <div className="scrim" style={{ zIndex: 21 }} onClick={close} data-testid="scrim" />
       <div className="cards-modalwrap" style={{ paddingTop: 120 }}>
         <form className="cards-form cards-form--move" aria-label="Send to another machine" data-testid="move-modal" onSubmit={(e) => { e.preventDefault(); send() }}>
           <h2>Send {card?.key ?? cardKey} to another machine</h2>

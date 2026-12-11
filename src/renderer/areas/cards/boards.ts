@@ -143,10 +143,9 @@ export const boards: BoardSpec[] = [
     controls: [
       ...drawer(false),
       { testid: 'card-more', expect: 'state:[data-testid=card-menu]' },
-      { testid: 'card-retry', expect: 'command:card.release' },
       { testid: 'card-ask-why', expect: 'command:lead.tell' },
-      { testid: 'card-archive', expect: 'command:card.archive' },
       composer('SQ-226'),
+      { testid: 'card-retry', expect: 'command:card.release' },
     ],
   },
   {
@@ -157,9 +156,21 @@ export const boards: BoardSpec[] = [
       ...drawer(true),
       { testid: 'card-more', expect: 'state:[data-testid=card-menu]' },
       { testid: 'card-pr-link', expect: 'state:a[data-testid=card-pr-link][href^="https://"]' },
-      { testid: 'card-archive', expect: 'command:card.archive' },
-      { testid: 'card-reopen', expect: 'command:card.release' },
       composer('AIC-405'),
+      { testid: 'card-reopen', expect: 'command:card.release' },
     ],
+  },
+  { board: 'CardDone+reset', route: '#/cards', scenario: 'work-flip', controls: [] },
+  {
+    board: 'CardFailed+archive',
+    route: '#/cards?o=card:SQ-226',
+    scenario: 'work',
+    controls: [{ testid: 'card-archive', expect: 'command:card.archive' }],
+  },
+  {
+    board: 'CardDone+archive',
+    route: '#/cards?o=card:AIC-405',
+    scenario: 'work',
+    controls: [{ testid: 'card-archive', expect: 'command:card.archive' }],
   },
 ]

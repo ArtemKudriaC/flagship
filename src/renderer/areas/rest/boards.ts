@@ -70,11 +70,19 @@ export const boards: BoardSpec[] = [
       ...rail(),
       { testid: 'crumb-settings', expect: 'route:/settings' },
       { testid: 'approve-p1', expect: 'command:proposal.decide' },
-      { testid: 'decline-p1', expect: 'command:proposal.decide' },
       { testid: 'approve-p2', expect: 'command:proposal.decide' },
-      { testid: 'decline-p2', expect: 'command:proposal.decide' },
       { testid: 'undo-a1', expect: 'command:proposal.decide' },
       { testid: 'undo-a2', expect: 'command:proposal.decide' },
+    ],
+  },
+  { board: 'Improve+reset', route: '#/improve', scenario: 'rest-improve-flip', controls: [] },
+  {
+    board: 'Improve+decline',
+    route: '#/improve',
+    scenario: 'rest-improve',
+    controls: [
+      { testid: 'decline-p1', expect: 'command:proposal.decide' },
+      { testid: 'decline-p2', expect: 'command:proposal.decide' },
     ],
   },
   {

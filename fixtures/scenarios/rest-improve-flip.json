@@ -1,0 +1,62 @@
+{
+  "proposals": {
+    "$set": {
+      "p1": {
+        "id": "p1",
+        "title": "Make a fix card for the flaky test",
+        "why": "test_watch.py failed 23 runs this week with no code change",
+        "evidence": "",
+        "status": "rejected"
+      },
+      "p2": {
+        "id": "p2",
+        "title": "The lead splits a card over 400 lines before it starts",
+        "why": "Cards over 400 lines fail 3 times as often",
+        "evidence": "",
+        "status": "rejected"
+      },
+      "a1": {
+        "id": "a1",
+        "title": "Retry runs that fail after making progress",
+        "why": "",
+        "evidence": "AIC-409",
+        "status": "approved",
+        "since": "2026-12-03T07:00:00Z",
+        "repo": "ai-core",
+        "result": "failed runs 11 to 4 a day"
+      },
+      "a2": {
+        "id": "a2",
+        "title": "Chief approves low-risk merges",
+        "why": "",
+        "evidence": "",
+        "status": "approved",
+        "since": "2026-11-28T07:00:00Z",
+        "repo": "sermon-clipper",
+        "result": "31 approvals you skipped"
+      }
+    }
+  },
+  "improve": {
+    "metrics": [
+      {
+        "id": "fail",
+        "label": "Runs that fail",
+        "before": "1 in 7",
+        "after": "1 in 12"
+      },
+      {
+        "id": "ask",
+        "label": "Questions to you a day",
+        "before": "11",
+        "after": "6"
+      },
+      {
+        "id": "cost",
+        "label": "Cost per merged card",
+        "before": "2,10 USD",
+        "after": "1,60 USD"
+      }
+    ]
+  }
+}

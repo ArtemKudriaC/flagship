@@ -12,7 +12,7 @@ export function MachinesPopover() {
   const current = useStore((s) => s.snap.machine)
   const [connecting, setConnecting] = useState(false)
   const [host, setHost] = useState('')
-  const list = useMemo(() => Object.values(machines).sort((a, b) => Number(b.online) - Number(a.online) || Number(b.kind === 'mac') - Number(a.kind === 'mac')), [machines])
+  const list = useMemo(() => Object.values(machines).sort((a, b) => Number(b.kind === 'mac') - Number(a.kind === 'mac') || Number(b.online) - Number(a.online)), [machines])
   const close = () => setQuery({ o: null })
 
   const pick = (m: Machine) => {

@@ -43,7 +43,7 @@ function VirtualColumn({ items, scrollRef, render }: { items: Card[]; scrollRef:
   )
 }
 
-export function Board({ columns, projects, query, selected, maxWorkers }: Props) {
+export function Board({ columns, projects, query, maxWorkers }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const base = { ...query, menu: null, m: null }
   const render = (c: Card) => (
@@ -51,7 +51,6 @@ export function Board({ columns, projects, query, selected, maxWorkers }: Props)
       card={boardCard(c)}
       project={projects[c.project]}
       you={!!c.detail?.needsYou}
-      focused={selected === c.key}
       href={href('/cards', { ...base, o: `card:${c.key}` })}
     />
   )

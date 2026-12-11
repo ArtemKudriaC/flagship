@@ -17,16 +17,6 @@
       }
     }
   },
-  "machines": {
-    "studio": {
-      "id": "studio",
-      "name": "studio server",
-      "kind": "server",
-      "detail": "1 project, 0 of 6 workers busy",
-      "online": true,
-      "current": false
-    }
-  },
   "settings": {
     "archiveAfterDays": 7,
     "pushToPhone": true,

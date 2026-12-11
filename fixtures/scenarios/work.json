@@ -954,13 +954,13 @@
     "AIC-418",
     "SQ-231"
    ],
+   "ksefdesk-backend": [
+    "KSF-77"
+   ],
    "sermon-clipper": [
     "SC-58"
    ],
-   "zami": [],
-   "ksefdesk-backend": [
-    "KSF-77"
-   ]
+   "zami": []
   }
  },
  "machines": {

@@ -69,6 +69,11 @@ function LimitBanner() {
   )
 }
 
+export function TroubleBanner() {
+  const signedOut = useStore((s) => Object.values(s.snap.settings.connections).some((c) => c?.state === 'expired'))
+  return signedOut ? <SigninBanner /> : <LimitBanner />
+}
+
 export function TroubleScreen({ kind }: { kind: 'signin' | 'limit' }) {
   return (
     <BannerContext.Provider value={kind === 'signin' ? <SigninBanner /> : <LimitBanner />}>
