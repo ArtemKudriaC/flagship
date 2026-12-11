@@ -104,7 +104,7 @@ export async function dispatch(
   const r = await send({ name, args })
   if (r.ok) return true
   if (undo.length) useStore.setState((s) => ({ snap: applyOps(s.snap, undo) }))
-  toast(errorText(r.error))
+  if (!(r.error.code === 'read-only' && name === 'thread.read')) toast(errorText(r.error))
   return false
 }
 
