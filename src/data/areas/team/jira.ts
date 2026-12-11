@@ -101,12 +101,17 @@ export class JiraClient {
   }
 
   async list(projectOf: (prefix: string) => string): Promise<TeamIssue[]> {
-    const jql = encodeURIComponent('statusCategory != Done OR resolutiondate >= -14d ORDER BY Rank ASC')
-    const [me, res] = await Promise.all([
+    type Page = { issues: { key: string; fields: JiraFields }[] }
+    const open = '(statusCategory != Done OR resolutiondate >= -14d)'
+    const search = (jql: string) => this.call<Page>('GET', `search/jql?jql=${encodeURIComponent(jql)}&maxResults=100&fields=${FIELDS}`)
+    const [me, own, all] = await Promise.all([
       this.myself(),
-      this.call<{ issues: { key: string; fields: JiraFields }[] }>('GET', `search/jql?jql=${jql}&maxResults=100&fields=${FIELDS}`),
+      search(`assignee = currentUser() AND ${open} ORDER BY Rank ASC`),
+      search(`${open} ORDER BY Rank ASC`),
     ])
-    return res.issues.map(({ key, fields: f }, i) => {
+    const seen = new Set<string>()
+    const issues = [...own.issues, ...all.issues].filter((i) => !seen.has(i.key) && !!seen.add(i.key))
+    return issues.map(({ key, fields: f }, i) => {
       const sprint = f.customfield_10020?.find((s) => s.state === 'active') ?? f.customfield_10020?.[0]
       const ends = sprint?.endDate ? new Date(sprint.endDate).toLocaleDateString('en-US', { weekday: 'long' }) : ''
       return {

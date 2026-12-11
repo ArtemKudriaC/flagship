@@ -1,4 +1,10 @@
 import { execFile } from 'node:child_process'
+import { ownerEnv } from '../../squad/runner'
+
+export const toolEnv = (base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv => {
+  const { SQUAD_ROOT: _r, ...env } = ownerEnv(base, '')
+  return base.SQUAD_ROOT === undefined ? env : { ...env, SQUAD_ROOT: base.SQUAD_ROOT }
+}
 
 export interface RunOptions {
   cwd?: string
@@ -7,8 +13,9 @@ export interface RunOptions {
 
 export function run(file: string, args: string[], opts: RunOptions = {}): Promise<string> {
   return new Promise((resolve, reject) => {
-    execFile(file, args, { cwd: opts.cwd, timeout: opts.timeout ?? 30000, maxBuffer: 32e6 }, (err, out, errOut) => {
-      if (err) reject(new Error((errOut || err.message).trim().slice(0, 400)))
+    execFile(file, args, { cwd: opts.cwd, env: toolEnv(), timeout: opts.timeout ?? 30000, maxBuffer: 32e6 }, (err, out, errOut) => {
+      if ((err as NodeJS.ErrnoException | null)?.code === 'ENOENT') reject(new Error(`${file} is not installed on this Mac`))
+      else if (err) reject(new Error((errOut || err.message).trim().slice(0, 400)))
       else resolve(out)
     })
   })

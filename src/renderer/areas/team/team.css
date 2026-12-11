@@ -77,3 +77,4 @@
 .tfile:hover { background: var(--ground); }
 .trow:hover .tstat:not(.tstat--blue) { color: var(--ink-strong-2); }
 .tfield:hover .tfield__caret { color: var(--text-2); }
+.tlist-empty { border-right: 1px solid var(--line); display: flex; align-items: center; justify-content: center; text-align: center; }

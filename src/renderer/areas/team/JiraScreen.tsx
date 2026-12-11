@@ -230,7 +230,13 @@ export function JiraScreen() {
   return (
     <Screen header={header}>
       <div className="tbody">
-        <TeamList entries={entries} rowHeight={40} testid="issue-list" />
+        {entries.length ? (
+          <TeamList entries={entries} rowHeight={40} testid="issue-list" />
+        ) : (
+          <div className="tlist-empty" data-testid="issue-list-empty">
+            <EmptyState title={search ? 'Nothing matches' : filter === 'mine' ? 'Nothing is assigned to you' : filter === 'unassigned' ? 'Nothing is unassigned' : 'No issues'} body={search ? 'Try another search.' : 'Open issues from Jira show up here.'} />
+          </div>
+        )}
         {selected ? <IssueDetail key={selected.key} issue={selected} /> : <div className="tdetail" />}
       </div>
     </Screen>
