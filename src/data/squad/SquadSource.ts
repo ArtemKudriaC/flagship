@@ -6,12 +6,13 @@ import type { Command, Op, RemoteSettings, Snapshot } from '../../shared/contrac
 import type { RestProposal } from '../../shared/contract-rest'
 import { hideProjects } from '../hidden'
 import { diff, setIn, writeOps } from '../snapshot'
-import { fail, type DataArea, type LiveApi, type Source, type SquadHandler } from '../source'
+import { fail, SourceError, type DataArea, type LiveApi, type Source, type SquadHandler } from '../source'
 import { AppState } from './appstate'
 import { realHandlers, type Host, type RealCtx } from './commands'
 import { projectFolder } from './folders'
+import { Machines, ownerMachineFile } from './machine'
 import { Reader } from './reader'
-import { detectRemote, isUnreachable, REMOTE_OFF } from './remote'
+import { detectRemote, isUnreachable, REMOTE_OFF, unreachableText } from './remote'
 import { makeSquad, nodeExec, type Exec, type Squad } from './runner'
 
 export function discoverRoot(): string {
@@ -33,11 +34,13 @@ export interface SquadOptions {
   exec?: Exec
   pollMs?: number
   detectMs?: number
+  machineFile?: string
 }
 
 export const POLL_MS = 5000
 export const DETECT_MS = 60000
 const FULL_EVERY = 12
+const PAIR_HINT = 'Not paired. Settings, Remote, Pair this Mac'
 
 const NO_HOST: Host = { open: async () => fail('failed', 'No window to open the file in') }
 
@@ -55,6 +58,7 @@ export class SquadSource implements Source {
   private squad: Squad
   private reader: Reader
   private app: AppState
+  private machines: Machines
   private userData: string
   private host: Host
   private exec: Exec
@@ -72,9 +76,11 @@ export class SquadSource implements Source {
     this.exec = opts.exec ?? nodeExec
     this.pollMs = opts.pollMs ?? POLL_MS
     this.detectMs = opts.detectMs ?? DETECT_MS
-    this.squad = makeSquad(opts.bin ?? process.env.SQUAD_BIN ?? 'squad', this.root, this.exec, process.env, () => this.remote.on)
     this.userData = opts.userData ?? process.env.FLAGSHIP_USER_DATA ?? ''
     this.app = new AppState(this.userData)
+    this.machines = new Machines(this.app, this.userData, opts.machineFile ?? ownerMachineFile())
+    this.machines.start()
+    this.squad = makeSquad(opts.bin ?? process.env.SQUAD_BIN ?? 'squad', this.root, this.exec, process.env, () => this.remote.on, () => this.machines.path())
     this.reader = new Reader(this.squad, this.root, this.app)
     this.host = opts.host ?? NO_HOST
     this.handlers = realHandlers(areas)
@@ -159,6 +165,50 @@ export class SquadSource implements Source {
     } else if (now.host !== before.host || now.user !== before.user || now.paired !== before.paired) await this.publish()
   }
 
+  private async reload(): Promise<void> {
+    this.reader = new Reader(this.squad, this.root, this.app)
+    this.remote = REMOTE_OFF
+    this.offline = false
+    await this.publish()
+    await this.detect()
+  }
+
+  private async load(): Promise<void> {
+    try {
+      await this.reader.full()
+    } catch (e) {
+      if (!this.remote.on || !isUnreachable(e)) throw e
+      this.offline = true
+    }
+    await this.publish()
+    this.follow()
+  }
+
+  private async switchMachine(change: (m: Machines) => void): Promise<void> {
+    let error: unknown
+    await this.schedule(async () => {
+      const before = this.machines.currentId
+      try {
+        change(this.machines)
+      } catch (e) {
+        error = e
+        return
+      }
+      try {
+        await this.reload()
+        if (this.machines.currentId !== 'mac' && !this.remote.on) {
+          error = new SourceError({ code: 'failed', message: 'This version of squad cannot work with a server', command: 'machine.switch' })
+          this.machines.use(before)
+          await this.reload()
+        }
+        await this.load()
+      } catch (e) {
+        error = e
+      }
+    })
+    if (error) throw error
+  }
+
   private async refresh(job: () => Promise<void>): Promise<void> {
     try {
       await job()
@@ -227,6 +277,14 @@ export class SquadSource implements Source {
       if (p) s.proposals[id] = { ...p, status: decided }
     }
     if (this.reader.isLegacy) s.settings.thisMac = { ...s.settings.thisMac, version: 'older squad: cards and threads need squad snapshot' }
+    const listed = this.machines.list()
+    if (listed) {
+      s.machine = listed.machine
+      Object.assign(s.machines, listed.machines)
+      s.machines.mac.current = listed.machine === 'mac'
+      if (this.remote.on && !this.remote.paired && listed.machines[listed.machine]) listed.machines[listed.machine].detail = PAIR_HINT
+      if (this.offline && listed.machines[listed.machine]) listed.machines[listed.machine].detail = unreachableText(this.remote.host)
+    }
     if (this.remote.on) s.settings.remote = this.view()
     for (const e of this.live.values()) setIn(target, e.path, e.value)
     if (!this.remote.on) delete s.settings.remote
@@ -252,6 +310,7 @@ export class SquadSource implements Source {
       host: this.host,
       exec: this.exec,
       remote: () => this.remote.on,
+      switchMachine: (change) => this.switchMachine(change),
       root: this.root,
       userData: this.userData,
       setFolder: (key, info) => this.setLive(['folders', key], info),
@@ -259,6 +318,7 @@ export class SquadSource implements Source {
       requestId: () => `flagship-${randomUUID()}`,
       now: () => new Date().toISOString(),
     }
+    if (cmd.name.startsWith('machine.')) return h(cmd.args, ctx)
     try {
       await h(cmd.args, ctx)
     } finally {

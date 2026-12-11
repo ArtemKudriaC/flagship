@@ -372,7 +372,7 @@ export const COMMANDS = {
   'voice.removeModel': {},
   'limits.refresh': {},
   'machine.switch': { id: 's' },
-  'machine.connect': { host: 's' },
+  'machine.connect': { host: 's', user: 's?' },
   'remote.pair': { name: 's' },
   'settings.set': { key: 's', value: 'o' },
   'connection.connect': { kind: 's', token: 's?', site: 's?', email: 's?' },

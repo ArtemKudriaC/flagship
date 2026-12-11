@@ -44,8 +44,7 @@ the app's own data layer does it).
 - `app-state.json` in the user data folder (atomic write) holds `settings.set` values (including `voiceLanguage`),
   proposal decisions, chief drafts the owner discarded or sent edited, where each "new conversation" began, and
   `hiddenProjects`, the project ids the owner hid in this app.
-- Only this Mac: `machine.switch`, `machine.connect` and `card.sendToMachine` fail with code `only-this-mac` and the
-  message `Only this Mac for now`.
+- Only this Mac: `card.sendToMachine` fails with code `only-this-mac` and the message `Only this Mac for now`.
 - Goals and notes writes are owner-only. Squad answers an agent caller with `an agent may not` on stderr; the app turns it into the plain error `Squad refuses this inside a Claude Code session. Open Flagship from the Dock to change the chief.` (code `failed`) and does nothing else. A chief that is off refuses the writes with `The chief is off in machine.yaml.` before anything is spawned.
 - If the chief is switched off in machine.yaml, `chief.send` and `chief.confirm` show squad's own line
   (`squad: chief: the chief is off in machine.yaml`) as the error. The app never changes a switch.
@@ -93,6 +92,36 @@ local `squad` and needs no transport of its own.
 - Fake source: scenarios `rest-remote`, `rest-remote-unpaired`, `rest-remote-offline`; the default fixtures have no
   `settings.remote`. The fake `remote.pair` answers a fixed placeholder command.
 
+## Machine switcher
+
+The rail's Mac control and its popover turn remote mode on and off without ever writing the owner's own machine.yaml.
+
+- `machine.connect {host, user?}` adds a server and makes it current; `machine.switch {id}` picks `mac` or a known server. The
+  user defaults to the login name of this Mac (`os.userInfo().username`) when it is not given or empty; the popover also
+  accepts `user@host` in its address field. A login name that is not a valid user name asks for the user.
+- Validation comes first: host matches `^[A-Za-z0-9]([A-Za-z0-9._-]{0,251}[A-Za-z0-9])?$`, user matches
+  `^[a-z_][a-z0-9_-]{0,31}$`. Anything else is a typed `invalid-command` error before a file is written or `squad` is started.
+- The copy: `machine-remote.yaml` in the user data folder (mode 0600, atomic write) is the owner's machine file (`$SQUAD_MACHINE` of
+  the app when it has one, else `~/.config/squad/machine.yaml`; a missing file starts from `apiVersion`, `kind: Machine`,
+  `metadata.name: mac`, `spec:`) with `spec.remote` replaced by `host` and `user` (quoted). Any other remote key (`port`,
+  `identity`) of the owner's block is dropped from the copy. The text is edited line by line, there is no YAML library; a `spec`
+  written on one line with content is refused.
+- Every `squad` start after a connect gets `SQUAD_MACHINE=<copy>`. With this Mac chosen the variable is not set (the copy stays).
+  The runner still strips the variable the app itself was started with.
+- `app-state.json` keeps `servers` (`{id, host, user}`, id is `user@host`) and `server` (the current id, empty for this Mac). On
+  start the copy is rebuilt from the owner's file before the first squad call; if that fails the app falls back to this Mac and
+  forgets the current server.
+- After a switch: a new reader (the old snapshot leaves the screen), `squad remote --json`, a full load. Unreachable keeps the
+  switch and shows `settings.remote.offline`. When squad does not report remote on for a server, the switch is undone and the
+  command fails with `This version of squad cannot work with a server`.
+- Snapshot: with at least one known server `machines` has this Mac plus the servers (name is the host, detail `User <user>`, kind
+  `server`) and `machine` is the current id. The current server's detail turns into a pointer to Settings, Remote when it is not
+  paired, and into the unreachable text when offline. With no known server the snapshot is as before.
+- Lead state over ssh: a lead whose `alive` and `since` are null (and, when the project's `status.lead` is present, whose `pid`,
+  `status`, `alive`, `login`, `since` are all null) with a session is unknown in remote mode. It keeps its previous state, or
+  `asleep` when there is none or the previous state was `stopped`, so "Start the lead" is never offered for it. Local mode is unchanged.
+- Fake source: unchanged; `machine.connect` there ignores `user`.
+
 ## Reads (Snapshot fields)
 
 | Snapshot field | Squad command or file | Status |
@@ -107,7 +136,7 @@ local `squad` and needs no transport of its own.
 | archived cards | `squad card list <p> --all --json` | verified on the scratch binary |
 | archived projects and group chats | folder names in `.archive/` (a directory listing, read only) | not in the contract as a command |
 | chief conversation and drafts | `chief/conversation.jsonl`, `chief/drafts/*.json` | verified on the scratch binary (files seeded; a real chief turn spends tokens) |
-| `machines` | this Mac only | app-side |
+| `machines`, `machine` | this Mac, plus the servers the owner connected from the switcher (section Machine switcher) | app-side |
 | `limits` | the owner's plan windows, read by the data process (`src/data/squad/usage.ts`): it starts `claude -p --input-format stream-json --output-format stream-json --verbose --no-session-persistence --model haiku --setting-sources project` with no prompt, writes one `control_request` line `{"subtype":"get_usage","skip_behaviors":true}` and reads `rate_limits.five_hour` and `rate_limits.seven_day` (`utilization` percent used, `resets_at`) from the `control_response`. Rows are "Claude Code, 5 hours" and "Claude Code, this week"; the rail battery shows the week row (the 5 hour row when there is no week). A window the answer lacks gets no row. Read on start, every 5 minutes and when the popover opens (command `limits.refresh`, at most once a minute). No answer yet, no `claude` or not signed in: `limits.unknown` is true, the battery is empty with no text and the popover says "Not available". Card starts per week are not in squad, so that row is absent. A card held by the limit shows as blocker `limit` | verified on the owner's Mac (a control request spends no tokens) |
 | `settings` (connections, this Mac, links, firstRun, ...) | probes of `claude`, `gh`, `glab`, the Keychain; `app-state.json` | app-side |
 | `settings.projects` | every live project as `{id, name, mark, state, order, hidden}`, built from the unfiltered snapshot (`src/data/hidden.ts`); `state` is the lead's status text, as the Projects sidebar words it | app-side |
@@ -146,7 +175,8 @@ Every squad-side line is also asserted (argument array, input, environment) by `
 | `card.hold`, `card.release` | none (section Cards has no hold) | not in the contract |
 | `card.stop` | none for one card (`squad stop` stops the whole project, section The lead) | not in the contract |
 | `card.restore` | none (nothing brings back an archived card, section Cards) | not in the contract |
-| `card.sendToMachine`, `machine.switch`, `machine.connect` | typed error `Only this Mac for now` | not in the contract ("Not in v1": moving a card between machines) |
+| `card.sendToMachine` | typed error `Only this Mac for now` | not in the contract ("Not in v1": moving a card between machines) |
+| `machine.switch`, `machine.connect` | the app's own machine file copy and `SQUAD_MACHINE` (section Machine switcher), then `squad remote --json` | app-side; not verified against a real server |
 | `ask.answer` | `squad answer <id> <text> --via cockpit` | verified on the scratch binary |
 | `ask.decide` | `squad decide --request-id <id> <id> <verb> [feedback]` (stuck items: approve is `restart`, reject is `cancel`) | mapped, not exercised (needs a queue item from a forge; owner-only) |
 | `secret.store`, `secret.useSaved` | app-side Keychain (service `squad`), then `squad answer <id> keychain:squad/<p>/<name> --via cockpit` | mapped, not exercised (macOS dialog and Keychain) |

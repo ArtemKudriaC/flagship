@@ -26,7 +26,8 @@ export function MachinesPopover() {
   const connect = () => {
     const h = host.trim()
     if (!h) return
-    void dispatch('machine.connect', { host: h })
+    const at = h.lastIndexOf('@')
+    void dispatch('machine.connect', at > 0 ? { host: h.slice(at + 1), user: h.slice(0, at) } : { host: h })
     setHost('')
     setConnecting(false)
   }
