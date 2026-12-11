@@ -52,7 +52,7 @@
 .tfile { display: flex; padding: 6px 10px; }
 .tfile:not(:first-child) { border-top: 1px solid var(--line-soft); }
 .tfile--open { background: var(--ground); border-bottom: 1px solid var(--line-soft); }
-.tdiff { display: flex; gap: 10px; padding: 0 10px; background: var(--surface); white-space: pre; }
+.tdiff { display: flex; gap: 10px; padding: 0 10px; background: var(--surface); }
 .tdiff--changed { background: var(--line-soft); }
 .tdiff__sign { width: 10px; color: var(--text-3); }
 

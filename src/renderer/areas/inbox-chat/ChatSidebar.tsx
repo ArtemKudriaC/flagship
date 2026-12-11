@@ -37,7 +37,7 @@ function RenameField({ thread, onDone }: { thread: Thread; onDone: () => void })
   )
 }
 
-function ThreadRow({ thread, active, sub, menu, renaming, onRename }: { thread: Thread; active: boolean; sub?: string; menu: boolean; renaming: boolean; onRename: (id: string | null) => void }) {
+function ThreadRow({ thread, active, sub, menu, held, renaming, onRename }: { thread: Thread; active: boolean; sub?: string; menu: boolean; held: boolean; renaming: boolean; onRename: (id: string | null) => void }) {
   const hasMenu = thread.kind !== 'lead'
   const closeMenu = () => setQuery({ menu: null })
   const items: MenuItem[] = [
@@ -64,7 +64,7 @@ function ThreadRow({ thread, active, sub, menu, renaming, onRename }: { thread: 
     },
   ]
   return (
-    <div className="ic-trow" aria-current={active ? 'page' : undefined} data-menu={menu ? '' : undefined} data-testid={`thread-${thread.id}`}>
+    <div className="ic-trow" aria-current={active ? 'page' : undefined} data-menu={menu || held ? '' : undefined} data-testid={`thread-${thread.id}`}>
       {renaming ? (
         <RenameField thread={thread} onDone={() => onRename(null)} />
       ) : (
@@ -79,7 +79,7 @@ function ThreadRow({ thread, active, sub, menu, renaming, onRename }: { thread: 
           <Icon name="more" size={12} />
         </button>
       )}
-      {menu && <Menu items={items} onClose={closeMenu} style={{ left: 94, top: 37 }} testid="thread-menu" />}
+      {menu && <Menu items={items} onClose={closeMenu} style={{ left: 94, top: 33 }} testid="thread-menu" />}
     </div>
   )
 }
@@ -89,12 +89,13 @@ export function ChatSidebar({ activeId }: { activeId?: string }) {
   const { leads, groups, topics, archived } = useThreadGroups()
   const [renaming, setRenaming] = useState<string | null>(null)
   const menuId = route.query.menu?.startsWith('thread:') ? route.query.menu.slice(7) : null
+  const heldId = route.query.menu?.startsWith('row:') ? route.query.menu.slice(4) : null
   const section = (label: string, list: Thread[], sub: (t: Thread) => string | undefined) =>
     list.length > 0 && (
       <>
         <div className="ic-section">{label}</div>
         {list.map((t) => (
-          <ThreadRow key={t.id} thread={t} active={t.id === activeId} sub={sub(t)} menu={menuId === t.id} renaming={renaming === t.id} onRename={setRenaming} />
+          <ThreadRow key={t.id} thread={t} active={t.id === activeId} sub={sub(t)} menu={menuId === t.id} held={heldId === t.id} renaming={renaming === t.id} onRename={setRenaming} />
         ))}
       </>
     )
