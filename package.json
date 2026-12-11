@@ -20,7 +20,8 @@
     "test:unit": "node --no-warnings --import ./tests/unit/register.mjs --experimental-transform-types --test \"tests/unit/*.test.ts\"",
     "test:squad": "node --no-warnings --import ./tests/unit/register.mjs --experimental-transform-types tests/squad/run.ts",
     "release": "node scripts/release.mjs",
-    "test:update": "node scripts/update-test.mjs"
+    "test:update": "node scripts/update-test.mjs",
+    "audit:hover": "node --no-warnings --experimental-transform-types scripts/hover-audit.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",
