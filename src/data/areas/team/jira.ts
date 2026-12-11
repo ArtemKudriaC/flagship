@@ -9,20 +9,22 @@ export interface JiraSettings {
   projects: Record<string, string>
 }
 
-export function readJiraSettings(): JiraSettings {
-  let file: Record<string, unknown> = {}
-  const dir = process.env.FLAGSHIP_USER_DATA
-  if (dir) {
-    try {
-      file = JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'))
-    } catch {
-      file = {}
-    }
+const readJson = (file: string): Record<string, unknown> => {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'))
+  } catch {
+    return {}
   }
-  const site = String(process.env.FLAGSHIP_JIRA_SITE ?? file.jiraSite ?? '').replace(/\/+$/, '')
+}
+
+export function readJiraSettings(): JiraSettings {
+  const dir = process.env.FLAGSHIP_USER_DATA
+  const file = dir ? readJson(path.join(dir, 'settings.json')) : {}
+  const app = (dir ? readJson(path.join(dir, 'app-state.json')).settings : undefined) as Record<string, unknown> | undefined
+  const site = String(process.env.FLAGSHIP_JIRA_SITE ?? app?.jiraSite ?? file.jiraSite ?? '').replace(/\/+$/, '')
   return {
     site: /^https:\/\//.test(site) ? site : site ? `https://${site}` : '',
-    email: String(process.env.FLAGSHIP_JIRA_EMAIL ?? file.jiraEmail ?? ''),
+    email: String(process.env.FLAGSHIP_JIRA_EMAIL ?? app?.jiraEmail ?? file.jiraEmail ?? ''),
     projects: (file.jiraProjects as Record<string, string>) ?? {},
   }
 }

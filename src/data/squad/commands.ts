@@ -321,10 +321,6 @@ const handlers: Partial<Record<CommandName, Handler>> = {
   'proposal.decide': async ({ id, decision }, c) =>
     c.app.update((d) => void (d.proposals[id] = decision === 'approve' ? 'approved' : decision === 'undo' ? 'open' : 'rejected')),
   'team.invite': async () => fail('failed', 'Inviting someone needs a server, and this app has none yet', 'team.invite'),
-  'connection.disconnect': async ({ kind }, c) => {
-    if (kind !== 'jira') fail('failed', `Sign out of ${kind} in a terminal`, 'connection.disconnect')
-    await c.exec('security', ['delete-generic-password', '-s', 'Flagship', '-a', 'jira-token'], { cwd: os.homedir(), env: process.env, timeout: 8000, maxBuffer: 1e6 }).catch(() => fail('failed', 'No Jira token was saved'))
-  },
   'archive.restore': async ({ kind, id }, c) => {
     if (kind === 'project' || kind === 'thread') await c.squad(['unarchive', slug(id, 'name')])
     else nothing('archive.restore', 'squad has no command to bring back an archived card')

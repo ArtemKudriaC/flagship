@@ -18,7 +18,7 @@ const settingsControls = (act: 'manage' | 'connect'): BoardControl[] => [
   ...KINDS.map((k) =>
     act === 'manage'
       ? { testid: `manage-${k}`, expect: `route:/settings?m=manage:${k}` }
-      : { testid: `connect-${k}`, expect: 'command:connection.connect' },
+      : { testid: `connect-${k}`, expect: k === 'jira' ? 'route:/settings?m=jira-connect' : 'command:connection.connect' },
   ),
   { testid: 'invite', expect: 'route:/settings?m=invite' },
   { testid: 'workers-minus', expect: 'command:settings.set' },
@@ -31,6 +31,12 @@ const settingsControls = (act: 'manage' | 'connect'): BoardControl[] => [
   { testid: 'settings-machines', expect: 'overlay:machines' },
 ]
 
+const FILLED = [
+  { testid: 'jira-site', text: 'https://fake-team.atlassian.net/' },
+  { testid: 'jira-email', text: 'fake@example.com' },
+  { testid: 'jira-token', text: 'FAKE-TOKEN-NOT-REAL' },
+]
+
 export const boards: BoardSpec[] = [
   {
     board: 'Welcome',
@@ -41,7 +47,7 @@ export const boards: BoardSpec[] = [
       { testid: 'choose-folder', expect: 'command:project.add' },
       { testid: 'connect-github', expect: 'command:connection.connect' },
       { testid: 'connect-gitlab', expect: 'command:connection.connect' },
-      { testid: 'connect-jira', expect: 'command:connection.connect' },
+      { testid: 'connect-jira', expect: 'route:/welcome?m=jira-connect' },
     ],
   },
   {
@@ -61,6 +67,28 @@ export const boards: BoardSpec[] = [
     route: '#/settings',
     scenario: 'rest-settings',
     controls: [{ testid: 'updates-check', expect: 'state:[data-testid=updates-value][data-state=none]' }],
+  },
+  {
+    board: 'Settings+jira',
+    route: '#/settings?m=jira-connect',
+    scenario: 'rest-settings-empty',
+    controls: [
+      { testid: 'jira-site', expect: 'state:[data-testid=jira-connect][disabled]' },
+      { testid: 'jira-cancel', expect: 'route:/settings' },
+      { testid: 'jira-token-link', expect: 'state:[data-testid=jira-token-link][href^="https://id.atlassian.com/"]' },
+      { testid: 'jira-connect', expect: 'command:connection.connect', fill: FILLED },
+    ],
+  },
+  {
+    board: 'Settings+jira-flow',
+    route: '#/settings?m=manage:jira',
+    scenario: 'rest-jira',
+    controls: [
+      { testid: 'manage-change', expect: 'route:/settings?m=jira-connect' },
+      { testid: 'manage-disconnect', expect: 'state:[data-testid=confirm-modal]' },
+      { testid: 'confirm-ok', expect: 'command:connection.disconnect', steps: ['manage-disconnect'] },
+      { testid: 'jira-connect', expect: 'state:[data-testid=manage-jira]', steps: ['manage-disconnect', 'confirm-ok', 'connect-jira'], fill: FILLED },
+    ],
   },
   {
     board: 'Limits',

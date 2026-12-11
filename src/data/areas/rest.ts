@@ -3,11 +3,15 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { jiraTokenProblem, settingKeyProblem, type Connection, type Proposal } from '../../shared/contract'
+import { jiraEmailProblem, jiraSiteHost, normaliseJiraSite } from '../../shared/jira-site'
 import type { ImproveMetric, RestProposal } from '../../shared/contract-rest'
 import { fail, spread, type DataArea, type Entry, type FakeCtx, type RealReadCtx } from '../source'
+import type { RealCtx } from '../squad/commands'
 import type { Exec } from '../squad/runner'
 import { OPEN_REFRESH_MS, UsagePoller } from '../squad/usage'
 import { need } from './shared'
+import { team } from './team/service'
+import { verifyJira } from './team/jira-verify'
 
 const KEYCHAIN_SERVICE = 'Flagship'
 const KEYCHAIN_ACCOUNT = 'jira-token'
@@ -102,6 +106,40 @@ export async function storeJiraToken(token: string, exec: Exec): Promise<void> {
   } catch {
     fail('failed', 'The Keychain refused the Jira token')
   }
+}
+
+interface JiraConnectArgs {
+  site?: unknown
+  email?: unknown
+  token: string
+}
+
+export async function connectJira(a: JiraConnectArgs, c: Pick<RealCtx, 'exec' | 'app'>, fetchImpl: typeof fetch = globalThis.fetch): Promise<void> {
+  const tokenProblem = jiraTokenProblem(a.token)
+  if (tokenProblem) fail('invalid-command', tokenProblem)
+  const origin = normaliseJiraSite(a.site)
+  if (!origin) return fail('invalid-command', 'The Jira site is not a valid https address')
+  const emailProblem = jiraEmailProblem(a.email)
+  if (emailProblem) return fail('invalid-command', 'The Jira email is not an email address')
+  const email = String(a.email).trim()
+  await verifyJira(origin, email, a.token, fetchImpl)
+  await storeJiraToken(a.token, c.exec)
+  c.app.update((d) => {
+    d.settings.jiraSite = origin
+    d.settings.jiraEmail = email
+  })
+  probed = null
+  await team.jiraConnected(origin, email)
+}
+
+export async function disconnectJira(c: Pick<RealCtx, 'exec' | 'app'>): Promise<void> {
+  c.app.update((d) => {
+    delete d.settings.jiraSite
+    delete d.settings.jiraEmail
+  })
+  probed = null
+  team.jiraDisconnected()
+  await c.exec('security', ['delete-generic-password', '-s', KEYCHAIN_SERVICE, '-a', KEYCHAIN_ACCOUNT], { cwd: os.homedir(), env: process.env, timeout: 8000, maxBuffer: 1e6 }).catch(() => undefined)
 }
 
 async function recheck(kind: string): Promise<void> {
@@ -272,8 +310,12 @@ export const area: DataArea = {
       if (problem) fail('invalid-command', problem)
       setting(ctx, key, value)
     },
-    'connection.connect': ({ kind }, ctx) => writeConnection(ctx, kind, { state: 'connected' }),
-    'connection.disconnect': ({ kind }, ctx) => writeConnection(ctx, kind, { state: 'none', account: '' }),
+    'connection.connect': ({ kind, site, email }, ctx) => {
+      const origin = kind === 'jira' ? normaliseJiraSite(site) : null
+      if (kind === 'jira' && site !== undefined && !origin) fail('invalid-command', 'The Jira site is not a valid https address')
+      writeConnection(ctx, kind, origin ? { state: 'connected', account: jiraSiteHost(origin), email: String(email ?? '') } : { state: 'connected' })
+    },
+    'connection.disconnect': ({ kind }, ctx) => writeConnection(ctx, kind, { state: 'none', account: '', email: undefined }),
     'connection.signin': ({ kind }, ctx) => writeConnection(ctx, kind, { state: 'connected' }),
     'team.invite': ({ name }, ctx) => {
       const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ctx.uid('m')
@@ -304,10 +346,14 @@ export const area: DataArea = {
   },
   squad: {
     'limits.refresh': async () => poller?.refresh(OPEN_REFRESH_MS),
-    'connection.connect': async ({ kind, token }, c) => {
+    'connection.connect': async ({ kind, token, site, email }, c) => {
       if (token !== undefined && jiraTokenProblem(token)) fail('invalid-command', jiraTokenProblem(token) as string)
-      if (kind === 'jira' && token) await storeJiraToken(token, c.exec)
+      if (kind === 'jira' && token) return connectJira({ site, email, token }, c as RealCtx, (...a) => globalThis.fetch(...a))
       await recheck(kind)
+    },
+    'connection.disconnect': async ({ kind }, c) => {
+      if (kind !== 'jira') fail('failed', `Sign out of ${kind} in a terminal`, 'connection.disconnect')
+      await disconnectJira(c as RealCtx)
     },
     'connection.signin': async ({ kind }) => recheck(kind),
     'archive.restore': async ({ kind, id }, c) => {

@@ -64,9 +64,23 @@ class TeamService {
     for (const [k, v] of next) api.set([prefix, k], v)
   }
 
-  private setConnection(state: Connection['state'], site: string): void {
+  private setConnection(state: Connection['state'], site: string, email = readJiraSettings().email): void {
     const account = site.replace(/^https:\/\//, '')
-    this.api?.set(['settings', 'connections', 'jira'], { kind: 'jira', state, account, required: false } satisfies Connection)
+    this.api?.set(['settings', 'connections', 'jira'], { kind: 'jira', state, account, required: false, email } satisfies Connection)
+  }
+
+  async jiraConnected(site: string, email: string): Promise<void> {
+    this.client = null
+    this.setConnection('connected', site, email)
+    void this.refreshJira()
+  }
+
+  jiraDisconnected(): void {
+    this.client = null
+    this.jira = new Map()
+    this.publish('jira', this.jira)
+    this.setConnection('none', '', '')
+    this.save()
   }
 
   private async repo(project: string): Promise<Repo | null> {
