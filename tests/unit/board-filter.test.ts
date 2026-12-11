@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { settingKeyProblem } from '../../src/shared/contract'
 import { test } from 'node:test'
 import type { Card } from '../../src/shared/contract'
 import { buildBoard } from '../../src/renderer/areas/cards/model'
@@ -17,4 +18,9 @@ test('the date filter hides old failed and held cards, but never one the owner i
   }
   const shown = buildBoard(cards, {}, { project: '', date: '7d', q: '', show: '', done: false } as never).flatMap((c) => c.cards.map((x) => x.key)).sort()
   assert.deepEqual(shown, ['newFail', 'oldFailAsk', 'oldFailMr', 'queued'])
+})
+
+test('settings.set accepts the remembered Jira filter', () => {
+  assert.equal(settingKeyProblem('jira'), null)
+  assert.notEqual(settingKeyProblem('jiraToken'), null)
 })

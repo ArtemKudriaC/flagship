@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { setQuery, useRoute } from '../../router'
 import { useStore } from '../../store'
 import { ChiefMark } from '../../ui'
-import { ActionRows, NextBar, Steps } from './parts'
+import { ActionRows, NextBar, Spinner, Steps } from './parts'
 import { sendToChief, sortedMessages } from './send'
 
 export function Palette() {
@@ -12,6 +12,7 @@ export function Palette() {
   const messages = useMemo(() => sortedMessages(conv?.messages), [conv])
   const asked = [...messages].reverse().find((m) => m.author === 'owner')?.text ?? ''
   const reply = [...messages].reverse().find((m) => m.author === 'chief')
+  const thinking = messages.length > 0 && messages[messages.length - 1].author === 'owner'
   const [text, setText] = useState(asked)
   const input = useRef<HTMLInputElement>(null)
   const close = () => setQuery({ o: null, c: null })
@@ -50,7 +51,12 @@ export function Palette() {
           />
           <span className="chief__kbd">⌘K</span>
         </label>
-        {reply && !reply.pending && (
+        {thinking && (
+          <div className="chief__answer" data-testid="chief-thinking">
+            <span className="chief__pending"><Spinner />Thinking</span>
+          </div>
+        )}
+        {!thinking && reply && !reply.pending && (
           <>
             <div className="chief__answer" data-testid="chief-answer">
               <Steps steps={reply.steps} />

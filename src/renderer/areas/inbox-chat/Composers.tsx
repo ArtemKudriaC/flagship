@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { AttachmentX } from '../../../shared/contract-inbox'
 import { useRoute } from '../../router'
-import { IconButton, useVoice, VoiceMic } from '../../ui'
+import { Icon, IconButton, useVoice, VoiceMic } from '../../ui'
 import { LeadMark, SendArrow } from './parts'
 import type { Shape } from '../../../shared/contract'
 
@@ -97,7 +97,9 @@ export function ChatComposer({ label, placeholder, seedFiles, onSend }: { label:
       <div className="ic-composer__bar">
         <div style={{ flex: 1 }} />
         <Tools draft={draft} />
-        <button type="button" className="ic-sendhint" onClick={send} data-testid="composer-send">⏎ send</button>
+        <button type="button" className="ic-gsend ic-gsend--round" aria-label="Send" onClick={send} data-testid="composer-send">
+          <Icon name="send" size={14} />
+        </button>
       </div>
     </div>
   )

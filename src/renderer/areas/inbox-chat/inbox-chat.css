@@ -107,7 +107,7 @@
 .ic-att--table td { padding: 4px 10px; border-top: 1px solid var(--line-soft); }
 .ic-att__tfoot { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: var(--fs-meta); }
 
-.ic-composer { margin: 0 28px 18px; border-radius: var(--r-12); box-shadow: var(--shadow-ring-inset); background: var(--surface); padding: 10px 12px; flex: none; }
+.ic-composer { width: min(780px, calc(100% - 56px)); margin: 0 auto 18px; border-radius: var(--r-14); box-shadow: var(--shadow-ring-inset), var(--shadow-chip); background: var(--surface); padding: 10px 10px 10px 16px; flex: none; }
 .ic-composer__input { display: block; width: 100%; min-height: 34px; max-height: 120px; border: 0; outline: none; resize: none; font: var(--fs-prose) var(--font); line-height: 1.45; color: var(--ink); background: transparent; padding: 7px 0; field-sizing: content; }
 .ic-composer__input::placeholder, .ic-ginput::placeholder { color: var(--text-3); }
 .ic-composer__bar { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: var(--fs-meta); }
@@ -180,6 +180,9 @@
 .ic-trow:hover .ic-hash { color: var(--text-2); }
 .ic-att__size { color: var(--text-3); }
 .ic-att:hover .ic-att__size { color: var(--text-2); }
-.ib-dismiss { margin-left: auto; height: 26px; padding: 0 10px; border: 0; border-radius: var(--r-7); background: transparent; color: var(--text-2); font: inherit; font-size: var(--fs-meta); transition: background-color var(--t-hover), color var(--t-hover); }
+.ib-dismiss { margin-left: auto; height: 26px; margin-top: -4px; margin-bottom: -4px; padding: 0 10px; border: 0; border-radius: var(--r-7); background: transparent; color: var(--text-2); font: inherit; font-size: var(--fs-meta); transition: background-color var(--t-hover), color var(--t-hover); }
 .ib-dismiss:hover { background: var(--fill); color: var(--ink); }
 .ib-dismiss:active { background: var(--selected); }
+.ic-gsend--round { border-radius: 50%; }
+.ic-composer:focus-within { box-shadow: var(--shadow-ring-inset), 0 0 0 1px var(--line-strong), var(--shadow-chip); }
+.ic-leadmark { display: inline-flex; width: 15px; flex: none; }

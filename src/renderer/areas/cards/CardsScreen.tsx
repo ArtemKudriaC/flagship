@@ -136,9 +136,15 @@ export function CardsScreen({ query, children }: { query: Record<string, string>
   )
 
   const selected = query.o?.startsWith('card:') ? query.o.slice(5) : undefined
+  const noHistory = Object.values(projects).filter((p) => p.noHistory && !p.archived && (!filters.project || filters.project === p.id)).map((p) => p.name)
   return (
     <>
       <Screen sidebar={sidebar} header={header}>
+        {!empty && noHistory.length > 0 && (
+          <div className="cards-notice" data-testid="cards-no-history">
+            No run history on this Mac for {noHistory.join(', ')}. The full board is on the Mac where squad runs these cards.
+          </div>
+        )}
         {empty ? <EmptyState /> : overview ? <Overview project={filters.project} /> : <Board columns={columns} projects={projects} query={query} selected={selected} maxWorkers={maxWorkers} />}
       </Screen>
       {children}

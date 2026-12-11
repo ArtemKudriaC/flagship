@@ -37,3 +37,4 @@
 .chief__x:active { background: var(--fill-avatar); }
 .chief__ask { transition: background-color var(--t-hover); }
 .chief__ask:hover:not(:focus-within) { background: var(--ground); border-radius: var(--r-14) var(--r-14) 0 0; }
+.chief__thinking { padding: 6px 0; }

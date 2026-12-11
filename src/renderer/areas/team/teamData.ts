@@ -13,9 +13,11 @@ export function useOwner(): string {
 
 export const isMine = (i: TeamIssue, owner: string): boolean => i.mine ?? (!!owner && i.assignee === owner)
 
+export const prefixOf = (key: string): string => key.split('-')[0]
+
 const matches = (q: string, ...fields: string[]): boolean => !q || fields.some((f) => f.toLowerCase().includes(q))
 
-export function useIssues(filter: Filter, search: string): Record<string, TeamIssue[]> {
+export function useIssues(filter: Filter, search: string, project = ''): Record<string, TeamIssue[]> {
   const jira = useStore((s) => s.snap.jira) as Record<string, TeamIssue>
   const owner = useOwner()
   return useMemo(() => {
@@ -23,13 +25,14 @@ export function useIssues(filter: Filter, search: string): Record<string, TeamIs
     const out: Record<string, TeamIssue[]> = Object.fromEntries(JIRA_STATUSES.map((s) => [s, []]))
     const all = Object.values(jira).sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) || a.key.localeCompare(b.key))
     for (const i of all) {
+      if (project && prefixOf(i.key) !== project) continue
       if (filter === 'mine' && !isMine(i, owner)) continue
       if (filter === 'unassigned' && i.assignee !== UNASSIGNED) continue
       if (!matches(q, i.key, i.title, i.assignee)) continue
       ;(out[i.status] ?? (out[i.status] = [])).push(i)
     }
     return out
-  }, [jira, filter, search, owner])
+  }, [jira, filter, search, owner, project])
 }
 
 export function useMrs(project: string, search: string): { waits: TeamMr[]; others: TeamMr[]; all: TeamMr[] } {
@@ -43,4 +46,3 @@ export function useMrs(project: string, search: string): { waits: TeamMr[]; othe
   }, [mrs, project, search])
 }
 
-export const prefixOf = (key: string): string => key.split('-')[0]

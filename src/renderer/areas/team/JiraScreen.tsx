@@ -5,7 +5,7 @@ import { href, setQuery, useRoute } from '../../router'
 import { Screen } from '../../shell/Screen'
 import { useSearchKey } from '../../shell/keys'
 import { dispatch, set, useStore } from '../../store'
-import { Button, Composer, Icon, Segmented, JiraMark } from '../../ui'
+import { Button, Composer, FilterButton, Icon, Menu, Segmented, JiraMark } from '../../ui'
 import { Comments, Dropdown, EmptyState, Field, GreyMark, SearchBox, Section, TeamAvatar, TeamList, TeamTabs, type Entry } from './parts'
 import { isMine, prefixOf, useIssues, useOwner, type Filter } from './teamData'
 import './team.css'
@@ -169,16 +169,24 @@ function IssueDetail({ issue }: { issue: TeamIssue }) {
 
 export function JiraScreen() {
   const route = useRoute()
-  const filter = (FILTERS.find((f) => f.id === route.query.filter)?.id ?? 'team') as Filter
+  const saved = useStore((s) => s.snap.settings.jira)
+  const filter = (FILTERS.find((f) => f.id === (route.query.filter ?? saved?.filter))?.id ?? 'mine') as Filter
+  const project = saved?.project ?? ''
+  const remember = (patch: { filter?: string; project?: string }) => {
+    const value = { ...saved, ...patch }
+    void dispatch('settings.set', { key: 'jira', value }, () => [set(['settings', 'jira'], value)])
+  }
   const doneOpen = route.query.done === '1'
   const [search, setSearch] = useState('')
   const input = useRef<HTMLInputElement>(null)
   useSearchKey(useCallback(() => input.current?.focus(), []))
   const owner = useOwner()
-  const groups = useIssues(filter, search)
+  const groups = useIssues(filter, search, project)
   const connection = useStore((s) => s.snap.settings.connections.jira?.state)
   const total = useStore((s) => Object.keys(s.snap.jira).length)
   const jira = useStore((s) => s.snap.jira) as Record<string, TeamIssue>
+  const prefixes = useMemo(() => [...new Set(Object.keys(jira).map(prefixOf))].sort(), [jira])
+  const projectOpen = route.query.menu === 'jira-project'
 
   const visible = useMemo(() => JIRA_STATUSES.flatMap((s) => (s === 'Done' && !doneOpen ? [] : groups[s] ?? [])), [groups, doneOpen])
   const selectedKey = route.query.issue && jira[route.query.issue] ? route.query.issue : visible[0]?.key
@@ -210,9 +218,33 @@ export function JiraScreen() {
       <span style={{ width: 8 }} />
       <Segmented
         value={filter}
-        onChange={(id) => setQuery({ filter: id, issue: null })}
+        onChange={(id) => {
+          setQuery({ filter: id, issue: null })
+          remember({ filter: id })
+        }}
         options={FILTERS.map((f) => ({ ...f, testid: `filter-${f.id}` }))}
       />
+      <span style={{ position: 'relative', display: 'inline-flex' }} onMouseDown={(e) => projectOpen && e.stopPropagation()}>
+        <FilterButton label="Project" value={project || 'All'} onClick={() => setQuery({ menu: projectOpen ? null : 'jira-project' })} data-testid="jira-project-filter" />
+        {projectOpen && (
+          <Menu
+            onClose={() => setQuery({ menu: null })}
+            style={{ top: 34, left: 0, width: 220 }}
+            testid="jira-project-menu"
+            items={['', ...prefixes].map((k) => ({
+              id: k || 'all',
+              label: k || 'All',
+              icon: 'check' as const,
+              checked: k === project,
+              testid: `jira-project-${k || 'all'}`,
+              onSelect: () => {
+                remember({ project: k })
+                setQuery({ menu: null, issue: null })
+              },
+            }))}
+          />
+        )}
+      </span>
       <div className="grow" />
       <SearchBox value={search} onChange={setSearch} inputRef={input} />
     </header>

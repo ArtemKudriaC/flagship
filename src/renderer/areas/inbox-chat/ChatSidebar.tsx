@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Thread } from '../../../shared/contract'
 import { href, navigate, setQuery, useRoute } from '../../router'
-import { dispatch, set } from '../../store'
-import { Icon, Menu, type MenuItem } from '../../ui'
+import { dispatch, set, useStore } from '../../store'
+import { Icon, Menu, ProjectMark, markState, type MenuItem } from '../../ui'
 import { useThreadGroups } from './threads'
 
 function RenameField({ thread, onDone }: { thread: Thread; onDone: () => void }) {
@@ -63,13 +63,19 @@ function ThreadRow({ thread, active, sub, menu, held, renaming, onRename }: { th
       },
     },
   ]
+  const project = useStore((st) => (thread.kind === 'lead' && thread.project ? st.snap.projects[thread.project] : undefined))
+  const lead = useStore((st) => (thread.kind === 'lead' && thread.project ? st.snap.leads[thread.project] : undefined))
   return (
     <div className="ic-trow" aria-current={active ? 'page' : undefined} data-menu={menu || held ? '' : undefined} data-testid={`thread-${thread.id}`}>
       {renaming ? (
         <RenameField thread={thread} onDone={() => onRename(null)} />
       ) : (
         <a className="ic-trow__link" href={href(`/chat/${thread.id}`)} data-testid={`thread-link-${thread.id}`}>
-          <span className="ic-hash">#</span>
+          {thread.kind === 'lead' && project ? (
+            <span className="ic-leadmark" data-testid={`thread-mark-${thread.id}`}><ProjectMark mark={project.mark} size={15} state={lead ? markState(lead.state) : 'waiting'} /></span>
+          ) : (
+            <span className="ic-hash">#</span>
+          )}
           <span className="ic-trow__title" title={thread.title}>{thread.title}</span>
           {thread.unread > 0 ? <span className="ic-badge">{thread.unread}</span> : sub ? <span className="ic-sub">{sub}</span> : null}
         </a>

@@ -62,3 +62,12 @@ export function NextBar({ next, onPick }: { next: ChiefNext[]; onPick: (n: Chief
     </div>
   )
 }
+
+export function Spinner() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" className="spin">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="var(--fill-avatar)" strokeWidth="3" />
+      <path d="M12 3a9 9 0 0 1 9 9" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  )
+}

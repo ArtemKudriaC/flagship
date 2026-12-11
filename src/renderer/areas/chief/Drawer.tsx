@@ -3,7 +3,7 @@ import type { Attachment, ChiefMessage } from '../../../shared/contract'
 import { href, setQuery, useRoute } from '../../router'
 import { dispatch, set, useStore } from '../../store'
 import { Button, ChiefMark, Composer, Drawer, Menu } from '../../ui'
-import { ActionRows, Steps } from './parts'
+import { ActionRows, Spinner, Steps } from './parts'
 import { sendToChief, sortedMessages } from './send'
 
 const clock = (iso: string) => {
@@ -13,14 +13,6 @@ const clock = (iso: string) => {
 
 const names = (to: string[]) => (to.length < 2 ? to.join('') : `${to.slice(0, -1).join(', ')} and ${to[to.length - 1]}`)
 
-function Spinner() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" className="spin">
-      <circle cx="12" cy="12" r="9" fill="none" stroke="var(--fill-avatar)" strokeWidth="3" />
-      <path d="M12 3a9 9 0 0 1 9 9" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  )
-}
 
 function Draft({ conv, msg }: { conv: string; msg: ChiefMessage }) {
   const draft = msg.draft!
@@ -146,6 +138,9 @@ export function ChiefDrawer() {
         {messages.map((m) => (
           <ChiefLine key={m.id} conv={conv!.id} msg={m} />
         ))}
+        {messages.length > 0 && messages[messages.length - 1].author === 'owner' && (
+          <div className="chief__thinking" data-testid="chief-thinking"><span className="chief__pending"><Spinner />Thinking</span></div>
+        )}
       </div>
       <Composer
         key={`${conv?.id}-${route.query.att ?? ''}`}
