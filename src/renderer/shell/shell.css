@@ -13,8 +13,11 @@
   position: relative; width: var(--w-rail-item); padding: 6px 0 5px; border-radius: var(--r-10); display: flex; flex-direction: column; align-items: center; gap: 2px;
   font-size: var(--fs-rail); text-decoration: none; color: var(--text-2); transition: background-color var(--t-hover), color var(--t-hover);
 }
-.rail__item:hover { background: var(--line-soft); }
-.rail__item--active, .rail__item--active:hover { color: var(--on-ink); background: var(--ink); }
+.rail__item:hover { background: var(--line-soft); color: var(--ink); }
+.rail__item:active { background: var(--selected); }
+.rail__item--active, .rail__item--active:hover, .rail__item--active:active { color: var(--on-ink); background: var(--ink); }
+.rail__item--active:hover { background: var(--ink-strong-2); }
+.rail__item--active:active { background: var(--icon); }
 .rail__chief { color: var(--ink); margin-bottom: 8px; }
 .rail__battery { gap: 3px; color: var(--ink-strong-2); margin-bottom: 4px; }
 .rail__badge { position: absolute; top: 1px; right: 5px; min-width: 15px; height: 15px; border-radius: 8px; background: var(--blue); color: var(--on-ink); font-size: 9.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
@@ -28,9 +31,12 @@
 .sidebar__sub--blue { color: var(--blue); }
 .sidebar__count { margin-left: auto; font-size: var(--fs-meta); color: var(--text-3); }
 .sidebar__count--blue { color: var(--blue); font-weight: 600; }
-.srow { display: flex; align-items: center; gap: 9px; padding: 0 8px; border-radius: var(--r-8); color: var(--ink); text-decoration: none; transition: background-color var(--t-hover); }
+.srow { display: flex; align-items: center; gap: 9px; padding: 0 8px; border-radius: var(--r-8); color: var(--ink); text-decoration: none; transition: background-color var(--t-hover), box-shadow var(--t-hover); }
 .srow:hover { background: var(--line-soft); }
+.srow:active { background: var(--selected); }
 .srow--selected, .srow--selected:hover { background: var(--selected); }
+.srow--selected:hover { box-shadow: inset 0 0 0 1px var(--line-mid); }
+.srow--selected:active { background: var(--fill-avatar); box-shadow: inset 0 0 0 1px var(--line-mid); }
 .srow--link { color: var(--text-2); }
 .srow--strong { font-weight: 500; }
 
@@ -44,3 +50,11 @@
 .placeholder b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 6px; }
 
 ::view-transition-group(*) { animation-duration: 100ms; }
+
+@media (prefers-reduced-motion: reduce) { .rail__item, .srow { transition: none; } }
+.srow:hover .sidebar__count:not(.sidebar__count--blue) { color: var(--text-2); }
+.rail__machine { transition: color var(--t-hover); }
+.rail__logo { transition: background-color var(--t-hover); }
+.rail__machine:hover { color: var(--ink); }
+.rail__machine:hover .rail__logo { background: var(--ink-strong-2); }
+.rail__machine:active .rail__logo { background: var(--icon); }
