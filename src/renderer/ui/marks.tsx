@@ -91,16 +91,16 @@ export function StatusIcon({ kind, size = 18 }: { kind: LeadIcon; size?: number 
   )
 }
 
-export function Battery({ percent }: { percent: number }) {
-  const fill = Math.max(0, Math.min(100, percent)) * 0.2
+export function Battery({ percent }: { percent?: number }) {
+  const fill = Math.max(0, Math.min(100, percent ?? 0)) * 0.2
   return (
-    <span className="battery" role="img" aria-label={`Limits, ${percent}% left`}>
+    <span className="battery" role="img" aria-label={percent === undefined ? 'Limits' : `Limits, ${percent}% left`}>
       <svg width="27" height="12" viewBox="0 0 27 12" aria-hidden="true">
         <rect x=".75" y=".75" width="22.5" height="10.5" rx="3" fill="none" stroke="var(--faint)" strokeWidth="1.5" />
         <rect x="2.5" y="2.5" width={fill} height="7" rx="1.5" fill="var(--ink)" />
         <rect x="24.5" y="4" width="2" height="4" rx="1" fill="var(--faint)" />
       </svg>
-      {percent}%
+      {percent === undefined ? null : `${percent}%`}
     </span>
   )
 }

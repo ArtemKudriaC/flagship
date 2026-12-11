@@ -272,6 +272,7 @@ test('every Command is covered: argv case, refusal case, or a named app-side or 
     'test.setScenario': 'test only, the real source answers missing-squad-command',
     'connection.connect': 'app-side probe and Keychain write, covered by the probes in rest.ts',
     'connection.signin': 'app-side probe in rest.ts',
+    'limits.refresh': 'app-side usage read in usage.ts, covered by usage.test.ts',
     'secret.store': 'app-side Keychain, then squad answer; covered by inbox-chat.ts',
     'secret.useSaved': 'app-side Keychain check, then squad answer',
     'jira.take': 'app-side Jira REST, team.ts',

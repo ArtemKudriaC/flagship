@@ -51,8 +51,8 @@ export function Rail() {
         </a>
       ))}
       <div style={{ flex: 1 }} />
-      <a className={cx('rail__item', 'rail__battery', active === 'limits' && 'rail__item--active')} href={href('/limits')} aria-label={`Limits, ${limits.percentLeft}% left`} data-testid="rail-limits">
-        <Battery percent={limits.percentLeft} />
+      <a className={cx('rail__item', 'rail__battery', active === 'limits' && 'rail__item--active')} href={href('/limits')} aria-label={limits.unknown ? 'Limits' : `Limits, ${limits.percentLeft}% left`} data-testid="rail-limits">
+        <Battery percent={limits.unknown ? undefined : limits.percentLeft} />
       </a>
       <a className={tile('settings')} href={href('/settings')} style={{ marginBottom: 8 }} aria-current={active === 'settings' ? 'page' : undefined} data-testid="rail-settings">
         <Icon name="settings" size={18} />
