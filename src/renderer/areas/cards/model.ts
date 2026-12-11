@@ -51,7 +51,7 @@ export interface BoardColumn { id: ColumnId; name: string; cards: Card[] }
 export function buildBoard(cards: Record<string, Card>, order: Record<string, string[]>, f: Filters): BoardColumn[] {
   const all = Object.values(cards)
   let newest = 0
-  for (const c of all) if (c.state === 'done' && c.doneAt) newest = Math.max(newest, Date.parse(c.doneAt) || 0)
+  for (const c of all) if (c.doneAt) newest = Math.max(newest, Date.parse(c.doneAt) || 0)
   const span = (DATES.find((d) => d.id === f.date)?.days ?? 7) * 86400000
   const q = f.q.trim().toLowerCase()
   const pos = new Map<string, number>()
@@ -62,7 +62,7 @@ export function buildBoard(cards: Record<string, Card>, order: Record<string, st
     if (!col) continue
     if (f.project && c.project !== f.project) continue
     if (q && !c.title.toLowerCase().includes(q) && !c.key.toLowerCase().includes(q)) continue
-    if (col === 'done' && c.doneAt && newest - (Date.parse(c.doneAt) || 0) >= span) continue
+    if ((col === 'done' || c.state === 'failed' || c.state === 'held') && c.doneAt && newest - (Date.parse(c.doneAt) || 0) >= span) continue
     by.get(col)!.push(c)
   }
   by.get('queued')!.sort((a, b) => (pos.get(a.key) ?? 1e9) - (pos.get(b.key) ?? 1e9))
