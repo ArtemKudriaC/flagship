@@ -1,0 +1,32 @@
+{
+  "projects": {
+    "$set": {}
+  },
+  "leads": {
+    "$set": {}
+  },
+  "cards": {
+    "$set": {}
+  },
+  "queue": {
+    "$set": {}
+  },
+  "asks": {
+    "$set": {}
+  },
+  "threads": {
+    "$set": {}
+  },
+  "messages": {
+    "$set": {}
+  },
+  "jira": {
+    "$set": {}
+  },
+  "mrs": {
+    "$set": {}
+  },
+  "chief": {
+    "$set": {}
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "state": "queued",
+  "blocker": "files",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [
+    "squad-watch"
+  ],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-709",
+  "project": "ai-core",
+  "title": "Split lease timeouts",
+  "age": "3h"
+}

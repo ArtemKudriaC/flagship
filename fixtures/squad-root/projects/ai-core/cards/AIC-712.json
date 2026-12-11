@@ -1,0 +1,17 @@
+{
+  "state": "queued",
+  "blocker": "files",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [
+    "squad-watch"
+  ],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-712",
+  "project": "ai-core",
+  "title": "Rename the report job",
+  "age": "3h"
+}

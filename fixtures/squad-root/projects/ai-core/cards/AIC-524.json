@@ -1,0 +1,16 @@
+{
+  "state": "queued",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-524",
+  "project": "ai-core",
+  "title": "Split the report job",
+  "jira": "AIC-524",
+  "age": "7h"
+}

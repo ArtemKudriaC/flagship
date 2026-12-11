@@ -1,0 +1,19 @@
+{
+  "state": "checks",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "KSF-74",
+  "project": "ksefdesk-backend",
+  "title": "Retry the KSeF session after a 503",
+  "progress": {
+    "label": "5 of 6 checks met",
+    "pct": 83
+  },
+  "age": "1h"
+}

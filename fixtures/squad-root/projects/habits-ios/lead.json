@@ -1,0 +1,20 @@
+{
+  "project": "habits-ios",
+  "model": "Opus 5.5",
+  "effort": "high",
+  "state": "asleep",
+  "status": {
+    "icon": "stopped",
+    "text": "Archived"
+  },
+  "now": "",
+  "workers": {
+    "running": 0,
+    "max": 3
+  },
+  "sources": [
+    "Claude Code",
+    "GitHub",
+    "Jira"
+  ]
+}

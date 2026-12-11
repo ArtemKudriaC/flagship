@@ -1,0 +1,5 @@
+{"id":"m1","n":1,"ts":"2026-12-11T11:58:00Z","author":"owner","text":"Report first, the other can wait.","attachments":[],"cards":[]}
+{"id":"m2","n":2,"ts":"2026-12-11T12:28:00Z","author":"lead:ai-core","text":"Moved AIC-412 to the front. It runs now.","attachments":[],"cards":[]}
+{"id":"m3","n":3,"ts":"2026-12-11T12:31:00Z","author":"lead:ai-core","text":"SQ-229 passed. It changes its own test file, so it waits for you.","attachments":[],"cards":[]}
+{"id":"m4","n":4,"ts":"2026-12-11T12:40:00Z","author":"owner","text":"On AIC-409, keep the retry limit at 2.","attachments":[],"cards":[]}
+{"id":"m5","n":5,"ts":"2026-12-11T12:41:00Z","author":"lead:ai-core","text":"Done on AIC-409. The limit stays 2.","attachments":[],"cards":[]}

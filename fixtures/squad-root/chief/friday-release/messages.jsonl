@@ -1,0 +1,2 @@
+{"id":"c1","n":1,"ts":"2026-12-11T10:12:00Z","author":"owner","text":"What still blocks Friday's release?","steps":[],"actions":[]}
+{"id":"c2","n":2,"ts":"2026-12-11T10:13:00Z","author":"chief","text":"Two cards block it. sermon-clipper and ksefdesk-backend are merged.","steps":["Read 4 project queues","Asked the zami lead"],"actions":[{"label":"Approve","command":"ask.decide"}]}

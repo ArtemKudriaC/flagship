@@ -1,0 +1,16 @@
+{
+  "state": "queued",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-430",
+  "project": "ai-core",
+  "title": "Nightly bench, 8 cases",
+  "jira": "AIC-430",
+  "age": "40m"
+}

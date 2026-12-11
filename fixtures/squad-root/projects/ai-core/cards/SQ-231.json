@@ -1,0 +1,15 @@
+{
+  "state": "queued",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "SQ-231",
+  "project": "ai-core",
+  "title": "Measure the three new website references",
+  "age": "40m"
+}

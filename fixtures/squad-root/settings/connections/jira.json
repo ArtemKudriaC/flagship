@@ -1,0 +1,6 @@
+{
+  "kind": "jira",
+  "state": "connected",
+  "account": "example.atlassian.invalid",
+  "required": false
+}

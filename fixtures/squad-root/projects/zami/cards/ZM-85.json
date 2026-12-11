@@ -1,0 +1,16 @@
+{
+  "state": "done",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "ZM-85",
+  "project": "zami",
+  "title": "Invoice numbering per year",
+  "mr": "MR 57",
+  "doneAt": "2026-12-11T09:00:00Z"
+}

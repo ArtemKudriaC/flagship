@@ -1,0 +1,17 @@
+{
+  "state": "queued",
+  "blocker": "files",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [
+    "bin/drain"
+  ],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-704",
+  "project": "ai-core",
+  "title": "Cover queue ordering",
+  "age": "3h"
+}

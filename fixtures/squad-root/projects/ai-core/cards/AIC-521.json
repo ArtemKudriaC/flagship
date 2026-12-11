@@ -1,0 +1,16 @@
+{
+  "state": "queued",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-521",
+  "project": "ai-core",
+  "title": "Measure merge checks",
+  "jira": "AIC-521",
+  "age": "4h"
+}

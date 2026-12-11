@@ -1,0 +1,15 @@
+{
+  "firstRun": false,
+  "archiveAfterDays": 7,
+  "thisMac": {
+    "name": "This Mac",
+    "workers": 6,
+    "version": "0.1.0"
+  },
+  "links": [
+    {
+      "label": "Docs",
+      "url": "https://example.invalid/docs"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "state": "queued",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-548",
+  "project": "ai-core",
+  "title": "Trim queue ordering",
+  "jira": "AIC-548",
+  "age": "4h"
+}

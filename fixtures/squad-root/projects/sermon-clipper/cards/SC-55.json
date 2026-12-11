@@ -1,0 +1,20 @@
+{
+  "state": "waiting",
+  "blocker": "ready",
+  "risk": "high",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "SC-55",
+  "project": "sermon-clipper",
+  "title": "Captions in exported clips",
+  "note": "Runs in production",
+  "age": "25m",
+  "progress": {
+    "label": "Runs in production",
+    "pct": 100
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "state": "queued",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-536",
+  "project": "ai-core",
+  "title": "Check the wiki index",
+  "jira": "AIC-536",
+  "age": "1h"
+}

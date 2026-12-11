@@ -1,0 +1,20 @@
+{
+  "state": "running",
+  "blocker": "ready",
+  "risk": "medium",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "ZM-88",
+  "project": "zami",
+  "title": "Add the VAT line to Polish invoices",
+  "progress": {
+    "label": "Asks you for a test key",
+    "pct": 40
+  },
+  "worker": "Worker 2",
+  "age": "41m"
+}

@@ -1,0 +1,15 @@
+{
+  "state": "queued",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-556",
+  "project": "ai-core",
+  "title": "Check the wiki index",
+  "age": "3h"
+}

@@ -1,0 +1,20 @@
+{
+  "project": "sermon-clipper",
+  "model": "Opus 5.5",
+  "effort": "high",
+  "state": "waiting",
+  "status": {
+    "icon": "approve",
+    "text": "1 to approve"
+  },
+  "now": "waiting for your approval of SC-55",
+  "workers": {
+    "running": 0,
+    "max": 3
+  },
+  "sources": [
+    "Claude Code",
+    "GitHub",
+    "Jira"
+  ]
+}

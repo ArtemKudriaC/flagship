@@ -1,0 +1,15 @@
+{
+  "state": "queued",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-523",
+  "project": "ai-core",
+  "title": "Document lease timeouts",
+  "age": "6h"
+}

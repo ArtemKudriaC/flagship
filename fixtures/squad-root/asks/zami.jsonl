@@ -1,0 +1,1 @@
+{"options":["Test account","Sandbox account"],"risk":"low","createdAt":"2026-12-11T12:31:00Z","status":"open","actions":[],"id":"zami:q1","project":"zami","kind":"question","title":"ZM-88 needs a Stripe test key","detail":"Which Stripe account should the test key come from?","card":"ZM-88","default":"Test account"}

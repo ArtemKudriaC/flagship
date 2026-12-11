@@ -1,0 +1,15 @@
+{
+  "state": "queued",
+  "blocker": "limit",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-802",
+  "project": "ai-core",
+  "title": "Document the report job",
+  "age": "4h"
+}

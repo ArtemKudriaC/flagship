@@ -1,0 +1,132 @@
+{
+  "cards": {
+    "$set": {
+      "AIC-409": {
+        "state": "running",
+        "blocker": "ready",
+        "risk": "medium",
+        "effort": "medium",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "11 of 28 runs today ended as failed after the agent had already made progress. Give such runs one retry, keep the retry limit at 2, and show the count before and after in the next daily report.",
+        "checks": [
+          {
+            "text": "Runs that progressed, then failed, get one retry",
+            "state": "met"
+          },
+          {
+            "text": "The retry limit stays 2",
+            "state": "met"
+          },
+          {
+            "text": "All tests pass",
+            "state": "partial",
+            "note": "41 of 58"
+          },
+          {
+            "text": "The next daily report shows before and after",
+            "state": "open"
+          },
+          {
+            "text": "The change stays under 150 lines",
+            "state": "open"
+          }
+        ],
+        "activity": [
+          {
+            "ts": "2026-12-11T07:00:00Z",
+            "who": "Daily job",
+            "text": "filed this card"
+          },
+          {
+            "ts": "2026-12-11T12:17:00Z",
+            "who": "ai-core lead",
+            "text": "gave it to Worker 1 and started a run"
+          },
+          {
+            "ts": "2026-12-11T12:24:00Z",
+            "who": "Worker 1",
+            "text": "changed 3 files",
+            "code": "bin/drain +22 -7\nbin/squad-watch +8 -2\ntests/test_retry.py +13"
+          }
+        ],
+        "key": "AIC-409",
+        "project": "ai-core",
+        "title": "Retry runs that fail after making progress",
+        "jira": "AIC-409",
+        "progress": {
+          "label": "tests 41 of 58",
+          "pct": 71
+        },
+        "worker": "Worker 1",
+        "age": "14m"
+      },
+      "AIC-418": {
+        "state": "queued",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [],
+        "key": "AIC-418",
+        "project": "ai-core",
+        "title": "Weekly wiki lint pass",
+        "jira": "AIC-418",
+        "age": "40m"
+      },
+      "SC-55": {
+        "state": "waiting",
+        "blocker": "ready",
+        "risk": "high",
+        "effort": "medium",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [],
+        "key": "SC-55",
+        "project": "sermon-clipper",
+        "title": "Captions in exported clips",
+        "note": "Runs in production",
+        "age": "25m",
+        "progress": {
+          "label": "Runs in production",
+          "pct": 100
+        }
+      },
+      "AIC-405": {
+        "state": "done",
+        "blocker": "ready",
+        "risk": "low",
+        "effort": "medium",
+        "deps": [],
+        "sharedFiles": [],
+        "body": "",
+        "checks": [],
+        "activity": [],
+        "key": "AIC-405",
+        "project": "ai-core",
+        "title": "Pin PATH for ksefdesk bench runs",
+        "mr": "PR 262",
+        "jira": "AIC-405",
+        "doneAt": "2026-12-11T10:00:00Z"
+      }
+    }
+  },
+  "queue": {
+    "$set": {
+      "ai-core": [
+        "AIC-418"
+      ],
+      "sermon-clipper": [],
+      "zami": [],
+      "ksefdesk-backend": []
+    }
+  },
+  "asks": {
+    "$set": {}
+  }
+}

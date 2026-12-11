@@ -1,0 +1,8 @@
+{
+  "id": "homelab",
+  "name": "homelab server",
+  "kind": "server",
+  "detail": "2 projects, 3 of 6 workers busy",
+  "online": true,
+  "current": false
+}

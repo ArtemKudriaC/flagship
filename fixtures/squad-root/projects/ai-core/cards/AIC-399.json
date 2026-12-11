@@ -1,0 +1,17 @@
+{
+  "state": "done",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-399",
+  "project": "ai-core",
+  "title": "Daily failure report from score runs",
+  "mr": "PR 259",
+  "jira": "AIC-399",
+  "doneAt": "2026-12-11T10:00:00Z"
+}

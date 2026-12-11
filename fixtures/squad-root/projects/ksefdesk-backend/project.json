@@ -1,0 +1,16 @@
+{
+  "id": "ksefdesk-backend",
+  "name": "ksefdesk-backend",
+  "mark": {
+    "color": "#9159fe",
+    "shape": "square"
+  },
+  "path": "/Users/me/IdeaProjects/ksefdesk-backend",
+  "archived": false,
+  "machine": "mac",
+  "order": 3,
+  "plan": {
+    "perDay": 8,
+    "mainGreen": false
+  }
+}

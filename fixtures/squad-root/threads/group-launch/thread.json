@@ -1,0 +1,13 @@
+{
+  "id": "group-launch",
+  "members": [
+    "ai-core",
+    "zami"
+  ],
+  "archived": false,
+  "unread": 0,
+  "updatedAt": "2026-12-11T12:41:00Z",
+  "kind": "group",
+  "title": "launch room",
+  "defaultResponder": "ai-core"
+}

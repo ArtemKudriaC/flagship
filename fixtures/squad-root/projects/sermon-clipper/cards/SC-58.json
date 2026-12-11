@@ -1,0 +1,15 @@
+{
+  "state": "queued",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "SC-58",
+  "project": "sermon-clipper",
+  "title": "Thumbnails for exported clips",
+  "age": "3h"
+}

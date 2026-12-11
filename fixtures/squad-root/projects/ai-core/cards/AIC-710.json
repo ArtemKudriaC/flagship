@@ -1,0 +1,17 @@
+{
+  "state": "queued",
+  "blocker": "files",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [
+    "squad-watch"
+  ],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-710",
+  "project": "ai-core",
+  "title": "Speed up the drain loop",
+  "age": "3h"
+}

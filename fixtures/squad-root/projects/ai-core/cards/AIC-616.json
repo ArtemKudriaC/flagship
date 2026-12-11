@@ -1,0 +1,17 @@
+{
+  "state": "queued",
+  "blocker": "after",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [
+    "SQ-231"
+  ],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-616",
+  "project": "ai-core",
+  "title": "Cover the report job",
+  "age": "2h"
+}

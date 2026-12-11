@@ -1,0 +1,10 @@
+{
+  "key": "KSF-79",
+  "title": "Fix the cut message on narrow screens",
+  "status": "To do",
+  "assignee": "Unassigned",
+  "project": "ksefdesk-backend",
+  "priority": "Medium",
+  "description": "Fix the cut message on narrow screens",
+  "comments": []
+}

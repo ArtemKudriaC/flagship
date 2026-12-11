@@ -1,0 +1,18 @@
+{
+  "percentLeft": 41,
+  "state": "ok",
+  "refill": "",
+  "startsLeft": 6,
+  "windows": [
+    {
+      "label": "Five hours",
+      "percentLeft": 62,
+      "resets": "resets 18:00"
+    },
+    {
+      "label": "Week",
+      "percentLeft": 41,
+      "resets": "resets Monday"
+    }
+  ]
+}

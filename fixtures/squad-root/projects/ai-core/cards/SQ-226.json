@@ -1,0 +1,16 @@
+{
+  "state": "failed",
+  "blocker": "ready",
+  "risk": "high",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "SQ-226",
+  "project": "ai-core",
+  "title": "Verdict times out on runs over 2 hours",
+  "note": "failed checks twice",
+  "age": "1h 08m"
+}

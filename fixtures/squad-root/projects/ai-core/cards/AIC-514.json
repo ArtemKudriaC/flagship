@@ -1,0 +1,15 @@
+{
+  "state": "queued",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-514",
+  "project": "ai-core",
+  "title": "Split the report job",
+  "age": "6h"
+}

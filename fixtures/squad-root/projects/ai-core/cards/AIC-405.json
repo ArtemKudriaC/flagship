@@ -1,0 +1,17 @@
+{
+  "state": "done",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-405",
+  "project": "ai-core",
+  "title": "Pin PATH for ksefdesk bench runs",
+  "mr": "PR 262",
+  "jira": "AIC-405",
+  "doneAt": "2026-12-11T10:00:00Z"
+}

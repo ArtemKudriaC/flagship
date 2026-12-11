@@ -1,0 +1,16 @@
+{
+  "state": "queued",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-500",
+  "project": "ai-core",
+  "title": "Tidy the drain loop",
+  "jira": "AIC-500",
+  "age": "1h"
+}

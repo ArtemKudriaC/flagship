@@ -1,0 +1,15 @@
+{
+  "state": "queued",
+  "blocker": "limit",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-800",
+  "project": "ai-core",
+  "title": "Measure the drain loop",
+  "age": "4h"
+}

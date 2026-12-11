@@ -1,0 +1,16 @@
+{
+  "state": "queued",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-418",
+  "project": "ai-core",
+  "title": "Weekly wiki lint pass",
+  "jira": "AIC-418",
+  "age": "40m"
+}

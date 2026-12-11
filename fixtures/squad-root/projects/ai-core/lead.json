@@ -1,0 +1,20 @@
+{
+  "project": "ai-core",
+  "model": "Opus 5.5",
+  "effort": "high",
+  "state": "working",
+  "status": {
+    "icon": "working",
+    "text": "Working"
+  },
+  "now": "writing SQ-232 from your 12:31 message",
+  "workers": {
+    "running": 2,
+    "max": 3
+  },
+  "sources": [
+    "Claude Code",
+    "GitHub",
+    "Jira"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "state": "queued",
+  "blocker": "files",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [
+    "bin/drain"
+  ],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-701",
+  "project": "ai-core",
+  "title": "Check hook messages",
+  "age": "3h"
+}

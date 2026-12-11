@@ -1,0 +1,20 @@
+{
+  "state": "review",
+  "blocker": "ready",
+  "risk": "high",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "KSF-72",
+  "project": "ksefdesk-backend",
+  "title": "Split the KSeF client",
+  "progress": {
+    "label": "Still asks for changes",
+    "pct": 100
+  },
+  "mr": "MR 41",
+  "age": "1d"
+}

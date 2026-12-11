@@ -1,0 +1,16 @@
+{
+  "id": "zami",
+  "name": "zami",
+  "mark": {
+    "color": "#00bca6",
+    "shape": "squircle"
+  },
+  "path": "/Users/me/IdeaProjects/zami",
+  "archived": false,
+  "machine": "mac",
+  "order": 2,
+  "plan": {
+    "perDay": 8,
+    "mainGreen": true
+  }
+}

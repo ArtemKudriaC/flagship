@@ -1,0 +1,20 @@
+{
+  "state": "waiting",
+  "blocker": "ready",
+  "risk": "medium",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "SQ-229",
+  "project": "ai-core",
+  "title": "Clean up processes a card leaves running",
+  "note": "changes its own test file",
+  "age": "12m",
+  "progress": {
+    "label": "Changes its own test file",
+    "pct": 100
+  }
+}

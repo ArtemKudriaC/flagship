@@ -1,0 +1,17 @@
+{
+  "state": "done",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-401",
+  "project": "ai-core",
+  "title": "Planning contract bench, 8 tasks by 2 arms",
+  "mr": "PR 261",
+  "jira": "AIC-401",
+  "doneAt": "2026-12-11T10:00:00Z"
+}

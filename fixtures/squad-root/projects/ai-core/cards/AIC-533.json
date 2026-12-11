@@ -1,0 +1,16 @@
+{
+  "state": "queued",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-533",
+  "project": "ai-core",
+  "title": "Document lease timeouts",
+  "jira": "AIC-533",
+  "age": "7h"
+}

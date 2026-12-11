@@ -1,0 +1,17 @@
+{
+  "state": "queued",
+  "blocker": "after",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [
+    "SQ-231"
+  ],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-614",
+  "project": "ai-core",
+  "title": "Rename the wiki index",
+  "age": "2h"
+}

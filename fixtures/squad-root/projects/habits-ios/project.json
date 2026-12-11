@@ -1,0 +1,16 @@
+{
+  "id": "habits-ios",
+  "name": "habits-ios",
+  "mark": {
+    "color": "#e5484d",
+    "shape": "circle"
+  },
+  "path": "/Users/me/IdeaProjects/habits-ios",
+  "archived": true,
+  "machine": "mac",
+  "order": 4,
+  "plan": {
+    "perDay": 8,
+    "mainGreen": true
+  }
+}

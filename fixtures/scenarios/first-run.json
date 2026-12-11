@@ -1,0 +1,29 @@
+{
+  "settings": {
+    "firstRun": true
+  },
+  "projects": {
+    "$set": {}
+  },
+  "leads": {
+    "$set": {}
+  },
+  "cards": {
+    "$set": {}
+  },
+  "queue": {
+    "$set": {}
+  },
+  "asks": {
+    "$set": {}
+  },
+  "threads": {
+    "$set": {}
+  },
+  "messages": {
+    "$set": {}
+  },
+  "chief": {
+    "$set": {}
+  }
+}

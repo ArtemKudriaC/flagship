@@ -1,0 +1,16 @@
+{
+  "state": "queued",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-557",
+  "project": "ai-core",
+  "title": "Rename hook messages",
+  "jira": "AIC-557",
+  "age": "4h"
+}

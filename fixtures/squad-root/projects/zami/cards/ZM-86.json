@@ -1,0 +1,20 @@
+{
+  "state": "review",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "ZM-86",
+  "project": "zami",
+  "title": "Credit notes for Polish invoices",
+  "progress": {
+    "label": "Maria K. reviewing",
+    "pct": 30
+  },
+  "mr": "MR 58",
+  "age": "1d"
+}

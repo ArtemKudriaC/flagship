@@ -1,0 +1,6 @@
+{
+  "kind": "claude",
+  "state": "connected",
+  "account": "artem@example.invalid",
+  "required": true
+}

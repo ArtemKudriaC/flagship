@@ -1,0 +1,15 @@
+{
+  "state": "queued",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "KSF-77",
+  "project": "ksefdesk-backend",
+  "title": "Renew the KSeF test certificate",
+  "age": "2h"
+}

@@ -1,0 +1,19 @@
+{
+  "settings": {
+    "connections": {
+      "github": {
+        "state": "expired"
+      }
+    }
+  },
+  "leads": {
+    "ai-core": {
+      "state": "blocked",
+      "status": {
+        "icon": "failed",
+        "text": "Sign-in expired"
+      },
+      "now": ""
+    }
+  }
+}

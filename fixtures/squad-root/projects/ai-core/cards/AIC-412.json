@@ -1,0 +1,21 @@
+{
+  "state": "running",
+  "blocker": "ready",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-412",
+  "project": "ai-core",
+  "title": "Write the planning-contract bench report",
+  "jira": "AIC-412",
+  "progress": {
+    "label": "agent writing",
+    "pct": 30
+  },
+  "worker": "Worker 3",
+  "age": "3m"
+}

@@ -1,0 +1,20 @@
+{
+  "project": "zami",
+  "model": "Opus 5.5",
+  "effort": "high",
+  "state": "waiting",
+  "status": {
+    "icon": "question",
+    "text": "1 question for you"
+  },
+  "now": "waiting for a Stripe test key",
+  "workers": {
+    "running": 1,
+    "max": 3
+  },
+  "sources": [
+    "Claude Code",
+    "GitHub",
+    "Jira"
+  ]
+}

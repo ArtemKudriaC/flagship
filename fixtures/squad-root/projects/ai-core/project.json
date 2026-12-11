@@ -1,0 +1,16 @@
+{
+  "id": "ai-core",
+  "name": "ai-core",
+  "mark": {
+    "color": "#1084fe",
+    "shape": "circle"
+  },
+  "path": "/Users/me/IdeaProjects/ai-core",
+  "archived": false,
+  "machine": "mac",
+  "order": 0,
+  "plan": {
+    "perDay": 25,
+    "mainGreen": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "state": "queued",
+  "blocker": "after",
+  "risk": "low",
+  "effort": "medium",
+  "deps": [
+    "AIC-430"
+  ],
+  "sharedFiles": [],
+  "body": "",
+  "checks": [],
+  "activity": [],
+  "key": "AIC-618",
+  "project": "ai-core",
+  "title": "Measure the status page",
+  "age": "2h"
+}

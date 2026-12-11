@@ -1,0 +1,12 @@
+{
+  "id": "264",
+  "project": "ai-core",
+  "title": "Weekly retry chart",
+  "author": "Artem K.",
+  "state": "open",
+  "ci": "running",
+  "review": "changes",
+  "description": "Adds the weekly retry chart.",
+  "comments": [],
+  "updatedAt": "2026-12-11T11:00:00Z"
+}

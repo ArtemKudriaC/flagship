@@ -1,0 +1,16 @@
+{
+  "id": "sermon-clipper",
+  "name": "sermon-clipper",
+  "mark": {
+    "color": "#ff6700",
+    "shape": "blob"
+  },
+  "path": "/Users/me/IdeaProjects/sermon-clipper",
+  "archived": false,
+  "machine": "mac",
+  "order": 1,
+  "plan": {
+    "perDay": 8,
+    "mainGreen": true
+  }
+}
