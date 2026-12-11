@@ -2,9 +2,10 @@ import { execFile } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import type { Connection, Proposal } from '../../shared/contract'
+import { jiraTokenProblem, type Connection, type Proposal } from '../../shared/contract'
 import type { ImproveMetric, RestProposal } from '../../shared/contract-rest'
 import { fail, spread, type DataArea, type Entry, type FakeCtx, type RealReadCtx } from '../source'
+import type { Exec } from '../squad/runner'
 import { need } from './shared'
 
 const KEYCHAIN_SERVICE = 'Flagship'
@@ -86,15 +87,20 @@ const WHY: Record<string, string> = {
   jira: 'Jira needs an API token, and squad has none in the Keychain yet.',
 }
 
-function storeJiraToken(token: string): Promise<void> {
+export const jiraKeychainScript = (token: string): string => {
+  const problem = jiraTokenProblem(token)
+  if (problem) fail('invalid-command', problem)
   const quoted = `"${token.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
-  return new Promise((resolve, reject) => {
-    const child = execFile('security', ['-i'], { timeout: 8000, env: probeEnv() }, (err) => {
-      if (err) reject(new Error('The Keychain refused the Jira token'))
-      else resolve()
-    })
-    child.stdin?.end(`add-generic-password -U -s ${KEYCHAIN_SERVICE} -a ${KEYCHAIN_ACCOUNT} -w ${quoted}\n`)
-  })
+  return `add-generic-password -U -s ${KEYCHAIN_SERVICE} -a ${KEYCHAIN_ACCOUNT} -w ${quoted}\n`
+}
+
+export async function storeJiraToken(token: string, exec: Exec): Promise<void> {
+  const script = jiraKeychainScript(token)
+  try {
+    await exec('security', ['-i'], { cwd: os.homedir(), env: probeEnv(), timeout: 8000, maxBuffer: 1e6, input: script })
+  } catch {
+    fail('failed', 'The Keychain refused the Jira token')
+  }
 }
 
 async function recheck(kind: string): Promise<void> {
@@ -269,8 +275,9 @@ export const area: DataArea = {
     },
   },
   squad: {
-    'connection.connect': async ({ kind, token }) => {
-      if (kind === 'jira' && token) await storeJiraToken(token)
+    'connection.connect': async ({ kind, token }, c) => {
+      if (token !== undefined && jiraTokenProblem(token)) fail('invalid-command', jiraTokenProblem(token) as string)
+      if (kind === 'jira' && token) await storeJiraToken(token, c.exec)
       await recheck(kind)
     },
     'connection.signin': async ({ kind }) => recheck(kind),

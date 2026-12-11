@@ -1,4 +1,5 @@
 import type { Command, CommandError, CommandName, Op, Snapshot } from '../shared/contract'
+import type { Exec } from './squad/runner'
 
 export interface Entry { path: string[]; value: unknown }
 
@@ -22,6 +23,7 @@ export interface FakeCtx {
 export interface SquadCtx {
   snap: Snapshot
   squad(args: string[]): Promise<string>
+  exec: Exec
 }
 
 export interface LiveApi {

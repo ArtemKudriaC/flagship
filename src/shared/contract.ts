@@ -339,6 +339,15 @@ export function isErr(x: Command | CommandError): x is CommandError {
   return 'code' in x
 }
 
+export const JIRA_TOKEN_MAX = 500
+
+export const jiraTokenProblem = (token: unknown): string | null => {
+  if (typeof token !== 'string' || !token) return 'the Jira token is empty'
+  if (token.length > JIRA_TOKEN_MAX) return `the Jira token is longer than ${JIRA_TOKEN_MAX} characters`
+  if (/[\u0000-\u001f\u007f-\u009f]/.test(token)) return 'the Jira token has a control character'
+  return null
+}
+
 export function validateCommand(c: unknown): Command | CommandError {
   const bad = (message: string): CommandError => ({ code: 'invalid-command', message })
   if (!c || typeof c !== 'object') return bad('command must be an object')
@@ -363,6 +372,10 @@ export function validateCommand(c: unknown): Command | CommandError {
       : kind === 'a' ? Array.isArray(v) && v.length < 5000 && v.every((x) => typeof x === 'string')
       : typeof v === 'object' || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean'
     if (!ok) return bad(`${name}: arg ${k} has the wrong type`)
+  }
+  if (name === 'connection.connect' && typeof a.token === 'string') {
+    const problem = jiraTokenProblem(a.token)
+    if (problem) return bad(problem)
   }
   return { name: name as CommandName, args: a }
 }

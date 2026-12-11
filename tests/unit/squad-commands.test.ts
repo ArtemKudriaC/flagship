@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { test } from 'node:test'
-import { COMMANDS, type CommandName } from '../../src/shared/contract'
+import { COMMANDS, validateCommand, type CommandName } from '../../src/shared/contract'
 import { SourceError } from '../../src/data/source'
+import { storeJiraToken } from '../../src/data/areas/rest'
 import { inspectFolder } from '../../src/data/squad/commands'
 import { AGENT_VARIABLES } from '../../src/data/squad/runner'
 import { stub } from './world'
@@ -225,4 +226,25 @@ test('every Command is covered: argv case, refusal case, or a named app-side or 
   }
   const missing = (Object.keys(COMMANDS) as CommandName[]).filter((n) => !covered.has(n) && !(n in elsewhere))
   assert.deepEqual(missing, [])
+})
+
+test('connection.connect refuses a Jira token with a control character before anything is spawned', async () => {
+  for (const token of ['abc\nadd-generic-password -s x -w y', 'a\rb', 'a\0b', 'a\tb', 'a\u001bb', 'x'.repeat(501)]) {
+    const s = stub()
+    const v = validateCommand({ name: 'connection.connect', args: { kind: 'jira', token } })
+    assert.equal((v as { code?: string }).code, 'invalid-command')
+    await assert.rejects(s.run({ name: 'connection.connect', args: { kind: 'jira', token } }), /Jira token/)
+    assert.deepEqual(s.other, [])
+  }
+})
+
+test('storeJiraToken sends one script line on stdin and never the token in argv', async () => {
+  const s = stub()
+  await storeJiraToken('ab"c\\d', s.ctx.exec)
+  assert.equal(s.other.length, 1)
+  assert.deepEqual(s.other[0].args, ['-i'])
+  assert.equal(s.other[0].opts.input, 'add-generic-password -U -s Flagship -a jira-token -w "ab\\"c\\\\d"\n')
+  assert.equal(s.other[0].opts.input?.split('\n').length, 2)
+  await assert.rejects(storeJiraToken('a\nb', s.ctx.exec), /control character/)
+  assert.equal(s.other.length, 1)
 })
