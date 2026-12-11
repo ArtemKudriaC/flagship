@@ -90,3 +90,15 @@
 .rbanner { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 24px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .rbanner__text { flex: 1; }
 .rbanner .btn { font-size: var(--fs-row); }
+
+.rrow--link { transition: background-color var(--t-hover); }
+.rrow--link:hover { background: var(--fill); }
+.rrow--link:active { background: var(--selected); }
+.rrow--link:hover .rsub { color: var(--text-2); }
+.rstep button { transition: background-color var(--t-hover), color var(--t-hover); }
+.rstep button:hover:not(:disabled) { color: var(--ink); }
+.rstep button:active { background: var(--selected); }
+.rhead__back { transition: color var(--t-hover); }
+.rhead__back:hover { color: var(--ink); }
+.rsearch { transition: box-shadow var(--t-hover); }
+.rsearch:hover:not(:focus-within) { box-shadow: var(--shadow-ring-inset), 0 0 0 1px var(--line-strong); }

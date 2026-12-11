@@ -83,7 +83,7 @@ export function AttachmentView({ a, thread }: { a: AttachmentX; thread: string }
         </span>
         <span className="ic-att__foot">
           <span style={{ flex: 1 }}>{a.name}</span>
-          <span style={{ color: 'var(--text-3)' }}>{a.size}</span>
+          <span className="ic-att__size">{a.size}</span>
         </span>
       </button>
     )

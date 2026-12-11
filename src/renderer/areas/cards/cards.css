@@ -44,7 +44,7 @@
 .cards-act--ink { background: var(--ink); color: var(--on-ink); box-shadow: none; }
 .cards-act--ink:hover { background: var(--ink-strong-2); color: var(--on-ink); }
 .cards-act--blue { background: var(--blue); color: var(--on-ink); box-shadow: none; }
-.cards-act--blue:hover { background: var(--blue); color: var(--on-ink); opacity: 0.9; }
+.cards-act--blue:hover { background: var(--blue); color: var(--on-ink); }
 
 .cards-drawer__head { display: flex; align-items: center; gap: 8px; height: 51px; padding: 0 14px 0 20px; border-bottom: 1px solid var(--line); color: var(--text-2); flex: none; }
 .cards-drawer__head b { color: var(--ink); font-weight: 600; }
@@ -142,3 +142,26 @@
 .cards-zoom { padding: 8px; border-radius: var(--r-10); box-shadow: var(--shadow-ring-inset); background: var(--ground); }
 .cards-mrdesc { margin: 0 0 12px; line-height: 1.55; }
 .cards-prose.md { margin: 0 0 4px; }
+
+.cards-act, .cards-pill, .cards-machine, .cards-shot, .cards-jira, .cards-h2__right, .cards-panel__link { transition: background-color var(--t-hover), color var(--t-hover), box-shadow var(--t-hover), opacity var(--t-hover); }
+.cards-act:active { background: var(--selected); }
+.cards-act--ink:active { background: var(--icon); }
+.cards-act--blue:hover { opacity: 1; box-shadow: 0 0 0 3px var(--blue-soft); }
+.cards-act--blue:active { opacity: 0.94; box-shadow: 0 0 0 3px var(--blue-soft); }
+.cards-pill:active { background: var(--selected); }
+.cards-more:hover, .cards-more[aria-expanded='true']:hover { background: var(--fill-avatar); }
+.cards-more:active { background: var(--line-mid); }
+.cards-close:hover { color: var(--ink); }
+.cards-h2__right:hover { color: var(--blue); }
+.cards-machine:hover:not([aria-disabled='true']) { background: var(--fill); }
+.cards-machine:active:not([aria-disabled='true']) { background: var(--selected); }
+.cards-machine[aria-checked='true']:hover { background: var(--fill); }
+.cards-shot:hover { box-shadow: var(--shadow-ring-inset), 0 0 0 1px var(--line-strong); }
+.cards-shot:active { background: var(--fill); }
+.cards-ov__row:has(.cards-ov__link:hover) { background: var(--ground); }
+.cards-ov__row:has(.cards-ov__link:active) { background: var(--fill); }
+.cards-search { transition: box-shadow var(--t-hover); }
+.cards-search:hover:not(:focus) { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.cards-empty a:active { background: var(--icon); }
+.cards-empty a { transition: background-color var(--t-hover); }
+.cards-col__owner:is(button, a):hover { color: var(--ink); }
