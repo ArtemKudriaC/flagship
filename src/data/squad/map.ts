@@ -341,7 +341,7 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
       const key = keyFor.get(`${id}/${real}`) ?? real
       const fields: Raw = f.fields ?? {}
       const w = workers.get(real)
-      const deps = split(fields.after).map((d) => keyFor.get(`${id}/${live(d)}`) ?? keyFor.get(`${d.split('/')[0]}/${live(d)}`) ?? live(d))
+      const deps = split(fields.after).map((d) => (d.includes('/') ? keyFor.get(d) : keyFor.get(`${id}/${d}`)) ?? live(d))
       const archived = Boolean(f.archived)
       const stateInfo = archived ? { state: 'archived' as CardState, blocker: 'ready' as Blocker } : workerState(w, heldBy.get(real), deps.length > 0 && !deps.every((d) => s.cards[d]?.state === 'done'))
       const card: Card = {

@@ -1,0 +1,228 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { test } from 'node:test'
+import { COMMANDS, type CommandName } from '../../src/shared/contract'
+import { SourceError } from '../../src/data/source'
+import { inspectFolder } from '../../src/data/squad/commands'
+import { AGENT_VARIABLES } from '../../src/data/squad/runner'
+import { stub } from './world'
+
+interface Case {
+  name: CommandName
+  args: Record<string, unknown>
+  argv: string[][]
+  input?: (string | undefined)[]
+}
+
+const RID = 'flagship-test-1'
+
+const cases: Case[] = [
+  { name: 'lead.start', args: { project: 'app' }, argv: [['start', 'app']] },
+  { name: 'lead.stop', args: { project: 'app' }, argv: [['stop', 'app']] },
+  { name: 'lead.settings', args: { project: 'app', model: 'Sonnet 5.5', effort: 'low', workers: 4, name: 'The app' }, argv: [['model', 'app', 'sonnet', '--effort', 'low'], ['model', 'app', '--workers', '4'], ['rename', 'app', 'The app']] },
+  { name: 'lead.settings', args: { project: 'app', model: 'Opus 5.5', effort: 'high', workers: 3 }, argv: [] },
+  { name: 'lead.tell', args: { project: 'app', text: 'keep going' }, argv: [['tell', 'app', '--request-id', RID, 'keep going']] },
+  { name: 'lead.tell', args: { project: 'app', text: 'see this', attachments: [{ path: '/tmp/a.png' }] }, argv: [['post', 'app', 't1', 'see this', '--attach', '/tmp/a.png']] },
+  { name: 'project.add', args: { path: '/tmp/work/perlina' }, argv: [['start', 'perlina', '--repos', 'perlina']] },
+  { name: 'project.add', args: { path: '/tmp/work/perlina', name: 'Perlina Pro' }, argv: [['start', 'perlina-pro', '--repos', 'perlina']] },
+  { name: 'project.archive', args: { project: 'app' }, argv: [['archive', 'app']] },
+  { name: 'project.unarchive', args: { project: 'old' }, argv: [['unarchive', 'old']] },
+  { name: 'card.create', args: { project: 'app', title: 'New one', body: 'Body', effort: 'high', jira: 'ABC-12' }, argv: [['card', 'new', 'app', '--title', 'New one', '--effort', 'high', '--jira', 'ABC-12', '--body-file', '-', '--json']], input: ['Body'] },
+  { name: 'card.update', args: { key: 'a@web', title: 'T', effort: 'max', body: 'B' }, argv: [['card', 'edit', 'web', 'a', '--title', 'T', '--effort', 'max', '--body-file', '-', '--json']], input: ['B'] },
+  { name: 'card.update', args: { key: 'b', title: 'Only title' }, argv: [['card', 'edit', 'app', 'b', '--title', 'Only title', '--json']], input: [undefined] },
+  { name: 'card.delete', args: { key: 'z' }, argv: [['card', 'rm', 'app', 'z', '--json']] },
+  { name: 'card.archive', args: { key: 'b' }, argv: [['card', 'archive', 'app', 'b', '--json']] },
+  { name: 'card.moveToEnd', args: { key: 'a' }, argv: [['queue', 'move', 'app', 'a', '--after', 'c', '--json']] },
+  { name: 'card.moveToEnd', args: { key: 'c' }, argv: [] },
+  { name: 'card.reorder', args: { project: 'app', order: ['c', 'b', 'a'] }, argv: [['queue', 'move', 'app', 'c', '--top', '--json'], ['queue', 'move', 'app', 'b', '--after', 'c', '--json']] },
+  { name: 'card.setDeps', args: { key: 'c', deps: ['a', 'a@web'] }, argv: [['card', 'edit', 'app', 'c', '--after', 'a,web/a', '--json']] },
+  { name: 'card.setDeps', args: { key: 'c', deps: [] }, argv: [['card', 'edit', 'app', 'c', '--after', '', '--json']] },
+  { name: 'ask.answer', args: { id: 'q1', text: 'test' }, argv: [['answer', 'q1', 'test', '--via', 'cockpit']] },
+  { name: 'ask.decide', args: { id: 'app:mr-7', decision: 'rework', feedback: 'rename it' }, argv: [['decide', '--request-id', RID, 'app:mr-7', 'rework', 'rename it']] },
+  { name: 'ask.decide', args: { id: 'app:orphan-c', decision: 'approve' }, argv: [['decide', '--request-id', RID, 'app:orphan-c', 'restart']] },
+  { name: 'ask.decide', args: { id: 'app:orphan-c', decision: 'reject' }, argv: [['decide', '--request-id', RID, 'app:orphan-c', 'cancel']] },
+  { name: 'thread.post', args: { thread: 'lead-app', text: 'hi' }, argv: [['post', 'app', 't1', 'hi']] },
+  { name: 'thread.post', args: { thread: 'app~t2', text: 'VAT', attachments: [{ path: '/tmp/x.pdf' }] }, argv: [['post', 'app', 't2', 'VAT', '--attach', '/tmp/x.pdf']] },
+  { name: 'thread.post', args: { thread: 'team', text: 'status?', to: 'web' }, argv: [['post', 'team', 'g2', '@web status?']] },
+  { name: 'thread.create', args: { title: 'Launch room', kind: 'group', id: 'launch', defaultResponder: 'app', members: ['app'] }, argv: [['channel', 'launch', '--responder', 'app', 'Launch room'], ['rename', 'launch', 'Launch room']] },
+  { name: 'thread.create', args: { title: 'Release notes', kind: 'topic', project: 'app' }, argv: [['post', 'app', '-', 'Release notes']] },
+  { name: 'thread.rename', args: { id: 'team', title: 'Team' }, argv: [['rename', 'team', 'Team']] },
+  { name: 'thread.archive', args: { id: 'team' }, argv: [['archive', 'team']] },
+  { name: 'thread.archive', args: { id: 'app~t2' }, argv: [['resolve', 'app', 't2']] },
+  { name: 'thread.restore', args: { id: 'oldroom' }, argv: [['unarchive', 'oldroom']] },
+  { name: 'thread.setResponder', args: { id: 'team', project: 'web' }, argv: [['channel', 'team', '--responder', 'web']] },
+  { name: 'thread.read', args: { id: 'team' }, argv: [['read', 'team', 'g1'], ['read', 'team', 'g2']] },
+  { name: 'thread.read', args: { id: 'lead-app' }, argv: [['read', 'app', 't1']] },
+  { name: 'chief.send', args: { conversation: 'chief', id: 'm1', text: 'What blocks Friday?' }, argv: [['chief', 'ask', 'What blocks Friday?', '--json']] },
+  { name: 'chief.confirm', args: { conversation: 'chief', draft: 'd1' }, argv: [['chief', 'send', 'd1', '--json']] },
+  { name: 'chief.confirm', args: { conversation: 'chief', draft: 'd1', text: 'Ship beta today' }, argv: [['tell', 'app', '--request-id', RID, 'Ship beta today']] },
+  { name: 'archive.restore', args: { kind: 'project', id: 'old' }, argv: [['unarchive', 'old']] },
+  { name: 'archive.restore', args: { kind: 'thread', id: 'oldroom' }, argv: [['unarchive', 'oldroom']] },
+  { name: 'archive.delete', args: { kind: 'card', id: 'z' }, argv: [['card', 'rm', 'app', 'z', '--json']] },
+]
+
+for (const c of cases) {
+  test(`${c.name} ${JSON.stringify(c.args).slice(0, 60)}`, async () => {
+    const s = stub()
+    await s.run({ name: c.name, args: c.args })
+    assert.deepEqual(s.squad.map((x) => x.args), c.argv)
+    if (c.input) assert.deepEqual(s.squad.map((x) => x.opts.input), c.input)
+    for (const call of s.squad) {
+      for (const k of AGENT_VARIABLES) assert.equal(call.opts.env[k], undefined, `${k} must not reach squad`)
+      assert.equal(call.opts.env.SQUAD_ROOT, '/root')
+      assert.equal(call.opts.cwd, '/root')
+      assert.ok(Array.isArray(call.args))
+    }
+  })
+}
+
+test('jira.sendToWork creates the card through squad card new with the Jira key', async () => {
+  const s = stub()
+  s.ctx.snap.jira.ABC_1 = { key: 'ABC-1', title: 'Fix login', status: 'To do', assignee: '', project: 'app', priority: 'High', description: 'It fails.', comments: [] }
+  s.ctx.snap.jira['ABC-1'] = s.ctx.snap.jira.ABC_1
+  await s.run({ name: 'jira.sendToWork', args: { key: 'ABC-1' } })
+  assert.deepEqual(s.squad.map((x) => x.args), [['card', 'new', 'app', '--title', 'Fix login', '--key', 'abc-1', '--jira', 'ABC-1', '--body-file', '-', '--json']])
+  assert.equal(s.squad[0].opts.input, 'It fails.')
+})
+
+const refused: [CommandName, Record<string, unknown>, string][] = [
+  ['card.hold', { key: 'a' }, 'missing-squad-command'],
+  ['card.release', { key: 'a' }, 'missing-squad-command'],
+  ['card.stop', { key: 'a' }, 'missing-squad-command'],
+  ['card.restore', { key: 'z' }, 'missing-squad-command'],
+  ['card.create', { project: 'app', title: 'x', hold: true }, 'missing-squad-command'],
+  ['thread.delete', { id: 'team' }, 'missing-squad-command'],
+  ['thread.addLead', { id: 'team', project: 'web' }, 'missing-squad-command'],
+  ['thread.rename', { id: 'app~t2', title: 'x' }, 'missing-squad-command'],
+  ['thread.restore', { id: 'app~t2' }, 'missing-squad-command'],
+  ['lead.settings', { project: 'app', tests: 'npm test' }, 'missing-squad-command'],
+  ['settings.set', { key: 'thisMac', value: { workers: 3 } }, 'missing-squad-command'],
+  ['archive.restore', { kind: 'card', id: 'z' }, 'missing-squad-command'],
+  ['archive.delete', { kind: 'thread', id: 'team' }, 'missing-squad-command'],
+  ['chief.send', { text: 'look', attachments: [{ path: '/tmp/a' }] }, 'missing-squad-command'],
+  ['machine.switch', { id: 'mac' }, 'only-this-mac'],
+  ['machine.connect', { host: 'box' }, 'only-this-mac'],
+  ['card.sendToMachine', { key: 'a', machine: 'box' }, 'only-this-mac'],
+  ['team.invite', { name: 'Ann' }, 'failed'],
+  ['card.create', { project: 'app', title: 'x', effort: 'huge' }, 'invalid-command'],
+  ['card.create', { project: '../etc', title: 'x' }, 'invalid-command'],
+  ['card.create', { project: 'app', title: 'x', jira: 'nope' }, 'invalid-command'],
+  ['ask.decide', { id: 'app:mr-7', decision: 'merge' }, 'invalid-command'],
+  ['card.update', { key: 'a' }, 'invalid-command'],
+  ['card.delete', { key: 'nope' }, 'not-found'],
+]
+
+for (const [name, args, code] of refused) {
+  test(`${name} is refused with ${code} and never reaches squad`, async () => {
+    const s = stub()
+    await assert.rejects(s.run({ name, args }), (e: unknown) => e instanceof SourceError && e.error.code === code)
+    assert.deepEqual(s.squad, [])
+  })
+}
+
+test('only-this-mac carries exactly the agreed words', async () => {
+  const s = stub()
+  for (const name of ['machine.switch', 'machine.connect', 'card.sendToMachine'] as const) {
+    await assert.rejects(s.run({ name, args: { id: 'x', host: 'x', key: 'a', machine: 'x' } }), (e: unknown) => e instanceof SourceError && e.error.message === 'Only this Mac for now')
+  }
+})
+
+test('a timed out tell is retried once with the same request id', async () => {
+  const s = stub()
+  let n = 0
+  const real = s.ctx.squad
+  s.ctx.squad = async (args, opts) => {
+    if (++n === 1) throw new SourceError({ code: 'failed', message: 'squad tell took too long' })
+    return real(args, opts)
+  }
+  const first = s.ctx.requestId
+  const ids: string[] = []
+  s.ctx.requestId = () => {
+    const id = first()
+    ids.push(id)
+    return id
+  }
+  const { realHandlers } = await import('../../src/data/squad/commands')
+  const { areas } = await import('../../src/data/areas')
+  await realHandlers(areas).get('lead.tell')!({ project: 'app', text: 'hi' }, s.ctx)
+  assert.equal(ids.length, 1)
+  assert.deepEqual(s.squad.map((x) => x.args), [['tell', 'app', '--request-id', ids[0], 'hi']])
+})
+
+test('app-side commands write the app file, not squad', async () => {
+  const s = stub()
+  await s.run({ name: 'settings.set', args: { key: 'archiveAfterDays', value: 14 } })
+  await s.run({ name: 'settings.set', args: { key: 'pushToPhone', value: true } })
+  await s.run({ name: 'proposal.decide', args: { id: 'p1', decision: 'approve' } })
+  await s.run({ name: 'chief.discard', args: { conversation: 'chief', draft: 'd1' } })
+  await s.run({ name: 'chief.new', args: { id: 'chief-9' } })
+  assert.deepEqual(s.squad, [])
+  const file = JSON.parse(fs.readFileSync(path.join(s.dir, 'app-state.json'), 'utf8'))
+  assert.deepEqual(file.settings, { archiveAfterDays: 14, pushToPhone: true })
+  assert.deepEqual(file.proposals, { p1: 'approved' })
+  assert.deepEqual(file.discardedDrafts, ['d1'])
+  assert.deepEqual(file.chiefStarts, [{ id: 'chief-9', ts: '2026-12-11T12:00:00.000Z' }])
+  assert.deepEqual(fs.readdirSync(s.dir).filter((n) => n.endsWith('.tmp')), [])
+})
+
+test('attachment.open resolves the file and asks the window to open or save it', async () => {
+  const s = stub()
+  await s.run({ name: 'attachment.open', args: { thread: 'lead-app', id: 'shot.png' } })
+  await s.run({ name: 'attachment.open', args: { thread: 'lead-app', id: 'shot.png', save: true } })
+  assert.deepEqual(s.opened, [
+    { file: '/root/.claude/squad/app/threads/t1/shot.png', save: false },
+    { file: '/root/.claude/squad/app/threads/t1/shot.png', save: true },
+  ])
+  await assert.rejects(s.run({ name: 'attachment.open', args: { thread: 'lead-app', id: 'nope.png' } }), /not found/)
+})
+
+test('connection.disconnect removes the Jira token from the Keychain, other kinds say how', async () => {
+  const s = stub()
+  await s.run({ name: 'connection.disconnect', args: { kind: 'jira' } })
+  assert.deepEqual(s.other.map((c) => [c.file, c.args]), [['security', ['delete-generic-password', '-s', 'Flagship', '-a', 'jira-token']]])
+  await assert.rejects(s.run({ name: 'connection.disconnect', args: { kind: 'github' } }), /terminal/)
+})
+
+test('project.inspect reads the folder: branch, remote, tests, and whether squad knows it', async () => {
+  const dir = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR ?? '/tmp'), 'flagship-folder-'))
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ scripts: { test: 'vitest' } }))
+  const calls: string[][] = []
+  const info = await inspectFolder(
+    async (_f, args) => {
+      calls.push(args)
+      return { stdout: args.includes('HEAD') ? 'main\n' : 'git@gitlab.com:team/perlina.git\n', stderr: '' }
+    },
+    dir,
+    { [path.basename(dir).toLowerCase().replace(/[^a-z0-9-]+/g, '-')]: {} as never },
+  )
+  assert.deepEqual(calls, [['-C', dir, 'rev-parse', '--abbrev-ref', 'HEAD'], ['-C', dir, 'remote', 'get-url', 'origin']])
+  assert.equal(info.branch, 'main')
+  assert.deepEqual(info.remote, { host: 'GitLab', origin: 'team/perlina' })
+  assert.equal(info.tests, 'npm test')
+  assert.equal(info.known, true)
+  await assert.rejects(inspectFolder(async () => ({ stdout: '', stderr: '' }), '/nope/not/here', {}), /not a folder/)
+})
+
+test('every Command is covered: argv case, refusal case, or a named app-side or test-only reason', () => {
+  const covered = new Set<string>([...cases.map((c) => c.name), ...refused.map((r) => r[0]), 'jira.sendToWork', 'settings.set', 'proposal.decide', 'chief.discard', 'chief.new', 'attachment.open', 'connection.disconnect', 'project.inspect'])
+  const elsewhere: Record<string, string> = {
+    'voice.transcribe': 'handled in src/data/index.ts with the local model, not squad',
+    'test.setScenario': 'test only, the real source answers missing-squad-command',
+    'connection.connect': 'app-side probe and Keychain write, covered by the probes in rest.ts',
+    'connection.signin': 'app-side probe in rest.ts',
+    'secret.store': 'app-side Keychain, then squad answer; covered by inbox-chat.ts',
+    'secret.useSaved': 'app-side Keychain check, then squad answer',
+    'jira.take': 'app-side Jira REST, team.ts',
+    'jira.comment': 'app-side Jira REST',
+    'jira.transition': 'app-side Jira REST',
+    'jira.assign': 'app-side Jira REST',
+    'jira.priority': 'app-side Jira REST',
+    'mr.approve': 'app-side forge CLI, team.ts',
+    'mr.requestChanges': 'app-side forge CLI',
+    'mr.merge': 'app-side forge CLI',
+    'mr.comment': 'app-side forge CLI',
+  }
+  const missing = (Object.keys(COMMANDS) as CommandName[]).filter((n) => !covered.has(n) && !(n in elsewhere))
+  assert.deepEqual(missing, [])
+})
