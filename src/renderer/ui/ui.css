@@ -193,3 +193,23 @@
 .btn--primary:hover .btn__kbd { opacity: 0.7; }
 .btn:hover .cards-kbd { opacity: 0.7; }
 .pill:hover :is(.pill__label, .pill__caret) { color: var(--text-2); }
+
+.chat-tail { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.chat-tail__scroll { flex: 1; min-height: 0; overflow: auto; outline: none; }
+.chat-tail__end { height: 1px; flex: none; }
+.chat-tail__jump { position: absolute; left: 50%; bottom: 12px; margin-left: -16px; width: 32px; height: 32px; border-radius: 16px; opacity: 0; visibility: hidden; transition: opacity var(--t-overlay), background-color var(--t-hover), visibility 0s var(--t-overlay); }
+.chat-tail__jump--on { opacity: 1; visibility: visible; transition: opacity var(--t-overlay), background-color var(--t-hover), visibility 0s; }
+.chat-tail__badge { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: var(--blue); color: var(--on-ink); font-size: 10px; font-weight: 600; line-height: 16px; text-align: center; }
+
+.answer { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; max-width: 780px; }
+.answer--group { max-width: none; }
+.answer--panel { grid-template-columns: minmax(0, 1fr); }
+.answer__mark { display: flex; justify-content: center; padding-top: 2px; }
+.answer__head { display: flex; gap: 7px; align-items: center; min-height: 20px; min-width: 0; }
+.answer__muted { color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.answer__dots { display: inline-flex; gap: 3px; align-items: center; }
+.answer__dots i { width: 4px; height: 4px; border-radius: 2px; background: var(--text-2); animation: answer-pulse 1.2s ease-in-out infinite; }
+.answer__dots i:nth-child(2) { animation-delay: 0.2s; }
+.answer__dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes answer-pulse { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .chat-tail__jump { transition: none; } .answer__dots i { animation: none; opacity: 0.6; } }

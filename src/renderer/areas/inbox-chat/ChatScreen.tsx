@@ -9,7 +9,7 @@ import { ChatSidebar } from './ChatSidebar'
 import { ChatComposer, GroupComposer, type MentionOption } from './Composers'
 import { MessageList } from './Messages'
 import { LeadMark } from './parts'
-import { lastN, leadName, useThreadGroups } from './threads'
+import { lastN, leadName, mentionTarget, useThreadGroups } from './threads'
 
 function useOpenCards(project?: string): number {
   return useStore((s) => {
@@ -105,12 +105,6 @@ function GroupHeader({ thread }: { thread: Thread }) {
       </span>
     </header>
   )
-}
-
-const mentionTarget = (text: string, fallback?: string): string | undefined => {
-  const m = text.match(/@(all\b|([\w-]+) lead\b)/)
-  if (!m) return fallback
-  return m[1] === 'all' ? 'all' : m[2]
 }
 
 function ThreadView({ thread }: { thread: Thread }) {
