@@ -63,3 +63,7 @@
 .rail__machine:hover { color: var(--ink); }
 .rail__machine:hover .rail__logo { background: var(--ink-strong-2); }
 .rail__machine:active .rail__logo { background: var(--icon); }
+.rail__chief { position: relative; }
+.rail__tip { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); z-index: 30; display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 6px 0 10px; border-radius: var(--r-8); background: var(--surface); box-shadow: var(--shadow-menu); color: var(--ink); font: 500 var(--fs-meta) var(--font); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity var(--t-hover); }
+.rail__tip kbd { font: inherit; color: var(--text-2); padding: 2px 6px; border-radius: 5px; box-shadow: var(--shadow-ring-inset); }
+.rail__chief:hover .rail__tip, .rail__chief:focus-visible .rail__tip { opacity: 1; transition-delay: 300ms; }

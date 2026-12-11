@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { setQuery, useRoute } from '../../router'
 import { useStore } from '../../store'
-import { ChiefMark } from '../../ui'
+import { ChiefMark, Markdown } from '../../ui'
 import { ActionRows, NextBar, Spinner, Steps } from './parts'
 import { sendToChief, sortedMessages } from './send'
 
@@ -60,7 +60,7 @@ export function Palette() {
           <>
             <div className="chief__answer" data-testid="chief-answer">
               <Steps steps={reply.steps} />
-              <p>{reply.text}</p>
+              <Markdown text={reply.text} />
               <ActionRows actions={reply.actions.filter((a) => a.text)} numbered />
             </div>
             {reply.next && reply.next.length > 0 && <NextBar next={reply.next} onPick={(n) => ask(n.text)} />}

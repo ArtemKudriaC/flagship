@@ -22,12 +22,12 @@ test('headings, lists, code and inline marks are found', () => {
   assert.deepEqual(blocks[4], { kind: 'code', text: '+ added' })
   assert.deepEqual(blocks[5], {
     kind: 'paragraph',
-    inline: [{ kind: 'text', text: 'see docs and ' }, { kind: 'bold', text: 'bold' }],
+    inline: [{ kind: 'text', text: 'see ' }, { kind: 'link', text: 'docs', url: 'https://x.y/z' }, { kind: 'text', text: ' and ' }, { kind: 'bold', text: 'bold' }],
   })
 })
 
 test('links become their text and markup stays text, never html', () => {
-  assert.deepEqual(parseInline('a [b](http://x) ![alt](img.png) <script>x</script>'), [{ kind: 'text', text: 'a b alt <script>x</script>' }])
+  assert.deepEqual(parseInline('a [b](http://x) ![alt](img.png) <script>x</script>'), [{ kind: 'text', text: 'a ' }, { kind: 'link', text: 'b', url: 'http://x' }, { kind: 'text', text: ' alt <script>x</script>' }])
 })
 
 test('an unclosed fence runs to the end and Cyrillic text passes through', () => {

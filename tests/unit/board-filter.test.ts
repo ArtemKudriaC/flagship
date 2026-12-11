@@ -24,3 +24,12 @@ test('settings.set accepts the remembered Jira filter', () => {
   assert.equal(settingKeyProblem('jira'), null)
   assert.notEqual(settingKeyProblem('jiraToken'), null)
 })
+
+test('markdown: bare and named web links become links, other schemes stay text', async () => {
+  const { parseInline, isMarkdown } = await import('../../src/renderer/ui/mdparse')
+  assert.deepEqual(parseInline('see https://example.com/browse/A-1. next'), [{ kind: 'text', text: 'see ' }, { kind: 'link', text: 'https://example.com/browse/A-1', url: 'https://example.com/browse/A-1' }, { kind: 'text', text: '. next' }])
+  assert.deepEqual(parseInline('[site](https://example.com)'), [{ kind: 'link', text: 'site', url: 'https://example.com' }])
+  assert.deepEqual(parseInline('[x](javascript:alert(1))').some((p) => p.kind === 'link'), false)
+  assert.equal(isMarkdown('plain words only'), false)
+  assert.equal(isMarkdown('go to https://example.com'), true)
+})

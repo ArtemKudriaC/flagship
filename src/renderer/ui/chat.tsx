@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import { Markdown } from './Markdown'
+import { isMarkdown } from './mdparse'
 import type { Attachment, Message, Project } from '../../shared/contract'
 import { href, useRoute } from '../router'
 import { toast, useStore } from '../store'
@@ -97,7 +99,7 @@ export function Composer({ placeholder, onSend, line, compact, pills, testid = '
       <div className="composer__bar">
         {pills && (
           <>
-            <DropdownPill label="Model" value={pills.model} options={pills.models} onChange={pills.onModel} testid={`${testid}-model`} />
+            {pills.models.length > 0 && <DropdownPill label="Model" value={pills.model} options={pills.models} onChange={pills.onModel} testid={`${testid}-model`} />}
             <DropdownPill label="Effort" value={cap(pills.effort)} options={EFFORTS.map(cap)} onChange={pills.onEffort} testid={`${testid}-effort`} />
           </>
         )}
@@ -204,7 +206,7 @@ export function ChatMessage({ msg, project, leadName, variant }: { msg: Message;
           <b>{leadName ?? (project ? `${project.name} lead` : msg.author)}</b>
           <span className="msg-time">{hhmm(msg.ts)}</span>
         </div>
-        <div className={cx('msg-text', msg.question && 'msg-question')}>{msg.text}</div>
+        {!msg.question && isMarkdown(msg.text) ? <Markdown text={msg.text} className="msg-text" /> : <div className={cx('msg-text', msg.question && 'msg-question')}>{msg.text}</div>}
         {msg.cards.map((k) => <MiniCard key={k} cardKey={k} />)}
         {msg.attachments.map((a) => <AttachmentPreview key={a.id} a={a} />)}
       </div>
