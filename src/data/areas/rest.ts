@@ -22,8 +22,13 @@ const OPEN_LIMIT = 10
 const APPLIED_LIMIT = 5
 
 const settingsFile = (ctx: FakeCtx) => {
-  const { connections: _c, team: _t, ...rest } = ctx.snap.settings
+  const { connections: _c, team: _t, projects: _p, hiddenProjects: _h, voice: _v, ...rest } = ctx.snap.settings
   return rest
+}
+
+const hiddenIds = (ids: string[], project: string, visible: boolean): string[] => {
+  const rest = ids.filter((id) => id !== project)
+  return visible ? rest : [...rest, project]
 }
 
 const setting = (ctx: FakeCtx, key: string, value: unknown) =>
@@ -287,6 +292,7 @@ export const area: DataArea = {
     { pattern: /^machines\/([^/]+)\.json$/, json: (m, d) => [{ path: ['machines', m[1]], value: d }] },
     { pattern: /^limits\.json$/, json: (_m, d) => [{ path: ['limits'], value: d }] },
     { pattern: /^settings\.json$/, json: (_m, d) => spread(['settings'], d) },
+    { pattern: /^hidden-projects\.json$/, json: (_m, d) => [{ path: ['settings', 'hiddenProjects'], value: d.ids ?? [] }] },
     { pattern: /^settings\/connections\/([^/]+)\.json$/, json: (m, d) => [{ path: ['settings', 'connections', m[1]], value: d }] },
     { pattern: /^settings\/team\/([^/]+)\.json$/, json: (m, d) => [{ path: ['settings', 'team', m[1]], value: d }] },
     { pattern: /^proposals\/([^/]+)\.json$/, json: (m, d) => [{ path: ['proposals', m[1]], value: d }] },
@@ -315,6 +321,10 @@ export const area: DataArea = {
       const problem = settingKeyProblem(key)
       if (problem) fail('invalid-command', problem)
       setting(ctx, key, value)
+    },
+    'project.setVisible': ({ project, visible }, ctx) => {
+      need(ctx.snap.projects[project], `project ${project}`)
+      ctx.write('hidden-projects.json', { ids: hiddenIds(ctx.snap.settings.hiddenProjects ?? [], project, visible) })
     },
     'connection.connect': ({ kind, site, email }, ctx) => {
       const origin = kind === 'jira' ? normaliseJiraSite(site) : null
@@ -352,6 +362,11 @@ export const area: DataArea = {
   },
   squad: {
     'limits.refresh': async () => poller?.refresh(OPEN_REFRESH_MS),
+    'project.setVisible': async ({ project, visible }, c) => {
+      need(c.snap.settings.projects?.[project], `project ${project}`)
+      const { app } = c as RealCtx
+      app.update((d) => void (d.hiddenProjects = hiddenIds(d.hiddenProjects, project, visible)))
+    },
     'connection.connect': async ({ kind, token, site, email }, c) => {
       if (token !== undefined && jiraTokenProblem(token)) fail('invalid-command', jiraTokenProblem(token) as string)
       if (kind === 'jira' && token) return connectJira({ site, email, token }, c as RealCtx, (...a) => globalThis.fetch(...a))

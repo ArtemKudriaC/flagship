@@ -189,6 +189,26 @@ export interface Connection {
 
 export interface Member { id: string; name: string; initials: string; role: string }
 
+export interface SettingsProject {
+  id: string
+  name: string
+  mark: { color: string; shape: Shape }
+  state: string
+  order: number
+  hidden: boolean
+}
+
+export const VOICE_LANGUAGES = ['auto', 'en', 'ru', 'uk'] as const
+
+export interface VoiceModel {
+  state: 'ready' | 'missing' | 'downloading' | 'failed'
+  source: 'cue' | 'flagship' | 'env' | 'none'
+  bytes: number
+  total: number
+  error?: string
+  helperMissing?: boolean
+}
+
 export interface Settings {
   firstRun: boolean
   archiveAfterDays: number
@@ -196,6 +216,10 @@ export interface Settings {
   team: Record<string, Member>
   thisMac: { name: string; workers: number; version: string }
   links: { label: string; url: string }[]
+  hiddenProjects?: string[]
+  projects?: Record<string, SettingsProject>
+  voice?: VoiceModel
+  voiceLanguage?: string
 }
 
 export interface JiraIssue {
@@ -279,6 +303,7 @@ export const COMMANDS = {
   'project.inspect': { path: 's' },
   'project.archive': { project: 's' },
   'project.unarchive': { project: 's' },
+  'project.setVisible': { project: 's', visible: 'b' },
   'card.create': { project: 's', title: 's', body: 's?', effort: 's?', jira: 's?', risk: 's?', hold: 'b?' },
   'card.archive': { key: 's' },
   'card.update': { key: 's', title: 's?', body: 's?', effort: 's?' },
@@ -311,6 +336,9 @@ export const COMMANDS = {
   'chief.discard': { conversation: 's', draft: 's' },
   'chief.new': { id: 's?' },
   'voice.transcribe': { pcm: 'o', rate: 'n' },
+  'voice.download': {},
+  'voice.cancelDownload': {},
+  'voice.removeModel': {},
   'limits.refresh': {},
   'machine.switch': { id: 's' },
   'machine.connect': { host: 's' },
@@ -345,7 +373,7 @@ export function isErr(x: Command | CommandError): x is CommandError {
   return 'code' in x
 }
 
-export const SETTING_KEYS = ['firstRun', 'archiveAfterDays', 'pushToPhone', 'thisMac', 'links'] as const
+export const SETTING_KEYS = ['firstRun', 'archiveAfterDays', 'pushToPhone', 'thisMac', 'links', 'voiceLanguage'] as const
 
 export const settingKeyProblem = (key: unknown): string | null =>
   typeof key === 'string' && (SETTING_KEYS as readonly string[]).includes(key) ? null : 'that setting does not exist'
@@ -387,6 +415,7 @@ export function validateCommand(c: unknown): Command | CommandError {
   if (name === 'settings.set') {
     const problem = settingKeyProblem(a.key)
     if (problem) return bad(problem)
+    if (a.key === 'voiceLanguage' && !(VOICE_LANGUAGES as readonly unknown[]).includes(a.value)) return bad('the voice language is auto, en, ru or uk')
   }
   if (name === 'connection.connect' && typeof a.token === 'string') {
     const problem = jiraTokenProblem(a.token)

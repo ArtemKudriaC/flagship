@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { emptySnapshot, type Command, type Op, type Snapshot } from '../../shared/contract'
+import { hideProjects, settingsProjects } from '../hidden'
 import { diff, mergePatch, writeOps } from '../snapshot'
 import { fail, SourceError, type DataArea, type FakeCtx, type FakeHandler, type FileRule, type Source } from '../source'
 
@@ -40,6 +41,8 @@ export class FakeSource implements Source {
     this.emit = emit
     this.load()
     if (this.opts.scenario) this.loadScenario(this.opts.scenario)
+    this.settle()
+    this.ops = []
     return this.view
   }
 
@@ -110,7 +113,9 @@ export class FakeSource implements Source {
       if (!fs.existsSync(file)) fail('not-found', `no scenario ${name}`)
       this.overlay = JSON.parse(fs.readFileSync(file, 'utf8'))
     }
-    this.view = this.overlay ? (structuredClone(mergePatch(this.model, this.overlay)) as Snapshot) : this.model
+    this.view = this.model
+    this.settle()
+    this.ops = []
   }
 
   private drain(): void {
@@ -119,20 +124,27 @@ export class FakeSource implements Source {
     this.flush()
   }
 
-  private flush(): void {
-    if (this.overlay) {
-      const next = structuredClone(mergePatch(this.model, this.overlay)) as Snapshot
-      const ops = diff(this.view, next)
+  private settle(): Op[] {
+    const base = (this.overlay ? mergePatch(this.model, this.overlay) : this.model) as Snapshot
+    const hiding = (base.settings.hiddenProjects ?? []).length > 0
+    if (this.overlay || hiding) {
+      const next = structuredClone(hideProjects(base))
+      const before = this.view === this.model ? [...this.ops] : []
+      const ops = [...before, ...diff(this.view, next)]
       this.view = next
       this.ops = []
-      if (ops.length) this.emit(ops)
-      return
+      return ops
     }
-    if (this.ops.length) {
-      const ops = this.ops
-      this.ops = []
-      this.emit(ops)
-    }
+    writeOps(this.model as any, ['settings', 'projects'], settingsProjects(this.model), this.ops)
+    const ops = this.view === this.model ? this.ops : diff(this.view, this.model)
+    this.view = this.model
+    this.ops = []
+    return ops
+  }
+
+  private flush(): void {
+    const ops = this.settle()
+    if (ops.length) this.emit(ops)
   }
 
   private release(rel: string, keep?: Set<string>): void {
