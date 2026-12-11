@@ -9,7 +9,8 @@ import { boards as projects } from '../src/renderer/areas/projects/boards'
 import { boards as rest } from '../src/renderer/areas/rest/boards'
 import { boards as team } from '../src/renderer/areas/team/boards'
 
-const specs = [...projects, ...cards, ...inboxChat, ...team, ...chief, ...rest]
+const only = process.env.BOARDS?.split(',')
+const specs = [...projects, ...cards, ...inboxChat, ...team, ...chief, ...rest].filter((s) => !only || only.includes(s.board))
 const root = path.resolve(import.meta.dirname, '..')
 const out = path.join(root, 'out')
 
