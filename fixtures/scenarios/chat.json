@@ -22,7 +22,8 @@
       "updatedAt": "2026-12-11T12:40:00Z"
     },
     "topic-bench": {
-      "updatedAt": "2026-12-11T12:39:00Z"
+      "updatedAt": "2026-12-11T12:39:00Z",
+      "archived": false
     },
     "group-launch": null,
     "archived-1": {
@@ -156,6 +157,11 @@
         "mark": "waiting",
         "question": true
       }
+    }
+  },
+  "asks": {
+    "ai-core:SQ-229": {
+      "status": "open"
     }
   }
 }

@@ -85,9 +85,8 @@ export class FakeSource implements Source {
 
   setScenario(name: string): void {
     if (!/^[a-z0-9-]+$/.test(name)) fail('invalid-command', 'bad scenario name')
-    const before = this.view
     this.loadScenario(name)
-    this.emit(diff(before, this.view))
+    this.emit(Object.entries(this.view).map(([k, v]) => ({ p: [k], v })))
   }
 
   private loadScenario(name: string): void {
