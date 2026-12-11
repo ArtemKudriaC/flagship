@@ -56,7 +56,7 @@ function ThreadRow({ thread, active, sub, menu, held, renaming, onRename }: { th
       label: 'Delete chat…',
       icon: 'trash',
       danger: true,
-      confirm: { title: `Delete # ${thread.title}?`, body: 'Its messages are deleted and cannot be brought back.', confirmLabel: 'Delete' },
+      confirm: { title: `Delete # ${thread.title}?`, body: 'It leaves this app. Squad keeps its messages, and the chat comes back when someone writes in it.', confirmLabel: 'Delete' },
       onSelect: () => {
         void dispatch('thread.delete', { id: thread.id }, () => [set(['threads', thread.id], undefined)])
         if (active) navigate('/chat')

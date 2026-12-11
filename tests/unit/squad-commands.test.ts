@@ -445,3 +445,12 @@ test('a running card is not ended behind the owner: the refusal is shown', async
   await assert.rejects(s.run({ name: 'card.delete', args: { key: 'z' } }))
   assert.equal(s.squad.length, 1)
 })
+
+test('when the delete still fails after the stopped run was cancelled, the owner is told both', async () => {
+  const s = stub((args) => {
+    if (args[0] === 'card') throw Object.assign(new Error('exit 1'), { code: 1, stdout: '', stderr: 'squad: card rm: app/z has a worker that is stopped, which can still move; end it first (squad end app z ...)' })
+    return '{}'
+  })
+  await assert.rejects(s.run({ name: 'card.delete', args: { key: 'z' } }), (e: { error?: { message?: string } }) => /was cancelled, but the card is still there/.test(e.error?.message ?? String(e)))
+  assert.equal(s.squad.length, 3)
+})

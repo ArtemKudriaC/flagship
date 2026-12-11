@@ -43,7 +43,7 @@ export interface Input {
   configs: Map<string, Raw>
   turns: Raw[]
   drafts: Map<string, Raw>
-  app: { discardedDrafts: string[]; editedDrafts: string[]; chiefStarts: { id: string; ts: string }[]; proposals: Record<string, string>; settings: Record<string, unknown>; marks?: Record<string, number>; dismissedAsks?: string[]; deletedThreads?: string[] }
+  app: { discardedDrafts: string[]; editedDrafts: string[]; chiefStarts: { id: string; ts: string }[]; proposals: Record<string, string>; settings: Record<string, unknown>; marks?: Record<string, number>; dismissedAsks?: string[]; deletedThreads?: string[]; hiddenAt?: Record<string, string> }
   now: number
 }
 
@@ -214,6 +214,8 @@ function mapQueueItem(it: Raw): AskX {
 
 const NO_HISTORY_MIN = 10
 const QUEUE_WAIT = /^waiting \S+: /
+const isQueueLine = (a: { title: string; detail?: string }): boolean => QUEUE_WAIT.test(a.title) && `${a.title} ${a.detail ?? ''}`.includes('(queued)')
+const newerThan = (ts: unknown, at: string | undefined): boolean => !!at && typeof ts === 'string' && ts > at
 
 function mapFeedAsk(a: Raw): AskX {
   const id = String(a.id)
@@ -300,8 +302,10 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
   const feed: AskX[] = (raw.asks ?? []).flatMap((g: Raw) => (g.items ?? []).map(mapFeedAsk))
   const queued: AskX[] = input.queue.map(mapQueueItem)
   const dismissed = new Set(input.app.dismissedAsks ?? [])
+  const hiddenAt = input.app.hiddenAt ?? {}
   for (const a of [...queued, ...feed]) {
-    if (dismissed.has(a.id) || (a.kind === 'stuck' && a.card && QUEUE_WAIT.test(a.title))) continue
+    if (dismissed.has(a.id) && !newerThan(a.createdAt, hiddenAt[`ask:${a.id}`])) continue
+    if (a.kind === 'stuck' && a.card && isQueueLine(a)) continue
     s.asks[a.id] = a
   }
   const openByProject = new Map<string, number>()
@@ -360,7 +364,7 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
     const row = rowOf.get(id) ?? {}
     const workers = new Map<string, Raw>(((row.status?.workers ?? []) as Raw[]).map((w) => [String(w.key), w]))
     const orphaned = [...workers.values()].filter((w) => w.status === 'orphaned')
-    const noHistory = orphaned.length >= NO_HISTORY_MIN && orphaned.length * 2 >= workers.size
+    const noHistory = orphaned.length >= NO_HISTORY_MIN && orphaned.length === workers.size
     if (noHistory) {
       s.projects[id].noHistory = true
       for (const w of orphaned) delete s.asks[`${id}:orphan-${w.key}`]
@@ -478,6 +482,7 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
 
   chiefInto(s, input)
   for (const id of input.app.deletedThreads ?? []) {
+    if (newerThan(s.threads[id]?.updatedAt, hiddenAt[`thread:${id}`])) continue
     delete s.threads[id]
     delete s.messages[id]
   }

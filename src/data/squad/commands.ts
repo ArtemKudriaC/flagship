@@ -81,7 +81,11 @@ async function endedFirst(c: RealCtx, ref: { project: string; key: string }, arg
   } catch (e) {
     if (!(e instanceof SourceError) || !STOPPED_WORKER.test(e.error.message)) throw e
     await c.squad(['end', ref.project, ref.key, 'cancel', 'removed by the owner in Flagship'])
-    await c.squad(argv)
+    try {
+      await c.squad(argv)
+    } catch (again) {
+      fail('failed', `The stopped run of ${ref.key} was cancelled, but the card is still there: ${again instanceof SourceError ? again.error.message : String(again)}`)
+    }
   }
 }
 
@@ -245,7 +249,11 @@ const handlers: Partial<Record<CommandName, Handler>> = {
   'card.sendToMachine': async () => fail('only-this-mac', ONLY_THIS_MAC, 'card.sendToMachine'),
   'machine.switch': async () => fail('only-this-mac', ONLY_THIS_MAC, 'machine.switch'),
   'machine.connect': async () => fail('only-this-mac', ONLY_THIS_MAC, 'machine.connect'),
-  'ask.dismiss': async ({ id }, c) => c.app.update((d) => void (d.dismissedAsks.includes(id) || d.dismissedAsks.push(id))),
+  'ask.dismiss': async ({ id }, c) =>
+    c.app.update((d) => {
+      if (!d.dismissedAsks.includes(id)) d.dismissedAsks.push(id)
+      d.hiddenAt[`ask:${id}`] = c.now()
+    }),
   'ask.answer': async ({ id, text }, c) => void (await c.squad(['answer', askId(id), text, '--via', 'cockpit'])),
   'ask.decide': async ({ id, decision, feedback }, c) => {
     if (!DECISIONS.includes(decision)) fail('invalid-command', `the decision is one of ${DECISIONS.join(', ')}`)
@@ -295,7 +303,10 @@ const handlers: Partial<Record<CommandName, Handler>> = {
   },
   'thread.delete': async ({ id }, c) => {
     if (threadRef(c, id).kind === 'lead') nothing('thread.delete', 'a lead thread cannot be deleted')
-    c.app.update((d) => void (d.deletedThreads.includes(id) || d.deletedThreads.push(id)))
+    c.app.update((d) => {
+      if (!d.deletedThreads.includes(id)) d.deletedThreads.push(id)
+      d.hiddenAt[`thread:${id}`] = c.now()
+    })
   },
   'thread.addLead': async () => nothing('thread.addLead', 'squad group chats have no member list; a lead joins when it is mentioned'),
   'thread.setResponder': async ({ id, project }, c) => {

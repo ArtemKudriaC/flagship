@@ -10,10 +10,11 @@ export interface AppFile {
   marks: Record<string, number>
   dismissedAsks: string[]
   deletedThreads: string[]
+  hiddenAt: Record<string, string>
   hiddenProjects: string[]
 }
 
-const EMPTY = (): AppFile => ({ settings: {}, proposals: {}, discardedDrafts: [], editedDrafts: [], chiefStarts: [], marks: {}, dismissedAsks: [], deletedThreads: [], hiddenProjects: [] })
+const EMPTY = (): AppFile => ({ settings: {}, proposals: {}, discardedDrafts: [], editedDrafts: [], chiefStarts: [], marks: {}, dismissedAsks: [], deletedThreads: [], hiddenAt: {}, hiddenProjects: [] })
 
 export class AppState {
   private data: AppFile = EMPTY()
