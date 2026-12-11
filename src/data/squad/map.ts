@@ -107,10 +107,12 @@ const workerState = (w: Raw | undefined, held: Raw | undefined, after: boolean):
     case 'unmet':
     case 'stalled':
     case 'interrupted':
+    case 'orphaned':
       return { state: 'failed', blocker }
     case 'stopped':
-    case 'cancelled':
       return { state: 'held', blocker }
+    case 'cancelled':
+      return { state: 'archived', blocker }
     default:
       return { state: 'queued', blocker }
   }
