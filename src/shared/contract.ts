@@ -1,3 +1,5 @@
+import type { ChiefAction, ChiefDraft, ChiefNext } from './contract-chief'
+
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
 export type Risk = 'low' | 'medium' | 'high'
 export type Shape = 'circle' | 'blob' | 'squircle' | 'square'
@@ -129,8 +131,11 @@ export interface ChiefMessage {
   author: 'owner' | 'chief'
   text: string
   steps: string[]
-  actions: { label: string; command?: string }[]
+  actions: ChiefAction[]
   pending?: boolean
+  muted?: boolean
+  draft?: ChiefDraft
+  next?: ChiefNext[]
 }
 
 export interface ChiefConversation {
@@ -272,10 +277,11 @@ export const COMMANDS = {
   'thread.delete': { id: 's' },
   'thread.post': { thread: 's', text: 's', attachments: 'o?', to: 's?' },
   'thread.read': { id: 's' },
-  'chief.send': { conversation: 's?', text: 's', model: 's?', effort: 's?', attachments: 'o?' },
-  'chief.confirm': { conversation: 's', draft: 's' },
+  'chief.send': { conversation: 's?', id: 's?', text: 's', model: 's?', effort: 's?', attachments: 'o?' },
+  'chief.confirm': { conversation: 's', draft: 's', text: 's?' },
   'chief.discard': { conversation: 's', draft: 's' },
-  'chief.new': {},
+  'chief.new': { id: 's?' },
+  'voice.transcribe': { pcm: 'o', rate: 'n' },
   'machine.switch': { id: 's' },
   'machine.connect': { host: 's' },
   'settings.set': { key: 's', value: 'o' },
@@ -299,7 +305,7 @@ export const COMMANDS = {
 export type CommandName = keyof typeof COMMANDS
 export interface Command { name: CommandName; args: Record<string, unknown> }
 
-export type ErrorCode = 'missing-squad-command' | 'invalid-command' | 'failed' | 'not-found'
+export type ErrorCode = 'missing-squad-command' | 'invalid-command' | 'failed' | 'not-found' | 'voice-model-missing'
 export interface CommandError { code: ErrorCode; message: string; command?: string }
 
 export function isErr(x: Command | CommandError): x is CommandError {
@@ -340,5 +346,5 @@ export type ToData =
 export type ToRenderer =
   | { t: 'snapshot'; snap: Snapshot; cached: boolean }
   | { t: 'patch'; patch: Patch }
-  | { t: 'result'; id: number; ok: true }
+  | { t: 'result'; id: number; ok: true; data?: unknown }
   | { t: 'result'; id: number; ok: false; error: CommandError }

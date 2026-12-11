@@ -43,7 +43,7 @@ export const set = (path: string[], v: unknown): Op => ({ p: path, v })
 
 let port: MessagePort | null = null
 let nextId = 1
-const waiting = new Map<number, (r: { ok: true } | { ok: false; error: CommandError }) => void>()
+const waiting = new Map<number, (r: { ok: true; data?: unknown } | { ok: false; error: CommandError }) => void>()
 let toastId = 1
 
 export function toast(text: string): void {
@@ -60,7 +60,7 @@ function onMessage(m: ToRenderer): void {
   } else {
     const done = waiting.get(m.id)
     waiting.delete(m.id)
-    done?.(m.ok ? { ok: true } : { ok: false, error: m.error })
+    done?.(m.ok ? { ok: true, data: m.data } : { ok: false, error: m.error })
   }
 }
 
@@ -78,7 +78,7 @@ export function connect(): void {
 
 export const sentLog: string[] = []
 
-export function send(cmd: Command): Promise<{ ok: true } | { ok: false; error: CommandError }> {
+export function send(cmd: Command): Promise<{ ok: true; data?: unknown } | { ok: false; error: CommandError }> {
   return new Promise((resolve) => {
     if (!port) return resolve({ ok: false, error: { code: 'failed', message: 'The data layer is not connected' } })
     sentLog.push(cmd.name)

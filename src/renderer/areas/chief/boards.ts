@@ -1,3 +1,34 @@
 import type { BoardSpec } from '../types'
 
-export const boards: BoardSpec[] = []
+export const boards: BoardSpec[] = [
+  {
+    board: 'Ask',
+    route: '#/projects/ai-core?tab=plan&o=chief&c=ask-friday',
+    controls: [
+      { testid: 'chief-input', fill: { testid: 'chief-input', text: 'What else is open?' }, expect: 'state:[data-testid=chief-input]' },
+      { testid: 'chief-action-SQ-229', expect: 'command:ask.decide' },
+      { testid: 'chief-action-ZM-88', expect: 'route:/inbox' },
+      { testid: 'chief-next-0', expect: 'command:chief.send' },
+      { testid: 'chief-next-1', expect: 'overlay:chief-chat' },
+      { testid: 'chief-next-2', expect: 'overlay:chief-chat' },
+    ],
+  },
+  {
+    board: 'AskChat',
+    route: '#/projects/ai-core?tab=plan&o=chief-chat&c=friday-release&att=invoice-vat.png',
+    controls: [
+      { testid: 'chief-history', expect: 'state:[data-testid=chief-history-menu]' },
+      { testid: 'chief-new', expect: 'command:chief.new' },
+      { testid: 'chief-close', expect: 'route:/projects/ai-core?tab=plan' },
+      { testid: 'chief-action-SQ-229', expect: 'command:ask.decide' },
+      { testid: 'chief-action-ZM-88', expect: 'route:/inbox' },
+      { testid: 'chief-draft-send', expect: 'command:chief.confirm' },
+      { testid: 'chief-draft-edit', expect: 'state:[data-testid=chief-draft-field]' },
+      { testid: 'chief-composer-model', expect: 'state:[role=menu]' },
+      { testid: 'chief-composer-effort', expect: 'state:[role=menu]' },
+      { testid: 'chief-composer-attach', expect: 'state:[data-testid=chief-composer-file]' },
+      { testid: 'chief-composer-mic', expect: 'state:[data-testid=toast],[data-voice=recording]' },
+      { testid: 'chief-composer-send', expect: 'command:chief.send', fill: { testid: 'chief-composer-input', text: 'Who is on the release?' } },
+    ],
+  },
+]

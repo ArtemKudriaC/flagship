@@ -21,7 +21,7 @@ export function useGlobalKeys(): void {
       const k = e.key.toLowerCase()
       if (k === 'k') {
         e.preventDefault()
-        setQuery({ o: getRoute().query.o === 'chief' ? null : 'chief' })
+        setQuery({ o: getRoute().query.o?.startsWith('chief') ? null : 'chief' })
       } else if (k === 'f') {
         e.preventDefault()
         window.dispatchEvent(new Event(SEARCH_EVENT))
