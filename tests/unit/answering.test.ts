@@ -58,3 +58,12 @@ test('nothing shows without a lead, without a question, or for an unreadable tim
   assert.equal(answeringView(alive, [], LEAD, T0), null)
   assert.equal(answeringView(alive, [{ ...ask, ts: 'soon' }], LEAD, T0)?.kind, 'working')
 })
+
+test('an old thread that ends on the owner shows nothing an hour later', () => {
+  const asked = Date.parse('2026-12-11T10:00:00Z')
+  const lines = [{ author: 'owner', ts: '2026-12-11T10:00:00Z', n: 1 }]
+  for (const state of ['working', 'asleep', 'stopped'] as const) {
+    assert.equal(answeringView({ state, now: '', nowAt: undefined } as never, lines, 'app', asked + 61 * 60 * 1000), null)
+  }
+  assert.deepEqual(answeringView({ state: 'idle', now: '' } as never, lines, 'app', asked + 20 * 60 * 1000), { kind: 'no-answer' })
+})
