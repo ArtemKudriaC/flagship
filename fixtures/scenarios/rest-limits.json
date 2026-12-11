@@ -1,0 +1,21 @@
+{
+  "limits": {
+    "percentLeft": 41,
+    "state": "ok",
+    "refill": "",
+    "startsLeft": 6,
+    "startsTotal": 40,
+    "windows": [
+      {
+        "label": "Claude Code, 5 hours",
+        "percentLeft": 62,
+        "resets": "resets at 16:40"
+      },
+      {
+        "label": "Claude Code, this week",
+        "percentLeft": 41,
+        "resets": "resets Monday 09:00"
+      }
+    ]
+  }
+}

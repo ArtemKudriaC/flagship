@@ -138,6 +138,10 @@ export class SquadSource implements Source {
       }
       s.asks[ask.id] = ask
     }
+    const entries = await Promise.all(
+      this.areas.flatMap((a) => a.reads ?? []).map((r) => r({ root: this.root, snap: s }).catch(() => [])),
+    )
+    for (const list of entries) for (const e of list) setIn(s as unknown as Record<string, unknown>, e.path, e.value)
     for (const e of this.live.values()) setIn(s as unknown as Record<string, unknown>, e.path, e.value)
     return s
   }

@@ -1,6 +1,7 @@
 import type { FolderInfo, MergePolicy, TaskSource } from './contract-projects'
 import type { CardDetail } from './contract-cards'
 import type { ChiefAction, ChiefDraft, ChiefNext } from './contract-chief'
+import type { ImproveSummary } from './contract-rest'
 
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
 export type Risk = 'low' | 'medium' | 'high'
@@ -246,6 +247,7 @@ export interface Snapshot {
   proposals: Record<string, Proposal>
   chief: Record<string, ChiefConversation>
   folders: Record<string, FolderInfo>
+  improve?: ImproveSummary
 }
 
 export function emptySnapshot(): Snapshot {
@@ -307,7 +309,7 @@ export const COMMANDS = {
   'machine.switch': { id: 's' },
   'machine.connect': { host: 's' },
   'settings.set': { key: 's', value: 'o' },
-  'connection.connect': { kind: 's' },
+  'connection.connect': { kind: 's', token: 's?', site: 's?' },
   'connection.disconnect': { kind: 's' },
   'connection.signin': { kind: 's' },
   'jira.take': { key: 's' },
@@ -320,6 +322,7 @@ export const COMMANDS = {
   'mr.requestChanges': { id: 's', text: 's?' },
   'mr.merge': { id: 's' },
   'mr.comment': { id: 's', text: 's' },
+  'team.invite': { name: 's' },
   'proposal.decide': { id: 's', decision: 's' },
   'archive.restore': { kind: 's', id: 's' },
   'archive.delete': { kind: 's', id: 's' },

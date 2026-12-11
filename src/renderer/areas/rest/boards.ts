@@ -1,3 +1,110 @@
-import type { BoardSpec } from '../types'
+import type { BoardControl, BoardSpec } from '../types'
 
-export const boards: BoardSpec[] = []
+const rail = (): BoardControl[] => [
+  { testid: 'rail-chief', expect: 'overlay:chief' },
+  { testid: 'rail-machine', expect: 'overlay:machines' },
+  { testid: 'rail-inbox', expect: 'route:/inbox' },
+  { testid: 'rail-cards', expect: 'route:/cards' },
+  { testid: 'rail-team', expect: 'route:/team' },
+  { testid: 'rail-chat', expect: 'route:/chat' },
+  { testid: 'rail-limits', expect: 'route:/limits' },
+  { testid: 'rail-settings', expect: 'route:/settings' },
+  { testid: 'rail-projects', expect: 'route:/projects' },
+]
+
+const KINDS = ['claude', 'github', 'gitlab', 'jira']
+
+const settingsControls = (act: 'manage' | 'connect'): BoardControl[] => [
+  ...KINDS.map((k) =>
+    act === 'manage'
+      ? { testid: `manage-${k}`, expect: `route:/settings?m=manage:${k}` }
+      : { testid: `connect-${k}`, expect: 'command:connection.connect' },
+  ),
+  { testid: 'invite', expect: 'route:/settings?m=invite' },
+  { testid: 'workers-minus', expect: 'command:settings.set' },
+  { testid: 'workers-plus', expect: 'command:settings.set' },
+  { testid: 'archive-after-1', expect: 'command:settings.set' },
+  { testid: 'archive-after-7', expect: 'command:settings.set' },
+  { testid: 'archive-after-never', expect: 'command:settings.set' },
+  { testid: 'push-switch', expect: 'command:settings.set' },
+  { testid: 'settings-improve', expect: 'route:/improve' },
+  { testid: 'settings-machines', expect: 'overlay:machines' },
+]
+
+export const boards: BoardSpec[] = [
+  {
+    board: 'Welcome',
+    route: '#/welcome',
+    scenario: 'rest-welcome',
+    controls: [
+      ...rail(),
+      { testid: 'choose-folder', expect: 'command:project.add' },
+      { testid: 'connect-github', expect: 'command:connection.connect' },
+      { testid: 'connect-gitlab', expect: 'command:connection.connect' },
+      { testid: 'connect-jira', expect: 'command:connection.connect' },
+    ],
+  },
+  {
+    board: 'Settings',
+    route: '#/settings',
+    scenario: 'rest-settings',
+    controls: [...rail(), ...settingsControls('manage')],
+  },
+  {
+    board: 'SettingsEmpty',
+    route: '#/settings',
+    scenario: 'rest-settings-empty',
+    controls: [...rail(), ...settingsControls('connect')],
+  },
+  {
+    board: 'Limits',
+    route: '#/limits',
+    scenario: 'rest-limits',
+    controls: [...rail(), { testid: 'popover', expect: 'state:[data-testid=popover]' }],
+  },
+  {
+    board: 'Improve',
+    route: '#/improve',
+    scenario: 'rest-improve',
+    controls: [
+      ...rail(),
+      { testid: 'crumb-settings', expect: 'route:/settings' },
+      { testid: 'approve-p1', expect: 'command:proposal.decide' },
+      { testid: 'decline-p1', expect: 'command:proposal.decide' },
+      { testid: 'approve-p2', expect: 'command:proposal.decide' },
+      { testid: 'decline-p2', expect: 'command:proposal.decide' },
+      { testid: 'undo-a1', expect: 'command:proposal.decide' },
+      { testid: 'undo-a2', expect: 'command:proposal.decide' },
+    ],
+  },
+  {
+    board: 'Archive',
+    route: '#/archive',
+    scenario: 'rest-archive',
+    controls: [
+      ...rail(),
+      { testid: 'archive-search', expect: 'state:[data-testid=archive-search]:focus' },
+      { testid: 'restore-project-habits-ios', expect: 'command:archive.restore' },
+      { testid: 'restore-chat-arch-migration', expect: 'command:archive.restore' },
+      { testid: 'restore-card-AIC-399', expect: 'command:archive.restore' },
+    ],
+  },
+  {
+    board: 'ArchiveEmpty',
+    route: '#/archive',
+    scenario: 'rest-archive-empty',
+    controls: [...rail(), { testid: 'archive-search', expect: 'state:[data-testid=archive-search]:focus' }],
+  },
+  {
+    board: 'TroubleSignin',
+    route: '#/trouble/signin',
+    scenario: 'trouble-signin',
+    controls: [...rail(), { testid: 'banner-signin', expect: 'command:connection.signin' }],
+  },
+  {
+    board: 'TroubleLimit',
+    route: '#/trouble/limit',
+    scenario: 'trouble-limit',
+    controls: [...rail(), { testid: 'banner-limits', expect: 'route:/limits' }],
+  },
+]

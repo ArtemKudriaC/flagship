@@ -32,8 +32,16 @@ export interface LiveApi {
 export type FakeHandler = (args: any, ctx: FakeCtx) => void
 export type SquadHandler = (args: any, ctx: SquadCtx) => Promise<void>
 
+export interface RealReadCtx {
+  root: string
+  snap: Snapshot
+}
+
+export type RealReader = (ctx: RealReadCtx) => Promise<Entry[]>
+
 export interface DataArea {
   name: string
+  reads?: RealReader[]
   rules: FileRule[]
   fake: Partial<Record<CommandName, FakeHandler>>
   squad: Partial<Record<CommandName, SquadHandler>>

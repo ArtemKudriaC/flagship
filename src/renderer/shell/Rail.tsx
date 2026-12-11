@@ -13,9 +13,12 @@ const ITEMS: Item[] = [
   { id: 'chat', label: 'Chat', icon: 'chat', to: '/chat', testid: 'rail-chat' },
 ]
 
+const ACTIVE_ALIAS: Record<string, string> = { archive: 'cards', settings: '', limits: 'projects', improve: '', trouble: '', welcome: '' }
+
 export function Rail() {
   const route = useRoute()
-  const active = route.path.split('/')[1] ?? ''
+  const segment = route.path.split('/')[1] ?? ''
+  const active = segment in ACTIVE_ALIAS ? ACTIVE_ALIAS[segment] : segment
   const asks = useStore((s) => s.snap.asks)
   const machine = useStore((s) => s.snap.machines[s.snap.machine])
   const limits = useStore((s) => s.snap.limits)

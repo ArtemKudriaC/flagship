@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, MessageChannelMain, utilityProcess } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, MessageChannelMain, shell, utilityProcess } from 'electron'
 import path from 'node:path'
 
 const e2e = process.env.FLAGSHIP_E2E === '1'
@@ -23,6 +23,15 @@ function connect(): void {
   win.webContents.postMessage('flagship-port', null, [port2])
 }
 
+function isWebUrl(url: string): boolean {
+  try {
+    const { protocol } = new URL(url)
+    return protocol === 'https:' || protocol === 'http:'
+  } catch {
+    return false
+  }
+}
+
 function createWindow(): void {
   win = new BrowserWindow({
     width: 1440,
@@ -43,7 +52,10 @@ function createWindow(): void {
     },
   })
   win.once('ready-to-show', () => win?.show())
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (!e2e && isWebUrl(url)) void shell.openExternal(url)
+    return { action: 'deny' }
+  })
   win.webContents.on('will-navigate', (e, url) => {
     if (!url.startsWith('file://') && !url.startsWith(process.env.ELECTRON_RENDERER_URL ?? 'file://')) e.preventDefault()
   })
