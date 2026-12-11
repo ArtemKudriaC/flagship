@@ -43,7 +43,7 @@ export interface Input {
   configs: Map<string, Raw>
   turns: Raw[]
   drafts: Map<string, Raw>
-  app: { discardedDrafts: string[]; editedDrafts: string[]; chiefStarts: { id: string; ts: string }[]; proposals: Record<string, string>; settings: Record<string, unknown>; marks?: Record<string, number>; dismissedAsks?: string[] }
+  app: { discardedDrafts: string[]; editedDrafts: string[]; chiefStarts: { id: string; ts: string }[]; proposals: Record<string, string>; settings: Record<string, unknown>; marks?: Record<string, number>; dismissedAsks?: string[]; deletedThreads?: string[] }
   now: number
 }
 
@@ -110,7 +110,7 @@ const workerState = (w: Raw | undefined, held: Raw | undefined, after: boolean):
     case 'orphaned':
       return { state: 'failed', blocker }
     case 'stopped':
-      return { state: 'held', blocker }
+      return { state: /^rejected by the owner/i.test(String(w?.reason ?? '')) ? 'archived' : 'held', blocker }
     case 'cancelled':
       return { state: 'archived', blocker }
     default:
@@ -211,6 +211,7 @@ function mapQueueItem(it: Raw): AskX {
   return ask
 }
 
+const NO_HISTORY_MIN = 10
 const QUEUE_WAIT = /^waiting \S+: /
 
 function mapFeedAsk(a: Raw): AskX {
@@ -357,6 +358,12 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
     if (s.projects[id].archived) continue
     const row = rowOf.get(id) ?? {}
     const workers = new Map<string, Raw>(((row.status?.workers ?? []) as Raw[]).map((w) => [String(w.key), w]))
+    const orphaned = [...workers.values()].filter((w) => w.status === 'orphaned')
+    const noHistory = orphaned.length >= NO_HISTORY_MIN && orphaned.length * 2 >= workers.size
+    if (noHistory) {
+      s.projects[id].noHistory = true
+      for (const w of orphaned) delete s.asks[`${id}:orphan-${w.key}`]
+    }
     const queueRows: Raw[] = row.queue ?? []
     const heldBy = new Map(queueRows.map((q) => [String(q.key), q]))
     const files: Raw[] = input.cardLists.get(id) ?? (row.cards ?? []).map((c: Raw) => ({ ...c, archived: false, body: '' }))
@@ -371,6 +378,7 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
       const stateInfo = archived ? { state: 'archived' as CardState, blocker: 'ready' as Blocker } : workerState(w, heldBy.get(real), deps.length > 0 && !deps.every((d) => s.cards[d]?.state === 'done'))
       const events = input.cardEvents.get(`${id}/${real}`) ?? []
       const closing = [...events].sort((a, b) => b.n - a.n).find((e) => e.type === 'decision' || e.type === 'outcome')
+      if (noHistory && w?.status === 'orphaned' && stateInfo.state === 'failed') stateInfo.state = 'archived'
       if (stateInfo.state === 'failed' && closing?.type === 'decision' && /^merged\b/i.test(String(closing.text ?? ''))) stateInfo.state = 'done'
       const card: Card = {
         key,
@@ -468,6 +476,10 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
   }
 
   chiefInto(s, input)
+  for (const id of input.app.deletedThreads ?? []) {
+    delete s.threads[id]
+    delete s.messages[id]
+  }
   return { snap: s, refs }
 }
 

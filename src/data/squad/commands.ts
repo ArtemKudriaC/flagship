@@ -5,7 +5,7 @@ import path from 'node:path'
 import { settingKeyProblem, type CommandName, type Snapshot } from '../../shared/contract'
 import { folderName, projectSlug, type FolderInfo } from '../../shared/contract-projects'
 import { askId } from '../areas/shared'
-import { fail, type DataArea, type SquadCtx, type SquadHandler } from '../source'
+import { fail, SourceError, type DataArea, type SquadCtx, type SquadHandler } from '../source'
 import type { AppState } from './appstate'
 import { planOpen, type OpenMode } from './attach'
 import { modelAlias, type Refs } from './map'
@@ -70,6 +70,18 @@ const threadRef = (ctx: RealCtx, id: string): { project: string; thread: string 
   const t = ctx.snap.threads[id]
   if (!t) return fail('not-found', `thread ${id} not found`)
   return checkedRef({ project: id, thread: null, all: [], kind: t.kind })
+}
+
+const STOPPED_WORKER = /has a worker that is (stopped|orphaned|failed|held)\b.*end it first/
+
+async function endedFirst(c: RealCtx, ref: { project: string; key: string }, argv: string[]): Promise<void> {
+  try {
+    await c.squad(argv)
+  } catch (e) {
+    if (!(e instanceof SourceError) || !STOPPED_WORKER.test(e.error.message)) throw e
+    await c.squad(['end', ref.project, ref.key, 'cancel', 'removed by the owner in Flagship'])
+    await c.squad(argv)
+  }
 }
 
 export const queueOf = (ctx: RealCtx, project: string): string[] =>
@@ -191,11 +203,11 @@ const handlers: Partial<Record<CommandName, Handler>> = {
   },
   'card.delete': async ({ key }, c) => {
     const ref = cardRef(c, key)
-    await c.squad(['card', 'rm', ref.project, ref.key, '--json'])
+    await endedFirst(c, ref, ['card', 'rm', ref.project, ref.key, '--json'])
   },
   'card.archive': async ({ key }, c) => {
     const ref = cardRef(c, key)
-    await c.squad(['card', 'archive', ref.project, ref.key, '--json'])
+    await endedFirst(c, ref, ['card', 'archive', ref.project, ref.key, '--json'])
   },
   'card.hold': async () => nothing('card.hold', 'squad has no command to hold one card'),
   'card.release': async () => nothing('card.release', 'squad has no command to release a held card'),
@@ -280,7 +292,10 @@ const handlers: Partial<Record<CommandName, Handler>> = {
     if (ref.kind !== 'group') nothing('thread.restore', 'squad has no command to reopen a topic without a message')
     await c.squad(['unarchive', ref.project])
   },
-  'thread.delete': async () => nothing('thread.delete', 'squad has no command to delete a thread'),
+  'thread.delete': async ({ id }, c) => {
+    if (threadRef(c, id).kind === 'lead') nothing('thread.delete', 'a lead thread cannot be deleted')
+    c.app.update((d) => void (d.deletedThreads.includes(id) || d.deletedThreads.push(id)))
+  },
   'thread.addLead': async () => nothing('thread.addLead', 'squad group chats have no member list; a lead joins when it is mentioned'),
   'thread.setResponder': async ({ id, project }, c) => {
     const ref = threadRef(c, id)
@@ -296,8 +311,11 @@ const handlers: Partial<Record<CommandName, Handler>> = {
     const plan = planOpen(att.path, Boolean(save), { root: c.root, userData: c.userData })
     await c.host.open(plan.file, plan.mode)
   },
-  'chief.send': async ({ text, attachments }, c) => {
+  'chief.send': async ({ conversation, text, attachments }, c) => {
     if (Array.isArray(attachments) && attachments.length) nothing('chief.send', 'the chief takes text only')
+    if (typeof conversation === 'string' && conversation && conversation !== 'chief' && !c.app.value.chiefStarts.some((s) => s.id === conversation)) {
+      c.app.update((d) => void d.chiefStarts.push({ id: conversation, ts: c.now() }))
+    }
     await c.squad(['chief', 'ask', optionProof(text), '--json'], { timeout: SLOW_TIMEOUT })
   },
   'chief.confirm': async ({ conversation, draft, text }, c) => {

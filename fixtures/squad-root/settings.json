@@ -11,5 +11,8 @@
       "label": "Docs",
       "url": "https://example.invalid/docs"
     }
-  ]
+  ],
+  "jira": {
+    "filter": "team"
+  }
 }

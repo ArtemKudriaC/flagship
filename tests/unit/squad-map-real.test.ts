@@ -95,6 +95,7 @@ test('a cancelled card goes to the archive, unless its merge request still waits
 test('an orphaned card counts as failed and a stopped one stays held', () => {
   assert.equal(withWorker('o1', { status: 'orphaned' }).state, 'failed')
   assert.equal(withWorker('s1', { status: 'stopped' }).state, 'held')
+  assert.equal(withWorker('s2', { status: 'stopped', reason: 'rejected by the owner: closed in the forge', mr_url: 'https://example.com/mr/9' }).state, 'archived')
 })
 
 test('a dismissed ask and a queue-position line never reach the inbox', () => {
@@ -109,4 +110,36 @@ test('a dismissed ask and a queue-position line never reach the inbox', () => {
   i.app.dismissedAsks = ['q-gone']
   const { snap } = buildSnapshot(i, '/root')
   assert.deepEqual(Object.keys(snap.asks).sort(), ['q-keep', 'queue:app:c'])
+})
+
+test('a project whose cards are mostly orphaned has no run history here: they leave the board and the inbox', () => {
+  const { i, row } = real()
+  const list = i.cardLists.get('app')!
+  for (let n = 0; n < 12; n++) {
+    const key = `old${n}`
+    row.status.workers.push({ key, status: 'orphaned' })
+    row.cards.push({ key, fields: { title: key } })
+    list.push({ key, archived: false, fields: { title: key }, body: '' })
+    i.queue.push({ id: `app:orphan-${key}`, project: 'app', kind: 'stuck', title: `${key} lost its worker`, detail: '', risk: null, created_at: T, actions: ['restart', 'cancel'] })
+  }
+  row.status.workers = row.status.workers.filter((w: Raw) => w.status === 'orphaned')
+  const { snap } = buildSnapshot(i, '/root')
+  assert.equal(snap.projects.app.noHistory, true)
+  assert.equal(snap.cards.old3.state, 'archived')
+  assert.equal(Object.keys(snap.asks).some((k) => k.startsWith('app:orphan-old')), false)
+})
+
+test('a few orphaned cards among many are real losses and stay failed', () => {
+  assert.equal(withWorker('lost', { status: 'orphaned' }).state, 'failed')
+})
+
+test('a chat deleted in the app leaves the snapshot with its messages', () => {
+  const { i } = real()
+  const before = buildSnapshot(i, '/root').snap
+  const id = Object.values(before.threads).find((t) => t.kind !== 'lead')?.id
+  if (!id) return
+  i.app.deletedThreads = [id]
+  const after = buildSnapshot(i, '/root').snap
+  assert.equal(after.threads[id], undefined)
+  assert.equal(after.messages[id], undefined)
 })

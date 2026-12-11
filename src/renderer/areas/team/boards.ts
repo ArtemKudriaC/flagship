@@ -43,6 +43,11 @@ export const boards: BoardSpec[] = [
   },
   {
     board: 'TeamJira',
+    route: '#/team?menu=jira-project',
+    controls: [{ testid: 'jira-project-AIC', expect: 'command:settings.set' }],
+  },
+  {
+    board: 'TeamJira',
     route: '#/team?filter=mine',
     controls: [{ testid: 'issue-AIC-409', expect: 'route:/team?issue=AIC-409' }],
   },
@@ -53,6 +58,7 @@ export const boards: BoardSpec[] = [
       ...rail('/team'),
       { testid: 'seg-jira', expect: 'route:/team' },
       { testid: 'seg-mrs', expect: 'route:/team/mrs' },
+      { testid: 'jira-project-filter', expect: 'route:/team?menu=jira-project' },
       { testid: 'filter-mine', expect: 'route:/team?filter=mine' },
       { testid: 'filter-team', expect: 'route:/team?filter=team' },
       { testid: 'filter-unassigned', expect: 'route:/team?filter=unassigned' },

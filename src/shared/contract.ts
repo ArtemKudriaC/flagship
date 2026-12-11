@@ -21,6 +21,7 @@ export interface Project {
   machine: string
   order: number
   plan: { perDay: number; mainGreen: boolean }
+  noHistory?: boolean
 }
 
 export interface Lead {
@@ -196,6 +197,7 @@ export interface Settings {
   team: Record<string, Member>
   thisMac: { name: string; workers: number; version: string }
   links: { label: string; url: string }[]
+  jira?: { filter?: string; project?: string }
 }
 
 export interface JiraIssue {
@@ -345,7 +347,7 @@ export function isErr(x: Command | CommandError): x is CommandError {
   return 'code' in x
 }
 
-export const SETTING_KEYS = ['firstRun', 'archiveAfterDays', 'pushToPhone', 'thisMac', 'links'] as const
+export const SETTING_KEYS = ['firstRun', 'archiveAfterDays', 'pushToPhone', 'thisMac', 'links', 'jira'] as const
 
 export const settingKeyProblem = (key: unknown): string | null =>
   typeof key === 'string' && (SETTING_KEYS as readonly string[]).includes(key) ? null : 'that setting does not exist'

@@ -94,7 +94,7 @@ const refused: [CommandName, Record<string, unknown>, string][] = [
   ['card.stop', { key: 'a' }, 'missing-squad-command'],
   ['card.restore', { key: 'z' }, 'missing-squad-command'],
   ['card.create', { project: 'app', title: 'x', hold: true }, 'missing-squad-command'],
-  ['thread.delete', { id: 'team' }, 'missing-squad-command'],
+  ['thread.delete', { id: 'lead-app' }, 'missing-squad-command'],
   ['thread.addLead', { id: 'team', project: 'web' }, 'missing-squad-command'],
   ['thread.rename', { id: 'app~t2', title: 'x' }, 'missing-squad-command'],
   ['thread.restore', { id: 'app~t2' }, 'missing-squad-command'],
@@ -161,9 +161,12 @@ test('app-side commands write the app file, not squad', async () => {
   await s.run({ name: 'chief.new', args: { id: 'chief-9' } })
   await s.run({ name: 'ask.dismiss', args: { id: 'q1' } })
   await s.run({ name: 'ask.dismiss', args: { id: 'q1' } })
+  await s.run({ name: 'thread.delete', args: { id: 'team' } })
+  await s.run({ name: 'thread.delete', args: { id: 'team' } })
   assert.deepEqual(s.squad, [])
   const file = JSON.parse(fs.readFileSync(path.join(s.dir, 'app-state.json'), 'utf8'))
   assert.deepEqual(file.dismissedAsks, ['q1'])
+  assert.deepEqual(file.deletedThreads, ['team'])
   assert.deepEqual(file.settings, { archiveAfterDays: 14, pushToPhone: true })
   assert.deepEqual(file.proposals, { p1: 'approved' })
   assert.deepEqual(file.discardedDrafts, ['d1'])
@@ -401,4 +404,35 @@ for (const key of ['__proto__', 'constructor', 'prototype', 'toString', 'connect
 
 test('settings.set accepts every known key', () => {
   for (const key of SETTING_KEYS) assert.equal((validateCommand({ name: 'settings.set', args: { key, value: 1 } }) as { name?: string }).name, 'settings.set')
+})
+
+test('a question in a new chief conversation registers that conversation before asking', async () => {
+  const s = stub()
+  await s.run({ name: 'chief.send', args: { conversation: 'chief-new1', id: 'm1', text: 'How many cards wait?' } })
+  await s.run({ name: 'chief.send', args: { conversation: 'chief-new1', id: 'm2', text: 'And today?' } })
+  await s.run({ name: 'chief.send', args: { conversation: 'chief', id: 'm3', text: 'Old thread' } })
+  const file = JSON.parse(fs.readFileSync(path.join(s.dir, 'app-state.json'), 'utf8'))
+  assert.deepEqual(file.chiefStarts.map((c: { id: string }) => c.id), ['chief-new1'])
+  assert.equal(s.squad.length, 3)
+})
+
+test('deleting a card whose stopped run squad still holds ends that run first, then deletes', async () => {
+  let refused = false
+  const s = stub((args) => {
+    if (args[0] === 'card' && args[1] === 'rm' && !refused) {
+      refused = true
+      throw Object.assign(new Error('exit 1'), { code: 1, stdout: '', stderr: 'squad: card rm: app/z has a worker that is stopped, which can still move; end it first (squad end app z ...)' })
+    }
+    return '{}'
+  })
+  await s.run({ name: 'card.delete', args: { key: 'z' } })
+  assert.deepEqual(s.squad.map((c) => c.args.slice(0, 4)), [['card', 'rm', 'app', 'z'], ['end', 'app', 'z', 'cancel'], ['card', 'rm', 'app', 'z']])
+})
+
+test('a running card is not ended behind the owner: the refusal is shown', async () => {
+  const s = stub(() => {
+    throw Object.assign(new Error('exit 1'), { code: 1, stdout: '', stderr: 'squad: card rm: app/z has a worker that is running, which can still move; end it first (squad end app z ...)' })
+  })
+  await assert.rejects(s.run({ name: 'card.delete', args: { key: 'z' } }))
+  assert.equal(s.squad.length, 1)
 })

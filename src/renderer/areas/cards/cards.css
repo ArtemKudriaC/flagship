@@ -170,3 +170,4 @@
 .cards-empty a:active { background: var(--icon); }
 .cards-empty a { transition: background-color var(--t-hover); }
 .cards-col__owner:is(button, a):hover { color: var(--ink); }
+.cards-notice { margin: 12px 16px 0; padding: 8px 12px; border-radius: var(--r-7); background: var(--fill); color: var(--text-2); font-size: var(--fs-meta); }

@@ -1,5 +1,5 @@
 import type { Attachment, ChiefMessage, Snapshot } from '../../../shared/contract'
-import { dispatch, set } from '../../store'
+import { applyOps, dispatch, set, useStore } from '../../store'
 
 export const sortedMessages = (messages: Record<string, ChiefMessage> | undefined): ChiefMessage[] =>
   Object.values(messages ?? {}).sort((a, b) => a.n - b.n)
@@ -11,7 +11,7 @@ export function sendToChief(conversation: string | undefined, text: string, extr
   if (extra.model) args.model = extra.model
   if (extra.effort) args.effort = extra.effort
   if (extra.attachments?.length) args.attachments = extra.attachments
-  void dispatch('chief.send', args, (snap: Snapshot) => {
+  const sent = dispatch('chief.send', args, (snap: Snapshot) => {
     const now = new Date().toISOString()
     const n = Object.keys(snap.chief[conv]?.messages ?? {}).length + 1
     return [
@@ -20,6 +20,11 @@ export function sendToChief(conversation: string | undefined, text: string, extr
       set(['chief', conv, 'updatedAt'], now),
       set(['chief', conv, 'messages', id], { id, n, ts: now, author: 'owner', text, steps: [], actions: [] } satisfies ChiefMessage),
     ]
+  })
+  void sent.then((ok) => {
+    if (!ok) return
+    const list = Object.values(useStore.getState().snap.chief[conv]?.messages ?? {})
+    if (list.some((m) => m.id !== id && m.author === 'owner' && m.text === text)) useStore.setState((st) => ({ snap: applyOps(st.snap, [set(['chief', conv, 'messages', id], undefined)]) }))
   })
   return conv
 }
