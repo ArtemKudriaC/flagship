@@ -6,6 +6,7 @@ import { jiraTokenProblem, settingKeyProblem, type Connection, type Proposal } f
 import type { ImproveMetric, RestProposal } from '../../shared/contract-rest'
 import { fail, spread, type DataArea, type Entry, type FakeCtx, type RealReadCtx } from '../source'
 import type { Exec } from '../squad/runner'
+import { OPEN_REFRESH_MS, UsagePoller } from '../squad/usage'
 import { need } from './shared'
 
 const KEYCHAIN_SERVICE = 'Flagship'
@@ -232,6 +233,8 @@ async function readSettings(ctx: RealReadCtx): Promise<Entry[]> {
   ]
 }
 
+let poller: UsagePoller | undefined
+
 export const area: DataArea = {
   name: 'rest',
   reads: [readSettings, async (ctx) => readProposals(ctx.root)],
@@ -244,7 +247,17 @@ export const area: DataArea = {
     { pattern: /^settings\/team\/([^/]+)\.json$/, json: (m, d) => [{ path: ['settings', 'team', m[1]], value: d }] },
     { pattern: /^proposals\/([^/]+)\.json$/, json: (m, d) => [{ path: ['proposals', m[1]], value: d }] },
   ],
+  live: (api) => {
+    if (process.env.FLAGSHIP_SOURCE !== 'squad') return () => {}
+    poller = new UsagePoller((limits) => api.set(['limits'], limits))
+    const stop = poller.start()
+    return () => {
+      stop()
+      poller = undefined
+    }
+  },
   fake: {
+    'limits.refresh': () => {},
     'machine.switch': ({ id }, ctx) => {
       need(ctx.snap.machines[id], `machine ${id}`)
       ctx.write('machine.json', { id })
@@ -290,6 +303,7 @@ export const area: DataArea = {
     },
   },
   squad: {
+    'limits.refresh': async () => poller?.refresh(OPEN_REFRESH_MS),
     'connection.connect': async ({ kind, token }, c) => {
       if (token !== undefined && jiraTokenProblem(token)) fail('invalid-command', jiraTokenProblem(token) as string)
       if (kind === 'jira' && token) await storeJiraToken(token, c.exec)

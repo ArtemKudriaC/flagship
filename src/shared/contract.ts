@@ -174,6 +174,7 @@ export interface Limits {
   state: 'ok' | 'low' | 'used'
   refill: string
   startsLeft: number
+  unknown?: boolean
   windows: { label: string; percentLeft: number; resets: string }[]
 }
 
@@ -307,6 +308,7 @@ export const COMMANDS = {
   'chief.discard': { conversation: 's', draft: 's' },
   'chief.new': { id: 's?' },
   'voice.transcribe': { pcm: 'o', rate: 'n' },
+  'limits.refresh': {},
   'machine.switch': { id: 's' },
   'machine.connect': { host: 's' },
   'settings.set': { key: 's', value: 'o' },
