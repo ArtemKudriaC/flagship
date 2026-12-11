@@ -1,0 +1,187 @@
+{
+  "threads": {
+    "lead-ai-core": {
+      "unread": 1,
+      "updatedAt": "2026-12-11T12:41:00Z"
+    },
+    "lead-sermon-clipper": {
+      "unread": 1,
+      "updatedAt": "2026-12-11T12:40:00Z"
+    },
+    "lead-zami": {
+      "unread": 1,
+      "updatedAt": "2026-12-11T12:39:00Z"
+    },
+    "lead-ksefdesk-backend": {
+      "updatedAt": "2026-12-11T12:30:00Z"
+    },
+    "topic-release-plan": {
+      "updatedAt": "2026-12-11T12:41:00Z"
+    },
+    "topic-vat": {
+      "updatedAt": "2026-12-11T12:40:00Z"
+    },
+    "topic-bench": {
+      "updatedAt": "2026-12-11T12:39:00Z"
+    },
+    "group-launch": null,
+    "archived-1": {
+      "id": "archived-1",
+      "kind": "topic",
+      "project": "ai-core",
+      "title": "old topic 1",
+      "members": [],
+      "archived": true,
+      "unread": 0,
+      "updatedAt": "2026-11-20T10:00:00Z"
+    },
+    "archived-2": {
+      "id": "archived-2",
+      "kind": "topic",
+      "project": "ai-core",
+      "title": "old topic 2",
+      "members": [],
+      "archived": true,
+      "unread": 0,
+      "updatedAt": "2026-11-20T10:00:00Z"
+    },
+    "archived-3": {
+      "id": "archived-3",
+      "kind": "topic",
+      "project": "ai-core",
+      "title": "old topic 3",
+      "members": [],
+      "archived": true,
+      "unread": 0,
+      "updatedAt": "2026-11-20T10:00:00Z"
+    }
+  },
+  "cards": {
+    "SQ-232": {
+      "key": "SQ-232",
+      "project": "ai-core",
+      "title": "Find why three bench cases fail in both arms",
+      "state": "queued",
+      "blocker": "ready",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": []
+    },
+    "AIC-640": {
+      "key": "AIC-640",
+      "project": "ai-core",
+      "title": "Review the retry counter change",
+      "state": "review",
+      "blocker": "ready",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": []
+    },
+    "AIC-641": {
+      "key": "AIC-641",
+      "project": "ai-core",
+      "title": "Check the report numbers",
+      "state": "checks",
+      "blocker": "ready",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": []
+    }
+  },
+  "messages": {
+    "lead-ai-core": {
+      "m1": {
+        "id": "m1",
+        "n": 1,
+        "ts": "2026-12-11T14:02:00Z",
+        "author": "owner",
+        "text": "This page cuts the message on a phone. Fix it with the expired-certificate card.",
+        "attachments": [
+          {
+            "id": "a1",
+            "name": "login-error.png",
+            "kind": "image",
+            "size": "PNG, 1.2 MB",
+            "snippet": "Certificate expired. Ple"
+          }
+        ],
+        "cards": []
+      },
+      "m2": {
+        "id": "m2",
+        "n": 2,
+        "ts": "2026-12-11T14:03:00Z",
+        "author": "lead:ai-core",
+        "text": "I read the screenshot: the message is cut at 320 pixels wide. Added it to KSF-79 as a done condition.",
+        "attachments": [],
+        "cards": [],
+        "mark": "dots"
+      },
+      "m3": {
+        "id": "m3",
+        "n": 3,
+        "ts": "2026-12-11T14:10:00Z",
+        "author": "owner",
+        "text": "The KSeF rules for the token refresh are on page 9.",
+        "attachments": [
+          {
+            "id": "a2",
+            "name": "ksef-spec.pdf",
+            "kind": "pdf",
+            "size": "820 KB",
+            "pages": 14
+          }
+        ],
+        "cards": []
+      },
+      "m4": {
+        "id": "m4",
+        "n": 4,
+        "ts": "2026-12-11T14:11:00Z",
+        "author": "lead:ai-core",
+        "text": "Page 9 says a token lives 24 hours. The card now refreshes it at 23.\nHere is the bench report you asked for.",
+        "attachments": [
+          {
+            "id": "a3",
+            "name": "bench-report.csv",
+            "kind": "table",
+            "size": "4 KB",
+            "rowCount": 32,
+            "rows": [
+              [
+                "case",
+                "plain",
+                "squad"
+              ],
+              [
+                "retry-after-progress",
+                "fail",
+                "pass"
+              ],
+              [
+                "split-ksef-client",
+                "fail",
+                "fail"
+              ]
+            ]
+          }
+        ],
+        "cards": [],
+        "mark": "dots"
+      },
+      "m5": null
+    }
+  }
+}
