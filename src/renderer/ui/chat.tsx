@@ -7,6 +7,7 @@ import { Icon } from './icons'
 import { JiraMark, ProjectMark } from './marks'
 import { cap, cx, EFFORTS, hhmm } from './util'
 import { useVoice } from './voice'
+import { VoiceMic } from './voice-mic'
 
 interface ComposerProps {
   placeholder: string
@@ -45,9 +46,7 @@ export function Composer({ placeholder, onSend, line, compact, pills, testid = '
     <>
       <input ref={input} type="file" multiple hidden onChange={(e) => pick(e.target.files)} data-testid={`${testid}-file`} />
       <IconButton icon="attach" label="Attach a file" onClick={() => input.current?.click()} data-testid={`${testid}-attach`} />
-      <button type="button" className={cx('ibtn', micTone === 'ring' && 'ibtn--ring')} aria-label="Speak" aria-pressed={voice.state === 'recording'} data-voice={voice.state} onClick={voice.toggle} data-testid={`${testid}-mic`}>
-        <Icon name="mic" size={15} />
-      </button>
+      <VoiceMic voice={voice} className={micTone === 'ring' ? 'ibtn--ring' : undefined} testid={`${testid}-mic`} />
       <button type="button" className={cx('ibtn', 'ibtn--ink', compact && 'ibtn--compact')} aria-label="Send" onClick={send} data-testid={`${testid}-send`}>
         <Icon name="send" size={14} />
       </button>
@@ -58,7 +57,7 @@ export function Composer({ placeholder, onSend, line, compact, pills, testid = '
       className="composer__input"
       rows={1}
       value={text}
-      placeholder={placeholder}
+      placeholder={voice.hint(placeholder)}
       aria-label={placeholder}
       data-testid={`${testid}-input`}
       style={{ fieldSizing: 'content', maxHeight: 120 } as React.CSSProperties}
