@@ -1,4 +1,5 @@
 import './ui.css'
+import './voice.css'
 
 export * from './chat'
 export * from './controls'
@@ -9,4 +10,5 @@ export * from './overlays'
 export * from './surfaces'
 export * from './util'
 export * from './voice'
+export * from './voice-mic'
 export { VirtualList } from './VirtualList'

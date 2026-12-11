@@ -1,0 +1,21 @@
+.voice-mic[data-voice-state='starting'], .voice-mic[data-voice-state='recognising'], .voice-mic[data-voice-state='starting']:hover, .voice-mic[data-voice-state='recognising']:hover { background: var(--line-soft); box-shadow: none; color: var(--ink); }
+.voice-mic[data-voice-state='listening'] { background: var(--ink); box-shadow: none; color: var(--on-ink); }
+.voice-mic[data-voice-state='listening']:hover { background: var(--ink-strong-2); }
+
+.voice-spin {
+  width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--line-mid); border-top-color: var(--blue);
+  animation: voice-spin 800ms linear infinite;
+}
+@keyframes voice-spin { to { transform: rotate(360deg); } }
+
+.voice-bars { display: inline-flex; align-items: center; justify-content: center; gap: 2px; height: 14px; }
+.voice-bars i { display: block; width: 2px; height: 14px; border-radius: 1px; background: currentColor; transform: scaleY(0.22); transition: transform 100ms var(--ease-out); }
+
+.composer:has([data-voice-state]:not([data-voice-state='idle'])) textarea::placeholder,
+.ic-composer:has([data-voice-state]:not([data-voice-state='idle'])) textarea::placeholder,
+.ic-gcomposer:has([data-voice-state]:not([data-voice-state='idle'])) textarea::placeholder { color: var(--text-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-spin { animation: none; border-color: var(--blue); border-top-color: var(--line-mid); }
+  .voice-bars i { transition: none; transform: scaleY(0.7) !important; }
+}

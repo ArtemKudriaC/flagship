@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { AttachmentX } from '../../../shared/contract-inbox'
 import { useRoute } from '../../router'
-import { Icon, IconButton, useVoice } from '../../ui'
+import { IconButton, useVoice, VoiceMic } from '../../ui'
 import { LeadMark, SendArrow } from './parts'
 import type { Shape } from '../../../shared/contract'
 
@@ -11,6 +11,7 @@ function useDraft(seedText: string, seedFiles: AttachmentX[]) {
   const [text, setText] = useState(seedText)
   const [files, setFiles] = useState<AttachmentX[]>(seedFiles)
   const input = useRef<HTMLInputElement>(null)
+  const voice = useVoice((t) => setText((cur) => (cur ? `${cur} ${t}` : t)))
   const pick = (list: FileList | null) => {
     if (!list) return
     const added = [...list].map((f, i): AttachmentX => {
@@ -33,18 +34,15 @@ function useDraft(seedText: string, seedFiles: AttachmentX[]) {
     setFiles([])
     return out
   }
-  return { text, setText, files, setFiles, input, pick, take }
+  return { text, setText, files, setFiles, input, pick, take, voice }
 }
 
 function Tools({ draft }: { draft: ReturnType<typeof useDraft> }) {
-  const voice = useVoice((t) => draft.setText((cur) => (cur ? `${cur} ${t}` : t)))
   return (
     <>
       <input ref={draft.input} type="file" multiple hidden onChange={(e) => draft.pick(e.target.files)} data-testid="composer-file" />
       <IconButton icon="attach" label="Attach a file" iconSize={15} onClick={() => draft.input.current?.click()} data-testid="composer-attach" />
-      <button type="button" className="ibtn" aria-label="Speak" aria-pressed={voice.state === 'recording'} data-voice={voice.state} onClick={voice.toggle} data-testid="composer-mic">
-        <Icon name="mic" size={15} />
-      </button>
+      <VoiceMic voice={draft.voice} testid="composer-mic" />
     </>
   )
 }
@@ -85,7 +83,7 @@ export function ChatComposer({ label, placeholder, seedFiles, onSend }: { label:
         className="ic-composer__input"
         rows={1}
         value={draft.text}
-        placeholder={placeholder}
+        placeholder={draft.voice.hint(placeholder)}
         aria-label={label}
         data-testid="composer-input"
         onChange={(e) => draft.setText(e.target.value)}
@@ -154,7 +152,7 @@ export function GroupComposer({ seed, options, onSend }: { seed: string; options
           rows={1}
           className="ic-ginput"
           value={draft.text}
-          placeholder="Message the group"
+          placeholder={draft.voice.hint('Message the group')}
           aria-label="Message the group"
           data-testid="composer-input"
           onChange={(e) => {
