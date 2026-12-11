@@ -24,6 +24,11 @@ export interface SquadCtx {
   squad(args: string[]): Promise<string>
 }
 
+export interface LiveApi {
+  snapshot(): Snapshot
+  set(path: string[], value: unknown): void
+}
+
 export type FakeHandler = (args: any, ctx: FakeCtx) => void
 export type SquadHandler = (args: any, ctx: SquadCtx) => Promise<void>
 
@@ -32,6 +37,7 @@ export interface DataArea {
   rules: FileRule[]
   fake: Partial<Record<CommandName, FakeHandler>>
   squad: Partial<Record<CommandName, SquadHandler>>
+  live?: (api: LiveApi) => () => void
 }
 
 export interface Source {

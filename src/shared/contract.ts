@@ -286,6 +286,8 @@ export const COMMANDS = {
   'jira.sendToWork': { key: 's', project: 's?' },
   'jira.comment': { key: 's', text: 's' },
   'jira.transition': { key: 's', status: 's' },
+  'jira.assign': { key: 's', assignee: 's' },
+  'jira.priority': { key: 's', priority: 's' },
   'mr.approve': { id: 's' },
   'mr.requestChanges': { id: 's', text: 's?' },
   'mr.merge': { id: 's' },

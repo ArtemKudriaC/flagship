@@ -3,8 +3,8 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { emptySnapshot, type Ask, type Command, type Lead, type Op, type Project, type Snapshot } from '../../shared/contract'
-import { diff } from '../snapshot'
-import { fail, SourceError, type DataArea, type Source, type SquadCtx, type SquadHandler } from '../source'
+import { diff, setIn, writeOps } from '../snapshot'
+import { fail, SourceError, type DataArea, type LiveApi, type Source, type SquadCtx, type SquadHandler } from '../source'
 
 const COLORS = ['#1084fe', '#ff6700', '#00bca6', '#9159fe', '#e5484d', '#f5a524']
 const SHAPES = ['circle', 'blob', 'squircle', 'square'] as const
@@ -24,12 +24,16 @@ export class SquadSource implements Source {
   private snap: Snapshot = emptySnapshot()
   private emit: (ops: Op[]) => void = () => {}
   private handlers = new Map<string, SquadHandler>()
+  private areas: DataArea[]
+  private stops: (() => void)[] = []
+  private live = new Map<string, { path: string[]; value: unknown }>()
   private watcher?: fs.FSWatcher
   private timer?: NodeJS.Timeout
   private busy = false
   private root = discoverRoot()
 
   constructor(areas: DataArea[], private bin = process.env.SQUAD_BIN || 'squad') {
+    this.areas = areas
     for (const a of areas) for (const [n, h] of Object.entries(a.squad)) this.handlers.set(n, h as SquadHandler)
   }
 
@@ -44,6 +48,18 @@ export class SquadSource implements Source {
   async start(emit: (ops: Op[]) => void): Promise<Snapshot> {
     this.emit = emit
     this.snap = await this.read()
+    const api: LiveApi = {
+      snapshot: () => this.snap,
+      set: (path, value) => {
+        const k = path.join('\u0000')
+        if (value === undefined) this.live.delete(k)
+        else this.live.set(k, { path, value })
+        const ops: Op[] = []
+        writeOps(this.snap as unknown as Record<string, unknown>, path, value, ops)
+        if (ops.length) this.emit(ops)
+      },
+    }
+    for (const a of this.areas) if (a.live) this.stops.push(a.live(api))
     const dir = path.join(this.root, '.claude', 'squad')
     if (fs.existsSync(dir)) {
       this.watcher = fs.watch(dir, { recursive: true }, () => {
@@ -59,6 +75,7 @@ export class SquadSource implements Source {
   }
 
   stop(): void {
+    for (const f of this.stops) f()
     this.watcher?.close()
     clearTimeout(this.timer)
   }
@@ -121,6 +138,7 @@ export class SquadSource implements Source {
       }
       s.asks[ask.id] = ask
     }
+    for (const e of this.live.values()) setIn(s as unknown as Record<string, unknown>, e.path, e.value)
     return s
   }
 }
