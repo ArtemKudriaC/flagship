@@ -38,24 +38,37 @@ export class FakeSource implements Source {
 
   async start(emit: (ops: Op[]) => void): Promise<Snapshot> {
     this.emit = emit
+    this.load()
+    if (this.opts.scenario) this.loadScenario(this.opts.scenario)
+    return this.view
+  }
+
+  private load(): void {
+    this.watcher?.close()
+    clearTimeout(this.timer)
+    this.pending.clear()
     const live = process.env.FLAGSHIP_FAKE_ROOT
     if (live) this.root = live
     else {
+      if (this.root) fs.rmSync(this.root, { recursive: true, force: true })
       this.root = fs.mkdtempSync(path.join(os.tmpdir(), 'flagship-fake-'))
       fs.cpSync(this.opts.fixtures, this.root, { recursive: true })
     }
+    this.model = emptySnapshot()
+    this.view = this.model
+    this.owned.clear()
+    this.offsets.clear()
+    this.lines.clear()
     for (const rel of fs.readdirSync(this.root, { recursive: true }) as string[]) {
       if (fs.statSync(path.join(this.root, rel)).isFile()) this.ingest(rel.split(path.sep).join('/'))
     }
     this.ops = []
-    if (this.opts.scenario) this.loadScenario(this.opts.scenario)
     this.watcher = fs.watch(this.root, { recursive: true }, (_ev, name) => {
       if (!name) return
       this.pending.add(name.split(path.sep).join('/'))
       clearTimeout(this.timer)
       this.timer = setTimeout(() => this.drain(), 8)
     })
-    return this.view
   }
 
   snapshot(): Snapshot {
@@ -85,6 +98,7 @@ export class FakeSource implements Source {
 
   setScenario(name: string): void {
     if (!/^[a-z0-9-]+$/.test(name)) fail('invalid-command', 'bad scenario name')
+    if (!process.env.FLAGSHIP_FAKE_ROOT) this.load()
     this.loadScenario(name)
     this.emit(Object.entries(this.view).map(([k, v]) => ({ p: [k], v })))
   }
