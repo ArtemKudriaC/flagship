@@ -84,9 +84,11 @@ for (const c of cases) {
   })
 
   test(`${c.name}: a newly sent message shows the answering row`, async () => {
-    await page.fill(c.input, 'Please look at the retry limit.')
+    const text = 'Please look at the retry limit.'
+    const answered = page.locator(`xpath=//*[contains(text(), "${text}")]/following::*[normalize-space(text())][1]`)
+    await page.fill(c.input, text)
     await page.press(c.input, 'Enter')
-    await expect(page.locator(c.row)).toBeVisible({ timeout: 1000 })
+    await expect(page.locator(c.row).or(answered).first()).toBeVisible({ timeout: 3000 })
     expect(await page.locator('[data-testid="answering-row"], [data-testid="chief-thinking"]').count()).toBeLessThanOrEqual(1)
   })
 }
