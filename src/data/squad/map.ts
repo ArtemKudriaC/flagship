@@ -146,6 +146,7 @@ function leadOf(l: Raw, id: string, st: { asks: number; cap: number }, cfg: Raw 
   }
   if (l.name) lead.name = String(l.name)
   if (l.since) lead.since = String(l.since)
+  if (cfg?.review?.maxRounds) lead.rounds = Number(cfg.review.maxRounds)
   return lead
 }
 
@@ -387,7 +388,7 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
 
   for (const id of Object.keys(s.projects)) {
     if (s.projects[id].archived) continue
-    const rows: Raw[] = ((rowOf.get(id)?.threads ?? []) as Raw[]).filter((t) => !t.card).sort((a, b) => String(a.created).localeCompare(String(b.created)))
+    const rows: Raw[] = ((rowOf.get(id)?.threads ?? []) as Raw[]).filter((t) => !t.card).sort((a, b) => String(a.created).localeCompare(String(b.created)) || String(a.id ?? a.thread).localeCompare(String(b.id ?? b.thread)))
     const idOf = (t: Raw) => String(t.id ?? t.thread)
     const lead = rows.find((t) => !t.resolved)
     refs.leadThreads.set(id, lead ? idOf(lead) : null)
@@ -446,11 +447,11 @@ function chiefInto(s: Snapshot, input: Input): void {
     const messages: Record<string, ChiefMessage> = {}
     let n = 0
     for (const t of mine) {
-      messages[`${t.id}-q`] = { id: `${t.id}-q`, n: ++n, ts: String(t.ts), author: 'owner', text: String(t.question ?? ''), steps: [], actions: [] }
+      if (t.question) messages[`${t.id}-q`] = { id: `${t.id}-q`, n: ++n, ts: String(t.ts), author: 'owner', text: String(t.question), steps: [], actions: [] }
       messages[`${t.id}-a`] = { id: `${t.id}-a`, n: ++n, ts: String(t.ts), author: 'chief', text: String(t.answer ?? ''), steps: [], actions: [] }
       for (const did of (t.drafts ?? []) as string[]) {
         const d = input.drafts.get(did)
-        if (!d) continue
+        if (!d || d.status === 'unknown') continue
         const base = { id: `${t.id}-${did}`, n: ++n, ts: String(d.sent_at ?? d.created_at ?? t.ts), author: 'chief' as const, steps: [], actions: [] }
         if (d.status === 'sent' || input.app.editedDrafts.includes(did)) messages[base.id] = { ...base, text: `Sent to 1 lead at ${hhmm(base.ts)}.`, muted: true }
         else if (input.app.discardedDrafts.includes(did)) messages[base.id] = { ...base, text: 'Draft discarded.', muted: true }
