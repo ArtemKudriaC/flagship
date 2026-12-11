@@ -1,0 +1,22 @@
+{
+  "enabled": true,
+  "wakeMinutes": 30,
+  "memory": true,
+  "timeoutSeconds": 300,
+  "canPickModel": true,
+  "goals": "Keep the Friday release on track.\nTell me early when a card waits for me for more than a day.\nPrefer small merge requests.",
+  "notes": [
+    "- 2026-12-02 t1 Release notes go out on Fridays",
+    "- 2026-12-03 t2 The owner prefers one short message per lead",
+    "- 2026-12-04 t3 Zami waits on the payment keys",
+    "- 2026-12-05 t4 Reviews are done in the morning",
+    "- 2026-12-06 t5 Never message a lead during its sleep hours",
+    "- 2026-12-07 t6 Squad bench runs nightly at 02:30",
+    "- 2026-12-08 t7 Drafts for leads stay short and name the card",
+    "- 2026-12-09 t8 The settings screen is the owner's favourite",
+    "- 2026-12-09 t9 Ask before widening a card's touched files",
+    "- 2026-12-10 t10 The web lead is asleep unless a card is waiting",
+    "- 2026-12-11 t11 Friday release needs both leads to merge first",
+    "- 2026-12-11 t12 Keep answers under five lines"
+  ]
+}

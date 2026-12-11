@@ -1,6 +1,7 @@
 import type { ChiefAction, ChiefNext } from '../../shared/contract-chief'
-import type { ChiefMessage, Snapshot } from '../../shared/contract'
-import type { DataArea, FakeCtx } from '../source'
+import { CHIEF_GOALS_MAX, type ChiefMessage, type ChiefSettings, type Snapshot } from '../../shared/contract'
+import { fail, type DataArea, type FakeCtx } from '../source'
+import { chiefSettingsHandlers } from '../squad/chief-settings'
 import { leadThread, need, postMessage } from './shared'
 
 const nextN = (ctx: FakeCtx, conv: string) => Object.keys(ctx.snap.chief[conv]?.messages ?? {}).length + 1
@@ -48,6 +49,17 @@ function delegate(ctx: FakeCtx, conv: string, text: string): void {
   say(ctx, conv, 'chief', /^make/i.test(text) ? `Asking the ${project} lead to write it` : `Asking the ${project} lead`, { pending: true })
 }
 
+const SETTINGS_FILE = 'chief-settings.json'
+
+const chiefSettings = (ctx: FakeCtx): ChiefSettings => {
+  const have = ctx.snap.settings.chief
+  if (!have) return fail('not-found', 'the chief settings are missing')
+  if (!have.enabled) return fail('failed', 'The chief is off in machine.yaml.')
+  return have
+}
+
+const saveSettings = (ctx: FakeCtx, patch: Partial<ChiefSettings>) => ctx.write(SETTINGS_FILE, { ...chiefSettings(ctx), ...patch })
+
 export const area: DataArea = {
   name: 'chief',
   rules: [
@@ -55,6 +67,7 @@ export const area: DataArea = {
       pattern: /^chief\/([^/]+)\/conversation\.json$/,
       json: (m, d) => Object.entries(d as Record<string, unknown>).map(([k, value]) => ({ path: ['chief', m[1], k], value })),
     },
+    { pattern: /^chief-settings\.json$/, json: (_m, d) => [{ path: ['settings', 'chief'], value: d }] },
     { pattern: /^chief\/([^/]+)\/messages\.jsonl$/, line: (m, r) => [{ path: ['chief', m[1], 'messages', r.id], value: r }] },
   ],
   fake: {
@@ -85,6 +98,19 @@ export const area: DataArea = {
       const msg = need(Object.values(c.messages ?? {}).find((m) => m.draft?.id === draft), `draft ${draft}`)
       ctx.append(`chief/${conversation}/messages.jsonl`, { ...msg, text: 'Draft discarded.', muted: true, draft: undefined })
     },
+    'chief.loadSettings': () => undefined,
+    'chief.setGoals': ({ text }, ctx) => {
+      if (typeof text !== 'string' || !text.trim()) fail('invalid-command', 'Write the goals first, or use Clear')
+      if ([...text].length > CHIEF_GOALS_MAX) fail('invalid-command', `The goals are at most ${CHIEF_GOALS_MAX} characters`)
+      saveSettings(ctx, { goals: text })
+    },
+    'chief.clearGoals': (_args, ctx) => saveSettings(ctx, { goals: '' }),
+    'chief.forget': ({ n, text }, ctx) => {
+      const notes = chiefSettings(ctx).notes
+      if (!Number.isInteger(n) || notes[n - 1] !== text) fail('failed', 'That note changed in the meantime. The list is up to date now.')
+      saveSettings(ctx, { notes: notes.filter((_, i) => i !== n - 1) })
+    },
+    'chief.clearMemory': (_args, ctx) => saveSettings(ctx, { notes: [] }),
   },
-  squad: {},
+  squad: chiefSettingsHandlers,
 }

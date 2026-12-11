@@ -24,6 +24,7 @@ export interface RealCtx extends SquadCtx {
   root: string
   userData: string
   setFolder(key: string, info: FolderInfo): void
+  setLive(path: string[], value: unknown): void
   requestId(): string
   now(): string
 }

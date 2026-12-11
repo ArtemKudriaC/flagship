@@ -22,7 +22,7 @@ const OPEN_LIMIT = 10
 const APPLIED_LIMIT = 5
 
 const settingsFile = (ctx: FakeCtx) => {
-  const { connections: _c, team: _t, projects: _p, hiddenProjects: _h, voice: _v, ...rest } = ctx.snap.settings
+  const { connections: _c, team: _t, projects: _p, hiddenProjects: _h, voice: _v, chief: _ch, ...rest } = ctx.snap.settings
   return rest
 }
 
