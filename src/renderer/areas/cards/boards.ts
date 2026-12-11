@@ -29,7 +29,7 @@ const composer = (key: string): BoardControl => ({
 const drawer = (jira: boolean): BoardControl[] => [
   ...(jira ? [{ testid: 'card-jira-link', expect: 'state:a[data-testid=card-jira-link][href^="https://"]' }] : []),
   { testid: 'card-close', expect: 'route:/cards' },
-  { testid: 'card-composer-mic', expect: 'state:[data-testid=toast]' },
+  { testid: 'card-composer-mic', expect: 'state:[data-voice=recording]' },
 ]
 
 const pills = (name: string, items: string[], to?: string): BoardSpec => ({

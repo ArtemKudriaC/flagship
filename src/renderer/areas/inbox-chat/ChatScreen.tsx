@@ -161,9 +161,9 @@ function ThreadView({ thread }: { thread: Thread }) {
       {group ? <GroupHeader thread={thread} /> : <LeadHeader thread={thread} />}
       <MessageList key={thread.id} thread={thread} variant={group ? 'group' : 'chat'} />
       {group ? (
-        <GroupComposer key={thread.id} seed={route.query.draft ?? ''} options={options} onSend={post} />
+        <GroupComposer key={`${thread.id}:${route.query.draft ?? ''}`} seed={route.query.draft ?? ''} options={options} onSend={post} />
       ) : (
-        <ChatComposer key={thread.id} label={label} placeholder={placeholder} seedFiles={seedFiles} onSend={post} />
+        <ChatComposer key={`${thread.id}:${pending ?? ''}`} label={label} placeholder={placeholder} seedFiles={seedFiles} onSend={post} />
       )}
     </>
   )

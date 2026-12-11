@@ -102,86 +102,88 @@
   },
   "messages": {
     "lead-ai-core": {
-      "m1": {
-        "id": "m1",
-        "n": 1,
-        "ts": "2026-12-11T14:02:00Z",
-        "author": "owner",
-        "text": "This page cuts the message on a phone. Fix it with the expired-certificate card.",
-        "attachments": [
-          {
-            "id": "a1",
-            "name": "login-error.png",
-            "kind": "image",
-            "size": "PNG, 1.2 MB",
-            "snippet": "Certificate expired. Ple"
-          }
-        ],
-        "cards": []
-      },
-      "m2": {
-        "id": "m2",
-        "n": 2,
-        "ts": "2026-12-11T14:03:00Z",
-        "author": "lead:ai-core",
-        "text": "I read the screenshot: the message is cut at 320 pixels wide. Added it to KSF-79 as a done condition.",
-        "attachments": [],
-        "cards": [],
-        "mark": "dots"
-      },
-      "m3": {
-        "id": "m3",
-        "n": 3,
-        "ts": "2026-12-11T14:10:00Z",
-        "author": "owner",
-        "text": "The KSeF rules for the token refresh are on page 9.",
-        "attachments": [
-          {
-            "id": "a2",
-            "name": "ksef-spec.pdf",
-            "kind": "pdf",
-            "size": "820 KB",
-            "pages": 14
-          }
-        ],
-        "cards": []
-      },
-      "m4": {
-        "id": "m4",
-        "n": 4,
-        "ts": "2026-12-11T14:11:00Z",
-        "author": "lead:ai-core",
-        "text": "Page 9 says a token lives 24 hours. The card now refreshes it at 23.\nHere is the bench report you asked for.",
-        "attachments": [
-          {
-            "id": "a3",
-            "name": "bench-report.csv",
-            "kind": "table",
-            "size": "4 KB",
-            "rowCount": 32,
-            "rows": [
-              [
-                "case",
-                "plain",
-                "squad"
-              ],
-              [
-                "retry-after-progress",
-                "fail",
-                "pass"
-              ],
-              [
-                "split-ksef-client",
-                "fail",
-                "fail"
+      "$set": {
+        "m1": {
+          "id": "m1",
+          "n": 1,
+          "ts": "2026-12-11T14:02:00Z",
+          "author": "owner",
+          "text": "This page cuts the message on a phone. Fix it with the expired-certificate card.",
+          "attachments": [
+            {
+              "id": "a1",
+              "name": "login-error.png",
+              "kind": "image",
+              "size": "PNG, 1.2 MB",
+              "snippet": "Certificate expired. Ple"
+            }
+          ],
+          "cards": []
+        },
+        "m2": {
+          "id": "m2",
+          "n": 2,
+          "ts": "2026-12-11T14:03:00Z",
+          "author": "lead:ai-core",
+          "text": "I read the screenshot: the message is cut at 320 pixels wide. Added it to KSF-79 as a done condition.",
+          "attachments": [],
+          "cards": [],
+          "mark": "dots"
+        },
+        "m3": {
+          "id": "m3",
+          "n": 3,
+          "ts": "2026-12-11T14:10:00Z",
+          "author": "owner",
+          "text": "The KSeF rules for the token refresh are on page 9.",
+          "attachments": [
+            {
+              "id": "a2",
+              "name": "ksef-spec.pdf",
+              "kind": "pdf",
+              "size": "820 KB",
+              "pages": 14
+            }
+          ],
+          "cards": []
+        },
+        "m4": {
+          "id": "m4",
+          "n": 4,
+          "ts": "2026-12-11T14:11:00Z",
+          "author": "lead:ai-core",
+          "text": "Page 9 says a token lives 24 hours. The card now refreshes it at 23.\nHere is the bench report you asked for.",
+          "attachments": [
+            {
+              "id": "a3",
+              "name": "bench-report.csv",
+              "kind": "table",
+              "size": "4 KB",
+              "rowCount": 32,
+              "rows": [
+                [
+                  "case",
+                  "plain",
+                  "squad"
+                ],
+                [
+                  "retry-after-progress",
+                  "fail",
+                  "pass"
+                ],
+                [
+                  "split-ksef-client",
+                  "fail",
+                  "fail"
+                ]
               ]
-            ]
-          }
-        ],
-        "cards": [],
-        "mark": "dots"
-      },
-      "m5": null
+            }
+          ],
+          "cards": [],
+          "mark": "dots"
+        },
+        "m5": null
+      }
     }
   }
 }

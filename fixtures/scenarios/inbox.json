@@ -83,14 +83,16 @@
             }
           ]
         }
-      }
+      },
+      "status": "open"
     },
     "sermon-clipper:SC-55": {
       "createdAt": "2026-12-11T12:18:00Z",
       "view": {
         "row": "Captions are ready to merge, high risk",
         "age": "25m"
-      }
+      },
+      "status": "open"
     },
     "zami:q1": {
       "kind": "secret",
@@ -108,14 +110,16 @@
           "project": "zami",
           "name": "STRIPE_TEST_KEY"
         }
-      }
+      },
+      "status": "open"
     },
     "ksefdesk-backend:KSF-72": {
       "createdAt": "2026-12-11T11:43:00Z",
       "view": {
         "row": "Ivan P. still asks for changes after 2 rounds",
         "age": "1h"
-      }
+      },
+      "status": "open"
     },
     "ai-core:SQ-226": {
       "kind": "question",
@@ -134,7 +138,8 @@
         "row": "AIC-433: which repos does the nightly bench use?",
         "age": "2h",
         "waiting": 4
-      }
+      },
+      "status": "open"
     }
   }
 }

@@ -28,12 +28,12 @@ export function useThreadGroups(): ThreadGroups {
 }
 
 export function mergeMessages(messages: Record<string, Message> | undefined): MessageX[] {
-  const all = Object.values(messages ?? {}) as MessageX[]
+  const all = (Object.values(messages ?? {}) as (MessageX | null)[]).filter((m): m is MessageX => !!m)
   const real = all.filter((m) => !m.id.startsWith('pending-'))
   const pending = all.filter((m) => m.id.startsWith('pending-') && !real.some((r) => r.author === 'owner' && r.text === m.text && r.ts >= m.ts))
   return [...real, ...pending].sort((a, b) => a.n - b.n || a.ts.localeCompare(b.ts))
 }
 
-export const lastN = (messages: Record<string, Message> | undefined): number => Object.values(messages ?? {}).reduce((n, m) => Math.max(n, m.n), 0)
+export const lastN = (messages: Record<string, Message> | undefined): number => Object.values(messages ?? {}).reduce((n, m) => (m ? Math.max(n, m.n) : n), 0)
 
 export const leadName = (project: string): string => `${project} lead`

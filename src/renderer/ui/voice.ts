@@ -25,6 +25,7 @@ async function toPcm(blob: Blob): Promise<Int16Array> {
 export function useVoice(onText: (text: string) => void): { state: VoiceState; toggle: () => void } {
   const [state, setState] = useState<VoiceState>('idle')
   const recorder = useRef<MediaRecorder | null>(null)
+  const aborted = useRef(false)
   const cb = useRef(onText)
   cb.current = onText
 
@@ -47,13 +48,23 @@ export function useVoice(onText: (text: string) => void): { state: VoiceState; t
 
   const toggle = useCallback(() => {
     if (state === 'recording') {
-      recorder.current?.stop()
+      if (recorder.current) recorder.current.stop()
+      else {
+        aborted.current = true
+        setState('idle')
+      }
       return
     }
     if (state !== 'idle') return
+    aborted.current = false
+    setState('recording')
     navigator.mediaDevices
       .getUserMedia({ audio: true })
       .then((stream) => {
+        if (aborted.current) {
+          stream.getTracks().forEach((t) => t.stop())
+          return
+        }
         const rec = new MediaRecorder(stream)
         const chunks: Blob[] = []
         rec.ondataavailable = (e) => e.data.size && chunks.push(e.data)
@@ -64,13 +75,17 @@ export function useVoice(onText: (text: string) => void): { state: VoiceState; t
         }
         recorder.current = rec
         rec.start()
-        setState('recording')
       })
-      .catch(() => toast('The microphone is not available'))
+      .catch(() => {
+        if (aborted.current) return
+        setState('idle')
+        toast('The microphone is not available')
+      })
   }, [state, finish])
 
   useEffect(
     () => () => {
+      aborted.current = true
       const rec = recorder.current
       if (rec && rec.state !== 'inactive') {
         rec.onstop = () => rec.stream.getTracks().forEach((t) => t.stop())

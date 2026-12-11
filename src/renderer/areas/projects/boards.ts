@@ -21,7 +21,7 @@ const planControls = [
   { testid: 'ready-AIC-418', expect: 'overlay:card:AIC-418' },
   { testid: 'show-all', expect: 'route:/cards' },
   { testid: 'see-graph', expect: 'route:/projects/ai-core?tab=deps' },
-  { testid: 'lead-composer-mic', expect: 'state:[data-testid="toast"]' },
+  { testid: 'lead-composer-mic', expect: 'state:[data-voice=recording]' },
   { testid: 'lead-composer-send', expect: 'command:lead.tell', fill: { testid: 'lead-composer-input', text: 'Keep the retry limit at 2.' } },
 ]
 

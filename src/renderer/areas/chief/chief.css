@@ -30,3 +30,4 @@
 .chief__answer p { margin: 0 0 6px; font-size: 14px; font-weight: 500; }
 .chief__next { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--ground); border-radius: 0 0 var(--r-14) var(--r-14); }
 @media (prefers-reduced-motion: reduce) { .chief__scrim, .chief__palette { animation: none; } }
+.scrim--drawer:has(+ .drawer[aria-label="Chief"]) { background: transparent; }

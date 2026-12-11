@@ -16,7 +16,7 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'unassigned', label: 'Unassigned' },
 ]
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 function IssueRow({ issue, selected, owner }: { issue: TeamIssue; selected: boolean; owner: string }) {
   return (

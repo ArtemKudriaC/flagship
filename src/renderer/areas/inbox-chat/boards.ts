@@ -32,13 +32,13 @@ const threadLinks = (ids: string[]): BoardControl[] => ids.map((id) => ({ testid
 
 const composer = (send: string, text: string): BoardControl[] => [
   { testid: 'composer-attach', expect: 'state:[data-testid="composer-file"]' },
-  { testid: 'composer-mic', expect: 'state:[data-testid="toast"]' },
+  { testid: 'composer-mic', expect: 'state:[data-voice=recording]' },
   { testid: 'composer-send', expect: `command:${send}`, fill: { testid: 'composer-input', text } },
 ]
 
 const CHAT_SCENARIO_ROUTE = '#/chat/lead-ai-core'
 const GROUP_ROUTE = '#/chat/group-launch'
-const NEW_GROUP_ROUTE = `${GROUP_ROUTE}?m=newgroup&name=release&leads=ai-core%2Csermon-clipper%2Czami&one=ai-core`
+const NEW_GROUP_ROUTE = `${GROUP_ROUTE}?m=newgroup&name=release&leads=ai-core%2Csermon-clipper%2Czami&one=ai-core&draft=%40`
 
 export const boards: BoardSpec[] = [
   {
@@ -107,7 +107,7 @@ export const boards: BoardSpec[] = [
   },
   {
     board: 'ChatAttach',
-    route: `${CHAT_SCENARIO_ROUTE}?pending=checkout-before.png%7CPNG%2C%20640%20KB`,
+    route: `${CHAT_SCENARIO_ROUTE}?pending=checkout-before.png%7CPNG%2C%20640%20KB&menu=row:topic-bench`,
     scenario: 'chat-attach',
     controls: [
       { testid: 'new-chat', expect: 'state:[data-testid="new-group"]' },
