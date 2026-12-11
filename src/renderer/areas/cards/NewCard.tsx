@@ -43,7 +43,7 @@ export function NewCard({ query }: { query: Record<string, string> }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
-  const pick = (id: string, label: string, onSelect: () => void): MenuItem => ({ id, label, icon: 'check', testid: id, onSelect })
+  const pick = (id: string, label: string, onSelect: () => void, checked: boolean): MenuItem => ({ id, label, icon: 'check', checked, testid: id, onSelect })
   return (
     <>
       <div className="scrim" onClick={cancel} data-testid="scrim" />
@@ -78,16 +78,16 @@ export function NewCard({ query }: { query: Record<string, string> }) {
             <textarea rows={2} value={body} onChange={(e) => setBody(e.target.value)} data-testid="new-body" />
           </label>
           <div className="cards-new__pills">
-            <Pill name="new-lead" label="Lead" value={lead?.name ?? 'none'} testid="new-lead" items={live.map((p) => pick(`new-lead-${p.id}`, p.name, () => setLeadId(p.id)))} />
-            <Pill name="new-risk" label="Risk" value={cap(risk)} testid="new-risk" items={RISKS.map((r) => pick(`new-risk-${r}`, cap(r), () => setRisk(r)))} />
+            <Pill name="new-lead" label="Lead" value={lead?.name ?? 'none'} testid="new-lead" items={live.map((p) => pick(`new-lead-${p.id}`, p.name, () => setLeadId(p.id), lead?.id === p.id))} />
+            <Pill name="new-risk" label="Risk" value={cap(risk)} testid="new-risk" items={RISKS.map((r) => pick(`new-risk-${r}`, cap(r), () => setRisk(r), risk === r))} />
             <Pill
               name="new-jira"
               label="Jira"
               value={issue || 'none'}
               testid="new-jira"
-              items={[pick('new-jira-none', 'none', () => setIssue('')), ...Object.keys(jira).map((k) => pick(`new-jira-${k}`, k, () => setIssue(k)))]}
+              items={[pick('new-jira-none', 'none', () => setIssue(''), !issue), ...Object.keys(jira).map((k) => pick(`new-jira-${k}`, k, () => setIssue(k), issue === k))]}
             />
-            <Pill name="new-start" label="Start" value={STARTS.find((s) => s.id === start)?.label ?? ''} testid="new-start" items={STARTS.map((s) => pick(`new-start-${s.id}`, s.label, () => setStart(s.id)))} />
+            <Pill name="new-start" label="Start" value={STARTS.find((s) => s.id === start)?.label ?? ''} testid="new-start" items={STARTS.map((s) => pick(`new-start-${s.id}`, s.label, () => setStart(s.id), start === s.id))} />
           </div>
           <div className="cards-new__foot">
             <div style={{ flex: 1 }} />

@@ -63,6 +63,10 @@ export const area: DataArea = {
       setAsk(ctx, id, { status: 'answered' })
       postMessage(ctx, `lead-${a.project}`, 'owner', text)
     },
+    'ask.dismiss': ({ id }, ctx) => {
+      need(ctx.snap.asks[id], `ask ${id}`)
+      setAsk(ctx, id, { status: 'deferred' })
+    },
     'ask.decide': ({ id, decision }, ctx) => {
       const status = DECISIONS[decision as string]
       if (!status) throw new Error(`unknown decision ${decision}`)

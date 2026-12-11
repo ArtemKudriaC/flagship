@@ -232,6 +232,7 @@ const handlers: Partial<Record<CommandName, Handler>> = {
   'card.sendToMachine': async () => fail('only-this-mac', ONLY_THIS_MAC, 'card.sendToMachine'),
   'machine.switch': async () => fail('only-this-mac', ONLY_THIS_MAC, 'machine.switch'),
   'machine.connect': async () => fail('only-this-mac', ONLY_THIS_MAC, 'machine.connect'),
+  'ask.dismiss': async ({ id }, c) => c.app.update((d) => void (d.dismissedAsks.includes(id) || d.dismissedAsks.push(id))),
   'ask.answer': async ({ id, text }, c) => void (await c.squad(['answer', askId(id), text, '--via', 'cockpit'])),
   'ask.decide': async ({ id, decision, feedback }, c) => {
     if (!DECISIONS.includes(decision)) fail('invalid-command', `the decision is one of ${DECISIONS.join(', ')}`)

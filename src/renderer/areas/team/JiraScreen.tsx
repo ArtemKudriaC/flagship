@@ -87,7 +87,7 @@ function IssueDetail({ issue }: { issue: TeamIssue }) {
             width={240}
             leading={target && <GreyMark project={target.id} size={14} />}
             value={target ? `${target.name} lead` : 'Choose a lead'}
-            items={leads.map((p) => ({ id: p.id, label: `${p.name} lead`, icon: 'check' as const, testid: `target-${p.id}`, onSelect: () => setQuery({ to: p.id, menu: null }) }))}
+            items={leads.map((p) => ({ id: p.id, label: `${p.name} lead`, icon: 'check' as const, checked: target?.id === p.id, testid: `target-${p.id}`, onSelect: () => setQuery({ to: p.id, menu: null }) }))}
           />
           <Button size="s" disabled={sent} onClick={sendToWork} data-testid="send-to-work">Send to work</Button>
         </div>
@@ -103,6 +103,7 @@ function IssueDetail({ issue }: { issue: TeamIssue }) {
                 id: s,
                 label: s,
                 icon: 'check' as const,
+                checked: issue.status === s,
                 testid: `status-${slug(s)}`,
                 onSelect: () => void dispatch('jira.transition', { key, status: s }, () => [set(['jira', key, 'status'], s)]),
               }))}
@@ -119,6 +120,7 @@ function IssueDetail({ issue }: { issue: TeamIssue }) {
                 id: n,
                 label: n,
                 icon: 'check' as const,
+                checked: issue.assignee === n,
                 testid: `assignee-${slug(n)}`,
                 onSelect: () => void dispatch('jira.assign', { key, assignee: n }, () => [set(['jira', key, 'assignee'], n), set(['jira', key, 'mine'], n === owner)]),
               }))}
@@ -135,6 +137,7 @@ function IssueDetail({ issue }: { issue: TeamIssue }) {
                 id: p,
                 label: p,
                 icon: 'check' as const,
+                checked: issue.priority === p,
                 testid: `priority-${slug(p)}`,
                 onSelect: () => void dispatch('jira.priority', { key, priority: p }, () => [set(['jira', key, 'priority'], p)]),
               }))}

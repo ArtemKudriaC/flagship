@@ -44,10 +44,10 @@ export function CardsScreen({ query, children }: { query: Record<string, string>
   const withQuery = (patch: Record<string, string | null>) => href('/cards', { ...keep, ...patch })
   const projectName = filters.project ? projects[filters.project]?.name ?? filters.project : 'All'
   const projectItems: MenuItem[] = [
-    { id: 'project-all', label: 'All', icon: 'check', testid: 'project-all', onSelect: () => setQuery({ project: null }) },
-    ...live.map((p) => ({ id: `project-${p.id}`, label: p.name, icon: 'check' as const, testid: `project-${p.id}`, onSelect: () => setQuery({ project: p.id }) })),
+    { id: 'project-all', label: 'All', icon: 'check', checked: !filters.project, testid: 'project-all', onSelect: () => setQuery({ project: null }) },
+    ...live.map((p) => ({ id: `project-${p.id}`, label: p.name, icon: 'check' as const, checked: filters.project === p.id, testid: `project-${p.id}`, onSelect: () => setQuery({ project: p.id }) })),
   ]
-  const dateItems: MenuItem[] = DATES.map((d) => ({ id: `date-${d.id}`, label: d.label, icon: 'check' as const, testid: `date-${d.id}`, onSelect: () => setQuery({ date: d.id }) }))
+  const dateItems: MenuItem[] = DATES.map((d) => ({ id: `date-${d.id}`, label: d.label, icon: 'check' as const, checked: (filters.date || '7d') === d.id, testid: `date-${d.id}`, onSelect: () => setQuery({ date: d.id }) }))
   const showSearch = searching || filters.q !== ''
 
   const header = (

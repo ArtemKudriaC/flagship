@@ -128,6 +128,7 @@ export function MrsScreen() {
               id: n.id || 'all',
               label: n.name,
               icon: 'check' as const,
+              checked: (n.id || '') === project,
               testid: `project-${n.id || 'all'}`,
               onSelect: () => setQuery({ project: n.id || null, mr: null, menu: null }),
             }))}

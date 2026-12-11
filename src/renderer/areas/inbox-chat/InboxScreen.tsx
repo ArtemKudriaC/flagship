@@ -111,11 +111,17 @@ function AskText({ ask }: { ask: AskX }) {
 
 function DetailHead({ ask, project }: { ask: AskX; project?: Project }) {
   const plain = ask.kind === 'question' || ask.kind === 'secret'
+  const dismiss = (
+    <button type="button" className="ib-dismiss" onClick={() => void dispatch('ask.dismiss', { id: ask.id }, () => [set(['asks', ask.id, 'status'], 'deferred')])} data-testid="ask-dismiss">
+      Dismiss
+    </button>
+  )
   if (plain) {
     return (
       <div className="ib-head" data-testid="detail-head">
         {project && <LeadMark shape={project.mark.shape} size={20} fill={project.mark.color} />}
         {[`${ask.project} lead`, ask.card, ageOf(ask)].filter(Boolean).join(' · ')}
+        {dismiss}
       </div>
     )
   }
@@ -123,6 +129,7 @@ function DetailHead({ ask, project }: { ask: AskX; project?: Project }) {
     <div className="ib-head" data-testid="detail-head">
       {project && <LeadMark shape={project.mark.shape} size={20} fill={project.mark.color} eye={{ w: 4, h: 2, gap: 3 }} />}
       <b>{ask.project} lead</b> asks you <span style={{ fontSize: 'var(--fs-meta)' }}>{ask.card}</span>
+      {dismiss}
     </div>
   )
 }

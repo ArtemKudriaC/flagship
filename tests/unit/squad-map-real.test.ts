@@ -96,3 +96,17 @@ test('an orphaned card counts as failed and a stopped one stays held', () => {
   assert.equal(withWorker('o1', { status: 'orphaned' }).state, 'failed')
   assert.equal(withWorker('s1', { status: 'stopped' }).state, 'held')
 })
+
+test('a dismissed ask and a queue-position line never reach the inbox', () => {
+  const { i } = real()
+  i.snapshot.asks = [{ project: 'app', items: [
+    { id: 'q-keep', project: 'app', question: 'Which repo?', ts: T, status: 'open' },
+    { id: 'q-gone', project: 'app', question: 'Ship it?', ts: T, status: 'open' },
+    { id: 'queue:app:b', project: 'app', card: 'b', question: 'waiting b: after: after a, which has not merged (queued)', ts: T, status: 'open' },
+    { id: 'queue:app:c', project: 'app', card: 'c', question: 'c lost its worker', ts: T, status: 'open' },
+  ] }]
+  i.queue = []
+  i.app.dismissedAsks = ['q-gone']
+  const { snap } = buildSnapshot(i, '/root')
+  assert.deepEqual(Object.keys(snap.asks).sort(), ['q-keep', 'queue:app:c'])
+})

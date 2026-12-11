@@ -180,3 +180,6 @@
 .ic-trow:hover .ic-hash { color: var(--text-2); }
 .ic-att__size { color: var(--text-3); }
 .ic-att:hover .ic-att__size { color: var(--text-2); }
+.ib-dismiss { margin-left: auto; height: 26px; padding: 0 10px; border: 0; border-radius: var(--r-7); background: transparent; color: var(--text-2); font: inherit; font-size: var(--fs-meta); transition: background-color var(--t-hover), color var(--t-hover); }
+.ib-dismiss:hover { background: var(--fill); color: var(--ink); }
+.ib-dismiss:active { background: var(--selected); }

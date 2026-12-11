@@ -90,7 +90,8 @@ export function Menu({ items, onClose, style, testid }: { items: MenuItem[]; onC
             {it.danger && <div className="menu__sep" />}
             <button
               type="button"
-              role="menuitem"
+              role={it.checked === undefined ? 'menuitem' : 'menuitemradio'}
+              aria-checked={it.checked}
               className="menu__item"
               data-testid={it.testid ?? `menu-${it.id}`}
               onClick={() => {
@@ -101,7 +102,7 @@ export function Menu({ items, onClose, style, testid }: { items: MenuItem[]; onC
                 }
               }}
             >
-              <Icon name={it.icon} />
+              <Icon name={it.icon} style={it.checked === false ? { flex: 'none', visibility: 'hidden' } : { flex: 'none' }} />
               {it.label}
             </button>
           </div>
@@ -132,6 +133,7 @@ export interface MenuItem {
   label: string
   icon: IconName
   danger?: boolean
+  checked?: boolean
   testid?: string
   confirm?: { title: string; body: string; confirmLabel: string }
   onSelect?: () => void

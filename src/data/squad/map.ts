@@ -43,7 +43,7 @@ export interface Input {
   configs: Map<string, Raw>
   turns: Raw[]
   drafts: Map<string, Raw>
-  app: { discardedDrafts: string[]; editedDrafts: string[]; chiefStarts: { id: string; ts: string }[]; proposals: Record<string, string>; settings: Record<string, unknown>; marks?: Record<string, number> }
+  app: { discardedDrafts: string[]; editedDrafts: string[]; chiefStarts: { id: string; ts: string }[]; proposals: Record<string, string>; settings: Record<string, unknown>; marks?: Record<string, number>; dismissedAsks?: string[] }
   now: number
 }
 
@@ -211,6 +211,8 @@ function mapQueueItem(it: Raw): AskX {
   return ask
 }
 
+const QUEUE_WAIT = /^waiting \S+: /
+
 function mapFeedAsk(a: Raw): AskX {
   const id = String(a.id)
   const question = String(a.question ?? '')
@@ -295,7 +297,11 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
 
   const feed: AskX[] = (raw.asks ?? []).flatMap((g: Raw) => (g.items ?? []).map(mapFeedAsk))
   const queued: AskX[] = input.queue.map(mapQueueItem)
-  for (const a of [...queued, ...feed]) s.asks[a.id] = a
+  const dismissed = new Set(input.app.dismissedAsks ?? [])
+  for (const a of [...queued, ...feed]) {
+    if (dismissed.has(a.id) || (a.kind === 'stuck' && a.card && QUEUE_WAIT.test(a.title))) continue
+    s.asks[a.id] = a
+  }
   const openByProject = new Map<string, number>()
   for (const a of Object.values(s.asks)) openByProject.set(a.project, (openByProject.get(a.project) ?? 0) + 1)
   const askByCard = new Map<string, string>()

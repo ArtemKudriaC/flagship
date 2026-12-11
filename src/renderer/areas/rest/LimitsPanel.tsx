@@ -3,6 +3,7 @@ import type { RestLimits } from '../../../shared/contract-rest'
 import { navigate, setQuery } from '../../router'
 import { dispatch, useStore } from '../../store'
 import { Popover } from '../../ui'
+import { peekLimits } from '../../shell/peek'
 import { refillTime } from './format'
 
 function Row({ label, value, pct, sub, testid }: { label: string; value: string; pct: number; sub: string; testid: string }) {
@@ -42,7 +43,7 @@ export function LimitsPanel({ asRoute }: { asRoute?: boolean }) {
   const low = limits.state !== 'ok'
   const lowest = limits.windows.reduce((at, w, i, all) => (w.percentLeft < all[at].percentLeft ? i : at), 0)
   return (
-    <Popover label="Limits" onClose={close} style={{ left: 66, bottom: 96, width: 300, padding: '12px 16px 6px' }}>
+    <Popover label="Limits" onClose={close} onHover={asRoute ? undefined : peekLimits} style={{ left: 66, bottom: 96, width: 300, padding: '12px 16px 6px' }}>
       <h2 style={{ margin: '0 0 8px', fontSize: 'var(--fs-section)', fontWeight: 600 }}>Limits</h2>
       {limits.windows.map((w, i) => (
         <Row

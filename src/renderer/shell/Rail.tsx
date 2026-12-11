@@ -5,6 +5,7 @@ import { cx } from '../ui'
 
 interface Item { id: string; label: string; icon: IconName; to: string; testid: string }
 
+import { peekLimits } from './peek'
 const ITEMS: Item[] = [
   { id: 'inbox', label: 'Inbox', icon: 'inbox', to: '/inbox', testid: 'rail-inbox' },
   { id: 'projects', label: 'Projects', icon: 'projects', to: '/projects', testid: 'rail-projects' },
@@ -53,7 +54,7 @@ export function Rail() {
         </a>
       ))}
       <div style={{ flex: 1 }} />
-      <a className={cx('rail__item', 'rail__battery', active === 'limits' && 'rail__item--active')} href={href('/limits')} aria-label={limits.unknown ? 'Limits' : `Limits, ${limits.percentLeft}% left`} data-testid="rail-limits">
+      <a className={cx('rail__item', 'rail__battery', active === 'limits' && 'rail__item--active')} href={href('/limits')} aria-label={limits.unknown ? 'Limits' : `Limits, ${limits.percentLeft}% left`} onMouseEnter={() => peekLimits(true)} onMouseLeave={() => peekLimits(false)} data-testid="rail-limits">
         <Battery percent={limits.unknown ? undefined : limits.percentLeft} />
       </a>
       <a className={tile('settings')} href={href('/settings')} style={{ marginBottom: 8 }} aria-current={active === 'settings' ? 'page' : undefined} data-testid="rail-settings">

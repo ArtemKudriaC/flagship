@@ -82,7 +82,7 @@ export function NewGroupModal() {
                   <Menu
                     onClose={() => setOpen(false)}
                     style={{ width: 200, top: 36, left: 0 }}
-                    items={picked.map((p) => ({ id: `ng-resp-${p}`, label: leadName(p), icon: 'check' as const, onSelect: () => setResponder(p) }))}
+                    items={picked.map((p) => ({ id: `ng-resp-${p}`, label: leadName(p), icon: 'check' as const, checked: chosen === p, onSelect: () => setResponder(p) }))}
                     testid="ng-responder-menu"
                   />
                 )}

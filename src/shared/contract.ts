@@ -292,6 +292,7 @@ export const COMMANDS = {
   'card.stop': { key: 's' },
   'card.restore': { key: 's' },
   'ask.answer': { id: 's', text: 's' },
+  'ask.dismiss': { id: 's' },
   'ask.decide': { id: 's', decision: 's', feedback: 's?' },
   'thread.create': { title: 's', kind: 's', members: 'a?', defaultResponder: 's?', project: 's?', id: 's?' },
   'thread.addLead': { id: 's', project: 's' },

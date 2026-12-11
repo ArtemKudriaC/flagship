@@ -28,7 +28,7 @@ export function Drawer({ label, width, onClose, children }: { label: string; wid
   )
 }
 
-export function Popover({ label, onClose, style, children }: { label: string; onClose: () => void; style?: CSSProperties; children: ReactNode }) {
+export function Popover({ label, onClose, style, children, onHover }: { label: string; onClose: () => void; style?: CSSProperties; children: ReactNode; onHover?: (over: boolean) => void }) {
   const ref = useRef<HTMLElement>(null)
   useEffect(() => {
     const down = (e: MouseEvent) => {
@@ -38,7 +38,7 @@ export function Popover({ label, onClose, style, children }: { label: string; on
     return () => document.removeEventListener('mousedown', down)
   }, [onClose])
   return (
-    <section ref={ref} className="popover" aria-label={label} style={style} data-testid="popover">
+    <section ref={ref} className="popover" aria-label={label} style={style} data-testid="popover" onMouseEnter={onHover && (() => onHover(true))} onMouseLeave={onHover && (() => onHover(false))}>
       {children}
     </section>
   )

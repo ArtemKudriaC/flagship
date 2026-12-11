@@ -53,12 +53,14 @@ function GroupHeader({ thread }: { thread: Thread }) {
       id: `resp-${p}`,
       label: leadName(p),
       icon: 'check' as const,
+      checked: thread.defaultResponder === p,
       onSelect: () => void dispatch('thread.setResponder', { id: thread.id, project: p }, () => [set(['threads', thread.id, 'defaultResponder'], p)]),
     })),
     {
       id: 'resp-all',
       label: 'All leads',
       icon: 'check' as const,
+      checked: thread.defaultResponder === 'all',
       onSelect: () => void dispatch('thread.setResponder', { id: thread.id, project: 'all' }, () => [set(['threads', thread.id, 'defaultResponder'], 'all')]),
     },
   ]

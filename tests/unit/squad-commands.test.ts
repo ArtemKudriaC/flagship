@@ -159,8 +159,11 @@ test('app-side commands write the app file, not squad', async () => {
   await s.run({ name: 'proposal.decide', args: { id: 'p1', decision: 'approve' } })
   await s.run({ name: 'chief.discard', args: { conversation: 'chief', draft: 'd1' } })
   await s.run({ name: 'chief.new', args: { id: 'chief-9' } })
+  await s.run({ name: 'ask.dismiss', args: { id: 'q1' } })
+  await s.run({ name: 'ask.dismiss', args: { id: 'q1' } })
   assert.deepEqual(s.squad, [])
   const file = JSON.parse(fs.readFileSync(path.join(s.dir, 'app-state.json'), 'utf8'))
+  assert.deepEqual(file.dismissedAsks, ['q1'])
   assert.deepEqual(file.settings, { archiveAfterDays: 14, pushToPhone: true })
   assert.deepEqual(file.proposals, { p1: 'approved' })
   assert.deepEqual(file.discardedDrafts, ['d1'])
@@ -266,7 +269,7 @@ test('project.inspect reads the folder: branch, remote, tests, and whether squad
 })
 
 test('every Command is covered: argv case, refusal case, or a named app-side or test-only reason', () => {
-  const covered = new Set<string>([...cases.map((c) => c.name), ...refused.map((r) => r[0]), 'jira.sendToWork', 'settings.set', 'proposal.decide', 'chief.discard', 'chief.new', 'attachment.open', 'connection.disconnect', 'project.inspect'])
+  const covered = new Set<string>([...cases.map((c) => c.name), ...refused.map((r) => r[0]), 'jira.sendToWork', 'settings.set', 'proposal.decide', 'chief.discard', 'chief.new', 'ask.dismiss', 'attachment.open', 'connection.disconnect', 'project.inspect'])
   const elsewhere: Record<string, string> = {
     'voice.transcribe': 'handled in src/data/index.ts with the local model, not squad',
     'test.setScenario': 'test only, the real source answers missing-squad-command',
