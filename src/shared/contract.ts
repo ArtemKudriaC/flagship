@@ -30,6 +30,7 @@ export interface Lead {
   state: 'working' | 'waiting' | 'blocked' | 'idle' | 'asleep' | 'stopped'
   status: { icon: LeadIcon; text: string }
   now: string
+  nowAt?: string
   lastActive?: string
   workers: { running: number; max: number }
   sources: string[]

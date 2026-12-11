@@ -41,6 +41,16 @@ test('an older squad answers with the generic usage line and becomes missing-squ
   await assert.rejects(makeSquad('squad', '/r', exec, BASE_ENV)(['snapshot', '--json']), (e: SourceError) => e.error.code === 'missing-squad-command')
 })
 
+test('a squad that cannot post into a free channel thread becomes missing-squad-command', async () => {
+  const exec: Exec = async () => {
+    throw Object.assign(new Error('x'), { code: 1, stdout: '', stderr: "squad: post: a free channel's thread session is not supported by this binary", timedOut: false })
+  }
+  await assert.rejects(
+    makeSquad('squad', '/r', exec, BASE_ENV)(['post', 'launch', '-', 'a private text']),
+    (e: SourceError) => e.error.code === 'missing-squad-command' && e.error.command === 'post' && !/private/.test(JSON.stringify(e.error)),
+  )
+})
+
 test('a refusal keeps squad own words, and a missing binary is said plainly', async () => {
   const refuse: Exec = async () => {
     throw Object.assign(new Error('x'), { code: 1, stdout: '', stderr: "squad: archiving a channel is the owner's", timedOut: false })
