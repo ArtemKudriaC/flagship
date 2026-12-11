@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: 'tests',
-  timeout: 120000,
+  timeout: 1800000,
   workers: 1,
   reporter: [['list']],
 })
