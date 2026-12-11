@@ -40,22 +40,13 @@ export function href(path: string, query?: Record<string, string | null | undefi
   return `#${path}${s ? `?${s}` : ''}`
 }
 
-const e2e = typeof window !== 'undefined' && (window as unknown as { flagship?: { e2e?: boolean } }).flagship?.e2e
-
 function go(hash: string, replace = false): void {
   if (hash === location.hash) return
   const apply = () => {
     if (replace) location.replace(hash)
     else location.hash = hash
   }
-  const first = (h: string) => h.replace(/^#\/?/, '').split(/[/?]/)[0]
-  const vt = (document as unknown as { startViewTransition?: (cb: () => Promise<void>) => unknown }).startViewTransition
-  if (!e2e && vt && first(hash) !== first(location.hash)) {
-    vt.call(document, () => {
-      apply()
-      return new Promise<void>((r) => requestAnimationFrame(() => r()))
-    })
-  } else apply()
+  apply()
 }
 
 export function navigate(path: string, query?: Record<string, string | null | undefined>): void {
