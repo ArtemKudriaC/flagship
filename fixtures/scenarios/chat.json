@@ -103,59 +103,61 @@
   },
   "messages": {
     "lead-ai-core": {
-      "m1": {
-        "id": "m1",
-        "n": 1,
-        "ts": "2026-12-11T09:12:00Z",
-        "author": "owner",
-        "text": "The bench is done. Write the per-case report and look at what failed in both arms.",
-        "attachments": [],
-        "cards": []
-      },
-      "m2": {
-        "id": "m2",
-        "n": 2,
-        "ts": "2026-12-11T09:13:00Z",
-        "author": "lead:ai-core",
-        "text": "Filed two cards. One writes the report from the 32 runs; the other finds why three cases failed in both arms.",
-        "attachments": [],
-        "cards": [
-          "AIC-412",
-          "SQ-232"
-        ],
-        "mark": "dots"
-      },
-      "m3": {
-        "id": "m3",
-        "n": 3,
-        "ts": "2026-12-11T11:58:00Z",
-        "author": "owner",
-        "text": "Report first, the other can wait.",
-        "attachments": [],
-        "cards": []
-      },
-      "m4": {
-        "id": "m4",
-        "n": 4,
-        "ts": "2026-12-11T12:28:00Z",
-        "author": "lead:ai-core",
-        "text": "Moved AIC-412 to the front. Worker 3 started it.",
-        "attachments": [],
-        "cards": [],
-        "mark": "working"
-      },
-      "m5": {
-        "id": "m5",
-        "n": 5,
-        "ts": "2026-12-11T12:31:00Z",
-        "author": "lead:ai-core",
-        "text": "SQ-229 works, but it changes the file that tests it. Review it before it merges?",
-        "attachments": [],
-        "cards": [
-          "SQ-229"
-        ],
-        "mark": "waiting",
-        "question": true
+      "$set": {
+        "m1": {
+          "id": "m1",
+          "n": 1,
+          "ts": "2026-12-11T09:12:00Z",
+          "author": "owner",
+          "text": "The bench is done. Write the per-case report and look at what failed in both arms.",
+          "attachments": [],
+          "cards": []
+        },
+        "m2": {
+          "id": "m2",
+          "n": 2,
+          "ts": "2026-12-11T09:13:00Z",
+          "author": "lead:ai-core",
+          "text": "Filed two cards. One writes the report from the 32 runs; the other finds why three cases failed in both arms.",
+          "attachments": [],
+          "cards": [
+            "AIC-412",
+            "SQ-232"
+          ],
+          "mark": "dots"
+        },
+        "m3": {
+          "id": "m3",
+          "n": 3,
+          "ts": "2026-12-11T11:58:00Z",
+          "author": "owner",
+          "text": "Report first, the other can wait.",
+          "attachments": [],
+          "cards": []
+        },
+        "m4": {
+          "id": "m4",
+          "n": 4,
+          "ts": "2026-12-11T12:28:00Z",
+          "author": "lead:ai-core",
+          "text": "Moved AIC-412 to the front. Worker 3 started it.",
+          "attachments": [],
+          "cards": [],
+          "mark": "working"
+        },
+        "m5": {
+          "id": "m5",
+          "n": 5,
+          "ts": "2026-12-11T12:31:00Z",
+          "author": "lead:ai-core",
+          "text": "SQ-229 works, but it changes the file that tests it. Review it before it merges?",
+          "attachments": [],
+          "cards": [
+            "SQ-229"
+          ],
+          "mark": "waiting",
+          "question": true
+        }
       }
     }
   },
