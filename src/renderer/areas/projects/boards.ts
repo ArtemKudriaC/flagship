@@ -106,12 +106,6 @@ export const boards: BoardSpec[] = [
     ],
   },
   {
-    board: 'LeadSettings+restore',
-    route: '#/archive',
-    scenario: 'base',
-    controls: [{ testid: 'restore-project-ai-core', expect: 'command:archive.restore' }],
-  },
-  {
     board: 'AddProject',
     route: '#/projects/ai-core?m=add-project:~/IdeaProjects/perlina',
     scenario: 'base',
