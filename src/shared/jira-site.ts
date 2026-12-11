@@ -12,7 +12,7 @@ export function normaliseJiraSite(input: unknown): string | null {
   if (!host || host.length > 253) return null
   const labels = host.split('.')
   if (labels.length < 2 || !labels.every((l) => LABEL.test(l))) return null
-  if (/^\d+$/.test(labels[labels.length - 1])) return null
+  if (/^(\d+|0x[0-9a-f]*)$/.test(labels[labels.length - 1])) return null
   return `https://${host}`
 }
 

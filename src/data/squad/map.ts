@@ -397,6 +397,8 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
       if (review && w?.mr_url) card.review = mapReview(review, input.queue.find((q) => q.mr?.url === w.mr_url))
       const ask = askByCard.get(`${id}/${real}`)
       if (ask) card.detail = { needsYou: true, held: { kind: 'question', id: ask } }
+      if (card.state === 'archived' && ask) card.state = 'waiting'
+      else if (card.state === 'archived' && w?.mr_url && input.queue.some((q) => q.mr?.url === w.mr_url)) card.state = 'held'
       s.cards[key] = card
     }
   }

@@ -1,5 +1,5 @@
 import type { Card, CardState } from '../../../shared/contract'
-import { cap, plural } from '../../ui'
+import { cap, plural } from '../../ui/util'
 
 export type ColumnId = 'queued' | 'running' | 'checks' | 'waiting' | 'review' | 'done'
 
@@ -62,7 +62,8 @@ export function buildBoard(cards: Record<string, Card>, order: Record<string, st
     if (!col) continue
     if (f.project && c.project !== f.project) continue
     if (q && !c.title.toLowerCase().includes(q) && !c.key.toLowerCase().includes(q)) continue
-    if ((col === 'done' || c.state === 'failed' || c.state === 'held') && c.doneAt && newest - (Date.parse(c.doneAt) || 0) >= span) continue
+    const needed = c.state !== 'done' && (!!c.detail?.needsYou || !!c.mr)
+    if (!needed && (col === 'done' || c.state === 'failed' || c.state === 'held') && c.doneAt && newest - (Date.parse(c.doneAt) || 0) >= span) continue
     by.get(col)!.push(c)
   }
   by.get('queued')!.sort((a, b) => (pos.get(a.key) ?? 1e9) - (pos.get(b.key) ?? 1e9))

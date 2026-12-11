@@ -77,3 +77,22 @@ test('a long chief question gets a title cut at a word', () => {
   assert.ok(title.length <= 61)
   assert.ok('What needs my attention right now across the projects? Be short and name the cards'.startsWith(title.slice(0, -1)))
 })
+
+function withWorker(key: string, worker: Raw) {
+  const { i, row } = real()
+  row.status.workers.push({ key, ...worker })
+  row.cards.push({ key, fields: { title: key } })
+  i.cardLists.get('app')!.push({ key, archived: false, fields: { title: key }, body: '' })
+  return buildSnapshot(i, '/root').snap.cards[key]
+}
+
+test('a cancelled card goes to the archive, unless its merge request still waits in the inbox', () => {
+  assert.equal(withWorker('c1', { status: 'cancelled' }).state, 'archived')
+  assert.equal(withWorker('c2', { status: 'cancelled', mr_url: 'https://example.com/mr/1' }).state, 'archived')
+  assert.equal(withWorker('c3', { status: 'cancelled', mr_url: 'https://github.com/o/r/pull/7' }).state, 'held')
+})
+
+test('an orphaned card counts as failed and a stopped one stays held', () => {
+  assert.equal(withWorker('o1', { status: 'orphaned' }).state, 'failed')
+  assert.equal(withWorker('s1', { status: 'stopped' }).state, 'held')
+})

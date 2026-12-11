@@ -131,8 +131,8 @@ app.whenReady().then(() => {
     else notifyDown()
   })
   ipcMain.on('flagship-window', (e, action: unknown) => {
-    const w = BrowserWindow.fromWebContents(e.sender)
-    if (!w) return
+    const w = win
+    if (!w || e.sender !== w.webContents) return
     if (action === 'close') w.close()
     else if (action === 'minimize') w.minimize()
     else if (action === 'zoom') w.setFullScreen(!w.isFullScreen())

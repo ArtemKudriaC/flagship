@@ -133,13 +133,19 @@ export async function connectJira(a: JiraConnectArgs, c: Pick<RealCtx, 'exec' | 
 }
 
 export async function disconnectJira(c: Pick<RealCtx, 'exec' | 'app'>): Promise<void> {
+  try {
+    await c.exec('security', ['delete-generic-password', '-s', KEYCHAIN_SERVICE, '-a', KEYCHAIN_ACCOUNT], { cwd: os.homedir(), env: process.env, timeout: 8000, maxBuffer: 1e6 })
+  } catch (err) {
+    const e = err as { code?: unknown; stderr?: unknown; message?: unknown }
+    const gone = e.code === 44 || /could not be found/i.test(`${String(e.stderr ?? '')} ${String(e.message ?? '')}`)
+    if (!gone) fail('failed', 'The Jira token could not be removed from the Keychain. Jira stays connected', 'connection.disconnect')
+  }
   c.app.update((d) => {
     delete d.settings.jiraSite
     delete d.settings.jiraEmail
   })
   probed = null
   team.jiraDisconnected()
-  await c.exec('security', ['delete-generic-password', '-s', KEYCHAIN_SERVICE, '-a', KEYCHAIN_ACCOUNT], { cwd: os.homedir(), env: process.env, timeout: 8000, maxBuffer: 1e6 }).catch(() => undefined)
 }
 
 async function recheck(kind: string): Promise<void> {

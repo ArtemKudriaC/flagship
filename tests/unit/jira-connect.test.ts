@@ -156,3 +156,34 @@ test('disconnect removes site, email and the Keychain item', async () => {
   assert.deepEqual(h.s.other.map((c) => [c.file, c.args]), [['security', ['delete-generic-password', '-s', 'Flagship', '-a', 'jira-token']]])
   assert.deepEqual(h.sets.at(-1)?.value, { kind: 'jira', state: 'none', account: '', required: false, email: '' })
 })
+
+test('disconnect that cannot remove the Keychain item fails and keeps Jira connected', async () => {
+  const h = harness(() => answer(200))
+  h.s.ctx.app.update((d) => {
+    d.settings.jiraSite = 'https://acme.atlassian.net'
+    d.settings.jiraEmail = EMAIL
+  })
+  const exec = async () => {
+    throw Object.assign(new Error('security: timed out'), { code: 'ETIMEDOUT' })
+  }
+  await assert.rejects(disconnectJira({ ...h.s.ctx, exec } as never), /could not be removed/)
+  assert.equal(h.s.ctx.app.value.settings.jiraSite, 'https://acme.atlassian.net')
+  assert.equal(h.s.ctx.app.value.settings.jiraEmail, EMAIL)
+})
+
+test('disconnect with no Keychain item still clears site and email', async () => {
+  const h = harness(() => answer(200))
+  h.s.ctx.app.update((d) => {
+    d.settings.jiraSite = 'https://acme.atlassian.net'
+    d.settings.jiraEmail = EMAIL
+  })
+  const exec = async () => {
+    throw Object.assign(new Error('exit 44'), { code: 44, stderr: 'security: SecKeychainSearchCopyNext: The specified item could not be found in the keychain.' })
+  }
+  await disconnectJira({ ...h.s.ctx, exec } as never)
+  assert.equal(h.s.ctx.app.value.settings.jiraSite, undefined)
+})
+
+test('site normalisation refuses hex and octal IPv4 forms', () => {
+  for (const bad of ['0x7f.0x1', '127.0.0.0x1', 'https://0x7f.1', '0177.0.0.01']) assert.equal(normaliseJiraSite(bad), null, bad)
+})
