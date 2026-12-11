@@ -1,0 +1,5 @@
+.machines__title { margin: 2px 12px 8px; font-size: var(--fs-base); font-weight: 600; }
+.machines__row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: var(--r-9); background: transparent; font: inherit; color: var(--ink); }
+.machines__row:hover, .machines__row[data-current='true'] { background: var(--fill); }
+.machines__row:disabled { opacity: 0.6; }
+.machines__icon { width: 30px; height: 30px; flex: none; border-radius: var(--r-8); box-shadow: var(--shadow-ring-inset); background: var(--surface); display: flex; align-items: center; justify-content: center; }

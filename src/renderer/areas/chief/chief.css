@@ -1,0 +1,2 @@
+.chief__head { height: var(--h-header); flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line); }
+.chief__log { flex: 1; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
