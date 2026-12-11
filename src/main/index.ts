@@ -1,5 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, MessageChannelMain, session, shell, systemPreferences, utilityProcess } from 'electron'
 import path from 'node:path'
+import { restartDelay } from './restart'
 import { startUpdates } from './updates'
 
 const e2e = process.env.FLAGSHIP_E2E === '1'
@@ -10,16 +11,40 @@ if (e2e) {
 let win: BrowserWindow | null = null
 let data: Electron.UtilityProcess | null = null
 let quitting = false
+let rendererReady = false
+const crashes: number[] = []
+
+function notifyDown(): void {
+  win?.webContents.send('flagship-data-down')
+}
+
+function onDataExit(child: Electron.UtilityProcess): void {
+  if (data !== child) return
+  data = null
+  notifyDown()
+  if (quitting) return
+  const delay = restartDelay(crashes, Date.now())
+  if (delay === null) return
+  setTimeout(() => {
+    if (!quitting && !data) startData()
+  }, delay)
+}
 
 function startData(): void {
-  data = utilityProcess.fork(path.join(__dirname, 'data.cjs'), [], {
+  const child = utilityProcess.fork(path.join(__dirname, 'data.cjs'), [], {
     serviceName: 'flagship-data',
     env: { ...process.env, FLAGSHIP_SOURCE: process.env.FLAGSHIP_SOURCE ?? (app.isPackaged ? 'squad' : 'fake'), FLAGSHIP_USER_DATA: app.getPath('userData') } as Record<string, string>,
   })
-  data.on('message', (m) => {
-    if (m?.type === 'fatal') console.error('data layer failed:', m.message)
+  data = child
+  child.on('message', (m) => {
+    if (m?.type === 'fatal') {
+      console.error('data layer failed:', m.message)
+      child.kill()
+    }
     if (m?.type === 'open-file') void openFile(m)
   })
+  child.once('exit', () => onDataExit(child))
+  if (rendererReady) connect()
 }
 
 async function openFile(m: { id: number; path: string; save: boolean }): Promise<void> {
@@ -78,7 +103,10 @@ function createWindow(): void {
   })
   if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL)
   else void win.loadFile(path.join(__dirname, '../renderer/index.html'))
-  win.on('closed', () => (win = null))
+  win.on('closed', () => {
+    win = null
+    rendererReady = false
+  })
 }
 
 app.whenReady().then(() => {
@@ -91,7 +119,10 @@ app.whenReady().then(() => {
   })
   startData()
   ipcMain.on('flagship-ready', (e) => {
-    if (win && e.sender === win.webContents) connect()
+    if (!win || e.sender !== win.webContents) return
+    rendererReady = true
+    if (data) connect()
+    else notifyDown()
   })
   ipcMain.handle('flagship-choose-folder', async (e) => {
     if (!win || e.sender !== win.webContents) return null

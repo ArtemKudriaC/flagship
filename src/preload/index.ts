@@ -5,6 +5,10 @@ ipcRenderer.on('flagship-port', (e) => {
   window.postMessage('flagship-port', '*', e.ports)
 })
 
+ipcRenderer.on('flagship-data-down', () => {
+  window.postMessage('flagship-data-down', '*')
+})
+
 contextBridge.exposeInMainWorld('flagship', {
   ready: () => ipcRenderer.send('flagship-ready'),
   chooseFolder: (): Promise<string | null> => ipcRenderer.invoke('flagship-choose-folder'),

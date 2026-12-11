@@ -43,12 +43,16 @@ function readIn(root: unknown, path: string[]): unknown {
 
 export const set = (path: string[], v: unknown): Op => ({ p: path, v })
 
+export const DOWN_TEXT = 'Squad is not responding'
+
 let port: MessagePort | null = null
+let down = false
 let nextId = 1
 const waiting = new Map<number, (r: { ok: true; data?: unknown } | { ok: false; error: CommandError }) => void>()
 let toastId = 1
 
 export function toast(text: string): void {
+  if (text === DOWN_TEXT && useStore.getState().toasts.some((t) => t.text === text)) return
   const id = toastId++
   useStore.setState((s) => ({ toasts: [...s.toasts, { id, text }] }))
   setTimeout(() => useStore.setState((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), 3500)
@@ -66,14 +70,45 @@ function onMessage(m: ToRenderer): void {
   }
 }
 
+function failPending(): void {
+  const all = [...waiting.values()]
+  waiting.clear()
+  for (const done of all) done({ ok: false, error: { code: 'failed', message: DOWN_TEXT } })
+}
+
+export function dataDown(): void {
+  const old = port
+  port = null
+  down = true
+  if (old) {
+    old.onmessage = null
+    old.close()
+  }
+  failPending()
+  toast(DOWN_TEXT)
+}
+
+export function attachPort(next: MessagePort): void {
+  if (port) {
+    port.onmessage = null
+    port.close()
+    failPending()
+  }
+  port = next
+  down = false
+  next.onmessage = (ev) => onMessage(ev.data as ToRenderer)
+  next.addEventListener('close', () => {
+    if (port === next) dataDown()
+  })
+  next.postMessage({ t: 'hello' } satisfies ToData)
+}
+
 export function connect(): void {
   const fl = (window as unknown as { flagship?: { ready(): void } }).flagship
   if (!fl) return
   window.addEventListener('message', (e) => {
-    if (e.data !== 'flagship-port' || !e.ports[0]) return
-    port = e.ports[0]
-    port.onmessage = (ev) => onMessage(ev.data as ToRenderer)
-    port.postMessage({ t: 'hello' } satisfies ToData)
+    if (e.data === 'flagship-data-down') dataDown()
+    else if (e.data === 'flagship-port' && e.ports[0]) attachPort(e.ports[0])
   })
   fl.ready()
 }
@@ -82,7 +117,7 @@ export const sentLog: string[] = []
 
 export function send(cmd: Command): Promise<{ ok: true; data?: unknown } | { ok: false; error: CommandError }> {
   return new Promise((resolve) => {
-    if (!port) return resolve({ ok: false, error: { code: 'failed', message: 'The data layer is not connected' } })
+    if (!port) return resolve({ ok: false, error: { code: 'failed', message: down ? DOWN_TEXT : 'The data layer is not connected' } })
     sentLog.push(cmd.name)
     const id = nextId++
     waiting.set(id, resolve)
