@@ -83,7 +83,7 @@ function GroupHeader({ thread }: { thread: Thread }) {
           )
         })}
       </span>
-      <span style={{ color: 'var(--text-2)' }}>{members.length} leads</span>
+      <span style={{ color: 'var(--text-2)' }}>{members.length} {members.length === 1 ? 'lead' : 'leads'}</span>
       <div className="grow" />
       <span className="ic-pop">
         <Button onClick={() => setQuery({ menu: menu === 'answers' ? null : 'answers' })} data-testid="group-answers">
