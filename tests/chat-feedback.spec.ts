@@ -71,6 +71,7 @@ test('jump to latest appears when scrolled up, counts new messages and does not 
   const list = page.locator('[data-testid="message-list"]')
   const jump = page.locator('[data-testid="jump-to-latest"]')
   await expect(list.locator('[data-testid="msg-m60"]')).toBeVisible()
+  await page.waitForTimeout(400)
   await expect(jump).toBeHidden()
   expect(await gap(list)).toBeLessThan(2)
   expect(await page.locator('[data-testid="answering-row"]').count()).toBe(0)

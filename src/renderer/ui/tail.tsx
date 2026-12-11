@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import type { Lead, Message } from '../../shared/contract'
 import { answeringLine, answeringView, lastOwnerLine, leftToGiveUp, type AnsweringView } from './answering'
 import { Icon } from './icons'
@@ -46,11 +46,23 @@ export function ChatScroller({ count, ownLast, resetKey, className, scrollClassN
       { root: el, rootMargin: `0px 0px ${SLACK_PX}px 0px` },
     )
     watch.observe(tailEl)
+    let touched = -1e9
+    const touch = () => {
+      touched = performance.now()
+    }
+    const onScroll = () => {
+      if (performance.now() - touched < 800) pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight <= SLACK_PX
+    }
+    const hands = ['wheel', 'touchmove', 'pointerdown', 'pointermove', 'keydown'] as const
+    for (const h of hands) el.addEventListener(h, touch, { passive: true })
+    el.addEventListener('scroll', onScroll, { passive: true })
     const grow = new ResizeObserver(() => {
       if (pinned.current || sticking.current) el.scrollTop = el.scrollHeight
     })
     grow.observe(body)
     return () => {
+      for (const h of hands) el.removeEventListener(h, touch)
+      el.removeEventListener('scroll', onScroll)
       watch.disconnect()
       grow.disconnect()
     }
@@ -146,12 +158,13 @@ interface RowProps {
   name: string
   avatar?: ReactNode
   variant?: 'chat' | 'group' | 'panel'
+  style?: CSSProperties
 }
 
-export function AnsweringRow({ view, name, avatar, variant = 'chat' }: RowProps) {
+export function AnsweringRow({ view, name, avatar, variant = 'chat', style }: RowProps) {
   const line = answeringLine(view, name)
   return (
-    <div className={cx('answer', `answer--${variant}`)} role="status" data-testid="answering-row" data-kind={view.kind}>
+    <div className={cx('answer', `answer--${variant}`)} role="status" style={style} data-testid="answering-row" data-kind={view.kind}>
       {variant !== 'panel' && <span className="answer__mark">{avatar}</span>}
       <div className="answer__body">
         {line ? (
@@ -187,9 +200,10 @@ interface AnsweringProps {
   name: string
   avatar?: ReactNode
   variant?: RowProps['variant']
+  style?: CSSProperties
 }
 
-export function Answering({ lead, messages, author, name, avatar, variant }: AnsweringProps) {
+export function Answering({ lead, messages, author, name, avatar, variant, style }: AnsweringProps) {
   const view = useAnswering(lead, messages, author)
-  return view ? <AnsweringRow view={view} name={name} avatar={avatar} variant={variant} /> : null
+  return view ? <AnsweringRow view={view} name={name} avatar={avatar} variant={variant} style={style} /> : null
 }

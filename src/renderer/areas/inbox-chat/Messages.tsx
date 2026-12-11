@@ -149,12 +149,12 @@ const MessageRow = memo(function MessageRow({ m, variant, thread }: { m: Message
   )
 })
 
-function ThreadAnswer({ project, list, variant }: { project: string; list: MessageX[]; variant: Variant }) {
+function ThreadAnswer({ project, list, variant, pad }: { project: string; list: MessageX[]; variant: Variant; pad: { x: number; y: number } }) {
   const lead = useStore((s) => s.snap.leads[project])
   const mark = useStore((s) => s.snap.projects[project]?.mark)
   const group = variant === 'group'
   const avatar = mark ? <LeadMark shape={mark.shape} size={group ? 28 : 30} fill={group ? 'var(--fill-avatar)' : mark.color} eye={group ? { w: 2, h: 9, gap: 4 } : eyeFor('dots', 30)} /> : null
-  return <Answering lead={lead} messages={list} author={leadAuthor(project)} name={leadName(project)} avatar={avatar} variant={variant} />
+  return <Answering lead={lead} messages={list} author={leadAuthor(project)} name={leadName(project)} avatar={avatar} variant={variant} style={{ margin: `0 ${pad.x}px ${pad.y}px` }} />
 }
 
 export function MessageList({ thread, variant }: { thread: Thread; variant: Variant }) {
@@ -176,13 +176,7 @@ export function MessageList({ thread, variant }: { thread: Thread; variant: Vari
   })
   const count = list.length
   const who = useMemo(() => responders(thread, list), [thread, list])
-  const tail = who.length ? (
-    <div className="ic-answers" style={{ padding: `0 ${padX}px ${padY}px` }}>
-      {who.map((p) => (
-        <ThreadAnswer key={p} project={p} list={list} variant={variant} />
-      ))}
-    </div>
-  ) : null
+  const tail = who.map((p) => <ThreadAnswer key={p} project={p} list={list} variant={variant} pad={{ x: padX, y: padY }} />)
   return (
     <ChatScroller
       count={count}
