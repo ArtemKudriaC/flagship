@@ -88,7 +88,7 @@ function createWindow(): void {
     useContentSize: true,
     show: false,
     titleBarStyle: 'hidden',
-    trafficLightPosition: { x: 11, y: 13 },
+    trafficLightPosition: { x: 5, y: 12 },
     backgroundColor: '#fafafa',
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.cjs'),
