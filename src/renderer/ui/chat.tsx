@@ -169,8 +169,8 @@ export function MiniCard({ cardKey }: { cardKey: string }) {
   return (
     <a className="mini" href={href(route.path, { ...route.query, o: `card:${cardKey}` })} data-testid={`mini-card-${cardKey}`}>
       {card.jira && <JiraMark />}
-      <span className="mini__key">{card.key}</span>
-      <span style={{ fontWeight: 500 }}>{card.title}</span>
+      <span className="mini__key" title={card.key}>{card.key}</span>
+      <span className="mini__title" title={card.title}>{card.title}</span>
     </a>
   )
 }
@@ -192,7 +192,7 @@ export function ChatMessage({ msg, project, leadName, variant }: { msg: Message;
           <b>{leadName ?? msg.author}</b>
           <span className="msg-time">{hhmm(msg.ts)}</span>
         </div>
-        <div style={{ marginTop: 2, whiteSpace: 'pre-wrap' }}>{msg.text}</div>
+        <div style={{ marginTop: 2, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{msg.text}</div>
         {msg.cards.map((k) => <MiniCard key={k} cardKey={k} />)}
       </div>
     )

@@ -143,7 +143,8 @@
 .msg-text { margin: 2px 0 0; font-size: var(--fs-prose); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .msg-question { background: var(--blue-tint); border-radius: var(--r-12); padding: 10px 12px; }
 .mini { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 10px; border-radius: var(--r-10); box-shadow: var(--shadow-ring-inset); text-decoration: none; color: var(--ink); font-size: var(--fs-row); }
-.mini__key { color: var(--text-3); }
+.mini__key { color: var(--text-3); flex: 0 1 auto; max-width: 45%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini__title { font-weight: 500; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 
 .ci { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-meta); }
 .battery { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: var(--fs-rail); color: var(--ink-strong-2); }
