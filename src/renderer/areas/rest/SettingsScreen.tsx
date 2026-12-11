@@ -8,6 +8,7 @@ import { Avatar, Button, ConfirmModal, Modal, Segmented, Switch } from '../../ui
 import { BrandIcon, type BrandKind } from './brands'
 import { Chevron, RestHeader } from './common'
 import { JIRA_CONNECT_MODAL, JiraConnectModal } from './JiraConnect'
+import { ChiefSection } from './SettingsChief'
 import { ProjectsSection } from './SettingsProjects'
 import { VoiceSection } from './SettingsVoice'
 import { checkForUpdates, installUpdate, updateValue, useUpdates, wireUpdates } from './updates'
@@ -296,6 +297,7 @@ export function SettingsScreen() {
           <TeamSection />
           <ThisMac />
           <Links />
+          <ChiefSection />
           <ProjectsSection />
           <VoiceSection />
         </div>
