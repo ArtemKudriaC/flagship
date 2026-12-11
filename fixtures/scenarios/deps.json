@@ -1,0 +1,683 @@
+{
+  "cards": {
+    "AIC-421": {
+      "state": "queued",
+      "blocker": "after",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [
+        "AIC-409"
+      ],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-421",
+      "title": "Show retry counts in the daily report",
+      "jira": "AIC-421",
+      "short": "Retry counts in the report"
+    },
+    "AIC-424": {
+      "state": "queued",
+      "blocker": "after",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [
+        "AIC-409"
+      ],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-424",
+      "title": "Retry backoff setting",
+      "jira": "AIC-424"
+    },
+    "SQ-236": {
+      "state": "queued",
+      "blocker": "after",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [
+        "AIC-409"
+      ],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "SQ-236",
+      "title": "Drain log rotation"
+    },
+    "AIC-425": {
+      "state": "queued",
+      "blocker": "after",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [
+        "AIC-421"
+      ],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-425",
+      "title": "Weekly retry chart",
+      "jira": "AIC-425"
+    },
+    "AIC-426": {
+      "state": "queued",
+      "blocker": "after",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [
+        "AIC-421"
+      ],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-426",
+      "title": "Alert on retry spikes",
+      "jira": "AIC-426"
+    },
+    "AIC-427": {
+      "state": "queued",
+      "blocker": "after",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [
+        "AIC-424"
+      ],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-427",
+      "title": "Backoff in the docs",
+      "jira": "AIC-427"
+    },
+    "AIC-441": {
+      "state": "queued",
+      "blocker": "after",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [
+        "AIC-427"
+      ],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-441",
+      "title": "Backoff table"
+    },
+    "AIC-442": {
+      "state": "queued",
+      "blocker": "after",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [
+        "AIC-427"
+      ],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-442",
+      "title": "Backoff examples"
+    },
+    "AIC-443": {
+      "state": "queued",
+      "blocker": "after",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [
+        "AIC-427"
+      ],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-443",
+      "title": "Backoff FAQ"
+    },
+    "AIC-444": {
+      "state": "queued",
+      "blocker": "after",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [
+        "AIC-427"
+      ],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-444",
+      "title": "Backoff changelog"
+    },
+    "AIC-445": {
+      "state": "queued",
+      "blocker": "after",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [
+        "AIC-427"
+      ],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-445",
+      "title": "Backoff glossary"
+    },
+    "SQ-234": {
+      "state": "queued",
+      "blocker": "after",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [
+        "SQ-231"
+      ],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "SQ-234",
+      "title": "Weekly cost digest"
+    },
+    "SQ-235": {
+      "state": "queued",
+      "blocker": "after",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [
+        "SQ-231"
+      ],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "SQ-235",
+      "title": "Refs in the wiki"
+    },
+    "SQ-238": {
+      "state": "queued",
+      "blocker": "after",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [
+        "SQ-234"
+      ],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "SQ-238",
+      "title": "Cost alert"
+    },
+    "SQ-241": {
+      "state": "queued",
+      "blocker": "after",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [
+        "SQ-238"
+      ],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "SQ-241",
+      "title": "Cost alert thresholds"
+    },
+    "SQ-242": {
+      "state": "queued",
+      "blocker": "after",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [
+        "SQ-238"
+      ],
+      "sharedFiles": [],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "SQ-242",
+      "title": "Cost alert test"
+    },
+    "SQ-233": {
+      "state": "queued",
+      "blocker": "files",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [
+        "bin/drain"
+      ],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "SQ-233",
+      "title": "Drain lease log"
+    },
+    "SQ-239": {
+      "state": "queued",
+      "blocker": "files",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [
+        "bin/drain"
+      ],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "SQ-239",
+      "title": "Drain exit codes"
+    },
+    "AIC-433": {
+      "state": "queued",
+      "blocker": "files",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [
+        "bin/drain"
+      ],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-433",
+      "title": "Drain retry hook",
+      "jira": "AIC-433"
+    },
+    "AIC-434": {
+      "state": "queued",
+      "blocker": "files",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [
+        "bin/drain"
+      ],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-434",
+      "title": "Drain cleanup 1"
+    },
+    "AIC-435": {
+      "state": "queued",
+      "blocker": "files",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [
+        "bin/drain"
+      ],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-435",
+      "title": "Drain cleanup 2"
+    },
+    "AIC-436": {
+      "state": "queued",
+      "blocker": "files",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [
+        "bin/drain"
+      ],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-436",
+      "title": "Drain cleanup 3"
+    },
+    "AIC-437": {
+      "state": "queued",
+      "blocker": "files",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [
+        "bin/drain"
+      ],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-437",
+      "title": "Drain cleanup 4"
+    },
+    "AIC-438": {
+      "state": "queued",
+      "blocker": "files",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [
+        "bin/drain"
+      ],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-438",
+      "title": "Drain cleanup 5"
+    },
+    "SQ-240": {
+      "state": "queued",
+      "blocker": "files",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [
+        "squad-watch"
+      ],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "SQ-240",
+      "title": "Watch loop backoff"
+    },
+    "AIC-446": {
+      "state": "queued",
+      "blocker": "files",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [
+        "squad-watch"
+      ],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-446",
+      "title": "Watch loop fix 1"
+    },
+    "AIC-447": {
+      "state": "queued",
+      "blocker": "files",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [
+        "squad-watch"
+      ],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-447",
+      "title": "Watch loop fix 2"
+    },
+    "AIC-448": {
+      "state": "queued",
+      "blocker": "files",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [
+        "squad-watch"
+      ],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-448",
+      "title": "Watch loop fix 3"
+    },
+    "AIC-449": {
+      "state": "queued",
+      "blocker": "files",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [
+        "tests/conftest.py"
+      ],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-449",
+      "title": "Shared fixture cleanup"
+    },
+    "AIC-450": {
+      "state": "queued",
+      "blocker": "files",
+      "risk": "low",
+      "effort": "medium",
+      "deps": [],
+      "sharedFiles": [
+        "tests/conftest.py"
+      ],
+      "body": "",
+      "checks": [],
+      "activity": [],
+      "project": "ai-core",
+      "age": "2h",
+      "key": "AIC-450",
+      "title": "Shared fixture timeouts"
+    },
+    "AIC-600": null,
+    "AIC-601": null,
+    "AIC-602": null,
+    "AIC-603": null,
+    "AIC-604": null,
+    "AIC-605": null,
+    "AIC-606": null,
+    "AIC-607": null,
+    "AIC-608": null,
+    "AIC-609": null,
+    "AIC-610": null,
+    "AIC-611": null,
+    "AIC-612": null,
+    "AIC-613": null,
+    "AIC-614": null,
+    "AIC-615": null,
+    "AIC-616": null,
+    "AIC-700": null,
+    "AIC-701": null,
+    "AIC-702": null,
+    "AIC-703": null,
+    "AIC-704": null,
+    "AIC-705": null,
+    "AIC-706": null,
+    "AIC-707": null,
+    "AIC-708": null,
+    "AIC-709": null,
+    "AIC-710": null,
+    "AIC-711": null,
+    "AIC-712": null,
+    "AIC-713": null,
+    "AIC-409": {
+      "short": "Retry runs that fail",
+      "sharedFiles": [
+        "bin/drain"
+      ]
+    },
+    "AIC-412": {
+      "sharedFiles": [
+        "squad-watch"
+      ]
+    },
+    "SQ-231": {
+      "short": "Measure website refs"
+    },
+    "AIC-430": {
+      "title": "Retry section in digest",
+      "blocker": "after",
+      "deps": [
+        "AIC-425"
+      ]
+    },
+    "AIC-618": {
+      "deps": [
+        "AIC-500"
+      ]
+    }
+  },
+  "queue": {
+    "ai-core": {
+      "$set": [
+        "AIC-418",
+        "SQ-231",
+        "AIC-430",
+        "SC-141",
+        "AIC-500",
+        "AIC-501",
+        "AIC-502",
+        "AIC-503",
+        "AIC-504",
+        "AIC-505",
+        "AIC-506",
+        "AIC-507",
+        "AIC-508",
+        "AIC-509",
+        "AIC-510",
+        "AIC-511",
+        "AIC-512",
+        "AIC-513",
+        "AIC-514",
+        "AIC-515",
+        "AIC-516",
+        "AIC-517",
+        "AIC-518",
+        "AIC-519",
+        "AIC-520",
+        "AIC-521",
+        "AIC-522",
+        "AIC-523",
+        "AIC-524",
+        "AIC-525",
+        "AIC-526",
+        "AIC-527",
+        "AIC-528",
+        "AIC-529",
+        "AIC-530",
+        "AIC-531",
+        "AIC-532",
+        "AIC-533",
+        "AIC-534",
+        "AIC-535",
+        "AIC-536",
+        "AIC-537",
+        "AIC-538",
+        "AIC-539",
+        "AIC-540",
+        "AIC-541",
+        "AIC-542",
+        "AIC-543",
+        "AIC-544",
+        "AIC-545",
+        "AIC-546",
+        "AIC-547",
+        "AIC-548",
+        "AIC-549",
+        "AIC-550",
+        "AIC-551",
+        "AIC-552",
+        "AIC-553",
+        "AIC-554",
+        "AIC-555",
+        "AIC-556",
+        "AIC-557",
+        "AIC-617",
+        "AIC-618",
+        "AIC-619",
+        "AIC-620",
+        "AIC-800",
+        "AIC-801",
+        "AIC-802",
+        "AIC-421",
+        "AIC-424",
+        "SQ-236",
+        "AIC-425",
+        "AIC-426",
+        "AIC-427",
+        "AIC-441",
+        "AIC-442",
+        "AIC-443",
+        "AIC-444",
+        "AIC-445",
+        "SQ-234",
+        "SQ-235",
+        "SQ-238",
+        "SQ-241",
+        "SQ-242",
+        "SQ-233",
+        "SQ-239",
+        "AIC-433",
+        "AIC-434",
+        "AIC-435",
+        "AIC-436",
+        "AIC-437",
+        "AIC-438",
+        "SQ-240",
+        "AIC-446",
+        "AIC-447",
+        "AIC-448",
+        "AIC-449",
+        "AIC-450"
+      ]
+    }
+  }
+}

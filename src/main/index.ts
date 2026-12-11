@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, MessageChannelMain, utilityProcess } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, MessageChannelMain, utilityProcess } from 'electron'
 import path from 'node:path'
 
 const e2e = process.env.FLAGSHIP_E2E === '1'
@@ -56,6 +56,14 @@ app.whenReady().then(() => {
   startData()
   ipcMain.on('flagship-ready', (e) => {
     if (win && e.sender === win.webContents) connect()
+  })
+  ipcMain.handle('flagship-choose-folder', async (e) => {
+    if (!win || e.sender !== win.webContents) return null
+    if (e2e) return '~/IdeaProjects/perlina'
+    const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'] })
+    if (r.canceled || !r.filePaths[0]) return null
+    const home = app.getPath('home')
+    return r.filePaths[0].startsWith(home) ? `~${r.filePaths[0].slice(home.length)}` : r.filePaths[0]
   })
   createWindow()
   app.on('activate', () => {

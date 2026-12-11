@@ -1,0 +1,47 @@
+{
+  "leads": {
+    "ai-core": {
+      "state": "stopped",
+      "status": {
+        "icon": "stopped",
+        "text": "Stopped"
+      },
+      "now": "",
+      "lastActive": "2026-12-10T18:40:00Z",
+      "workers": {
+        "running": 0
+      }
+    }
+  },
+  "cards": {
+    "AIC-409": {
+      "state": "held"
+    },
+    "AIC-412": {
+      "state": "held"
+    },
+    "SQ-229": {
+      "state": "done"
+    },
+    "SQ-226": {
+      "state": "done"
+    }
+  },
+  "asks": {
+    "ai-core:SQ-229": {
+      "status": "deferred"
+    },
+    "ai-core:SQ-226": {
+      "status": "deferred"
+    },
+    "sermon-clipper:SC-55": {
+      "status": "deferred"
+    },
+    "zami:q1": {
+      "status": "deferred"
+    },
+    "ksefdesk-backend:KSF-72": {
+      "status": "deferred"
+    }
+  }
+}

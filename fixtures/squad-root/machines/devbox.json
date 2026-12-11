@@ -1,0 +1,8 @@
+{
+  "id": "devbox",
+  "name": "devbox",
+  "kind": "server",
+  "detail": "offline since 09:12",
+  "online": false,
+  "current": false
+}

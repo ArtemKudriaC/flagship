@@ -1,0 +1,28 @@
+{
+  "leads": {
+    "ai-core": {
+      "name": "ai-core lead",
+      "since": "2026-12-11T08:12:00Z",
+      "tests": "bin/test-all --pr origin/main",
+      "merges": "medium",
+      "rounds": 2,
+      "taskSources": [
+        {
+          "id": "jira",
+          "detail": "project AIC, label ai-squad",
+          "on": true
+        },
+        {
+          "id": "gitlab",
+          "detail": "label ai-squad",
+          "on": true
+        },
+        {
+          "id": "github",
+          "detail": "label ai-squad",
+          "on": false
+        }
+      ]
+    }
+  }
+}

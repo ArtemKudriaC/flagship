@@ -1,3 +1,5 @@
+import type { FolderInfo, MergePolicy, TaskSource } from './contract-projects'
+
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
 export type Risk = 'low' | 'medium' | 'high'
 export type Shape = 'circle' | 'blob' | 'squircle' | 'square'
@@ -27,6 +29,12 @@ export interface Lead {
   lastActive?: string
   workers: { running: number; max: number }
   sources: string[]
+  name?: string
+  since?: string
+  tests?: string
+  merges?: MergePolicy
+  rounds?: number
+  taskSources?: TaskSource[]
 }
 
 export interface Check {
@@ -73,6 +81,7 @@ export interface Card {
   review?: ReviewData
   activity: { ts: string; who: string; text: string; code?: string }[]
   doneAt?: string
+  short?: string
 }
 
 export interface Ask {
@@ -227,6 +236,7 @@ export interface Snapshot {
   mrs: Record<string, MergeRequest>
   proposals: Record<string, Proposal>
   chief: Record<string, ChiefConversation>
+  folders: Record<string, FolderInfo>
 }
 
 export function emptySnapshot(): Snapshot {
@@ -238,7 +248,7 @@ export function emptySnapshot(): Snapshot {
       firstRun: false, archiveAfterDays: 7, connections: {}, team: {},
       thisMac: { name: 'This Mac', workers: 6, version: '' }, links: [],
     },
-    jira: {}, mrs: {}, proposals: {}, chief: {},
+    jira: {}, mrs: {}, proposals: {}, chief: {}, folders: {},
   }
 }
 
@@ -248,9 +258,10 @@ export interface Patch { rev: number; ops: Op[] }
 export const COMMANDS = {
   'lead.start': { project: 's' },
   'lead.stop': { project: 's' },
-  'lead.settings': { project: 's', model: 's?', effort: 's?', workers: 'n?' },
+  'lead.settings': { project: 's', model: 's?', effort: 's?', workers: 'n?', name: 's?', tests: 's?', merges: 's?', rounds: 'n?', sources: 'a?' },
   'lead.tell': { project: 's', text: 's', thread: 's?', attachments: 'o?' },
   'project.add': { path: 's', name: 's?' },
+  'project.inspect': { path: 's' },
   'project.archive': { project: 's' },
   'project.unarchive': { project: 's' },
   'card.create': { project: 's', title: 's', body: 's?', effort: 's?', jira: 's?' },
@@ -260,6 +271,7 @@ export const COMMANDS = {
   'card.release': { key: 's' },
   'card.moveToEnd': { key: 's' },
   'card.reorder': { project: 's', order: 'a' },
+  'card.setDeps': { key: 's', deps: 'a' },
   'card.sendToMachine': { key: 's', machine: 's' },
   'card.stop': { key: 's' },
   'card.restore': { key: 's' },
