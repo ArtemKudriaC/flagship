@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process'
 import type { Ask } from '../../shared/contract'
 import { secretReference, type AskX } from '../../shared/contract-inbox'
 import { fail, type DataArea, type FakeCtx, type SquadCtx } from '../source'
-import { need, postMessage } from './shared'
+import { askId, need, postMessage } from './shared'
 
 const SAFE_PART = /^[A-Za-z0-9._-]+$/
 const SERVICE = 'squad'
@@ -14,7 +14,7 @@ const run = (file: string, args: string[], input?: string): Promise<string> =>
   })
 
 function secretTarget(ctx: SquadCtx, id: string): { project: string; name: string } {
-  const ask = need(ctx.snap.asks[id], `ask ${id}`) as AskX
+  const ask = need(ctx.snap.asks[askId(id)], `ask ${id}`) as AskX
   const project = ask.view?.secret?.project ?? ask.project
   const name = ask.view?.secret?.name
   if (!name || !SAFE_PART.test(project) || !SAFE_PART.test(name)) return fail('failed', 'This ask does not name a key I can store')
@@ -97,12 +97,6 @@ export const area: DataArea = {
     'thread.read': ({ id }, ctx) => setThread(ctx, id, { unread: 0 }),
   },
   squad: {
-    'ask.answer': async ({ id, text }, c) => void (await c.squad(['answer', id, text, '--via', 'cockpit'])),
-    'ask.decide': async ({ id, decision, feedback }, c) => {
-      const args = ['decide', id, decision]
-      if (feedback) args.push(feedback)
-      await c.squad(args)
-    },
     'secret.store': async ({ id }, c) => {
       const { project, name } = secretTarget(c, id)
       let value = await askForSecret(project, name)
@@ -111,21 +105,12 @@ export const area: DataArea = {
       } finally {
         value = ''
       }
-      await c.squad(['answer', id, secretReference(project, name), '--via', 'cockpit'])
+      await c.squad(['answer', askId(id), secretReference(project, name), '--via', 'cockpit'])
     },
     'secret.useSaved': async ({ id }, c) => {
       const { project, name } = secretTarget(c, id)
       await hasSavedKey(project, name)
-      await c.squad(['answer', id, secretReference(project, name), '--via', 'cockpit'])
-    },
-    'thread.post': async ({ thread, text, attachments }, c) => {
-      const t = c.snap.threads[thread]
-      const lead = thread.startsWith('lead-')
-      const args = ['post', t?.project ?? thread.replace(/^lead-/, ''), lead ? '-' : thread, text]
-      if (Array.isArray(attachments)) {
-        for (const a of attachments as { path?: unknown }[]) if (typeof a?.path === 'string') args.push('--attach', a.path)
-      }
-      await c.squad(args)
+      await c.squad(['answer', askId(id), secretReference(project, name), '--via', 'cockpit'])
     },
   },
 }

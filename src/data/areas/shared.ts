@@ -14,3 +14,10 @@ export function need<T>(v: T | undefined, what: string): T {
   if (v === undefined) return fail('not-found', `${what} not found`)
   return v
 }
+
+const ASK_ID = /^[A-Za-z0-9][A-Za-z0-9._:@~-]{0,120}$/
+
+export const askId = (v: unknown): string => {
+  if (typeof v !== 'string' || !ASK_ID.test(v)) return fail('invalid-command', 'the id is not valid')
+  return v
+}

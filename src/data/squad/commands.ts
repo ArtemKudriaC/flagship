@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import type { CommandName, Snapshot } from '../../shared/contract'
 import { folderName, projectSlug, type FolderInfo } from '../../shared/contract-projects'
+import { askId } from '../areas/shared'
 import { fail, type DataArea, type SquadCtx, type SquadHandler } from '../source'
 import type { AppState } from './appstate'
 import { planOpen, type OpenMode } from './attach'
@@ -39,6 +40,8 @@ const slug = (v: unknown, what: string): string => {
   return v
 }
 
+export const optionProof = (text: string): string => (text.startsWith('--') ? ` ${text}` : text)
+
 const effortOf = (v: unknown): string => {
   if (typeof v !== 'string' || !EFFORTS.includes(v)) return fail('invalid-command', `effort is one of ${EFFORTS.join(', ')}`)
   return v
@@ -48,22 +51,29 @@ const nothing = (command: string, why: string): never => fail('missing-squad-com
 
 const cardRef = (ctx: RealCtx, key: string): { project: string; key: string } => {
   const ref = ctx.refs.cards.get(key)
-  if (ref) return ref
+  if (ref) return { project: slug(ref.project, 'project'), key: slug(ref.key, 'card') }
   const card = ctx.snap.cards[key]
   if (!card) return fail('not-found', `card ${key} not found`)
-  return { project: card.project, key }
+  return { project: slug(card.project, 'project'), key: slug(key, 'card') }
+}
+
+const checkedRef = <T extends { project: string; thread: string | null; all?: string[] }>(ref: T): T => {
+  slug(ref.project, 'project')
+  if (ref.thread !== null) slug(ref.thread, 'thread')
+  for (const t of ref.all ?? []) slug(t, 'thread')
+  return ref
 }
 
 const threadRef = (ctx: RealCtx, id: string): { project: string; thread: string | null; all: string[]; kind: string } => {
   const ref = ctx.refs.threads.get(id)
-  if (ref) return ref
+  if (ref) return checkedRef(ref)
   const t = ctx.snap.threads[id]
   if (!t) return fail('not-found', `thread ${id} not found`)
-  return { project: id, thread: null, all: [], kind: t.kind }
+  return checkedRef({ project: id, thread: null, all: [], kind: t.kind })
 }
 
 export const queueOf = (ctx: RealCtx, project: string): string[] =>
-  (ctx.snap.queue[project] ?? []).map((k) => ctx.refs.cards.get(k)?.key ?? k)
+  (ctx.snap.queue[project] ?? []).map((k) => slug(ctx.refs.cards.get(k)?.key ?? k, 'card'))
 
 const retrying = async <T>(run: () => Promise<T>): Promise<T> => {
   try {
@@ -75,7 +85,8 @@ const retrying = async <T>(run: () => Promise<T>): Promise<T> => {
 }
 
 const post = (ref: { project: string; thread: string | null }, text: string, attachments: unknown): string[] => {
-  const args = ['post', ref.project, ref.thread ?? '-', text]
+  checkedRef(ref)
+  const args = ['post', ref.project, ref.thread ?? '-', optionProof(text)]
   if (Array.isArray(attachments)) {
     for (const a of attachments as { path?: unknown }[]) if (typeof a?.path === 'string') args.push('--attach', a.path)
   }
@@ -129,7 +140,7 @@ const handlers: Partial<Record<CommandName, Handler>> = {
       nothing('lead.settings', 'squad has no command for lead tests, merge rules, review rounds or task sources')
     }
     const args = ['model', p]
-    if (changed(model, lead?.model) && typeof model === 'string') args.push(modelAlias(model))
+    if (changed(model, lead?.model) && typeof model === 'string') args.push(slug(modelAlias(model), 'model'))
     if (changed(effort, lead?.effort)) args.push('--effort', effortOf(effort))
     if (args.length > 2) await c.squad(args)
     if (changed(workers, lead?.workers.max)) {
@@ -199,7 +210,7 @@ const handlers: Partial<Record<CommandName, Handler>> = {
   'card.reorder': async ({ project, order }, c) => {
     const p = slug(project, 'project')
     const queue = queueOf(c, p)
-    const want = (order as string[]).map((k) => c.refs.cards.get(k)?.key ?? k).filter((k) => queue.includes(k))
+    const want = (order as string[]).map((k) => slug(c.refs.cards.get(k)?.key ?? k, 'card')).filter((k) => queue.includes(k))
     const sim = [...queue]
     for (let i = 0; i < want.length; i++) {
       if (sim[i] === want[i]) continue
@@ -221,14 +232,15 @@ const handlers: Partial<Record<CommandName, Handler>> = {
   'card.sendToMachine': async () => fail('only-this-mac', ONLY_THIS_MAC, 'card.sendToMachine'),
   'machine.switch': async () => fail('only-this-mac', ONLY_THIS_MAC, 'machine.switch'),
   'machine.connect': async () => fail('only-this-mac', ONLY_THIS_MAC, 'machine.connect'),
-  'ask.answer': async ({ id, text }, c) => void (await c.squad(['answer', id, text, '--via', 'cockpit'])),
+  'ask.answer': async ({ id, text }, c) => void (await c.squad(['answer', askId(id), text, '--via', 'cockpit'])),
   'ask.decide': async ({ id, decision, feedback }, c) => {
     if (!DECISIONS.includes(decision)) fail('invalid-command', `the decision is one of ${DECISIONS.join(', ')}`)
-    const stuck = /^[^:]+:(?:orphan|after|stopped)-/.test(id)
+    const ask = askId(id)
+    const stuck = /^[^:]+:(?:orphan|after|stopped)-/.test(ask)
     const verb = stuck ? (decision === 'approve' ? 'restart' : 'cancel') : decision
     const rid = c.requestId()
-    const args = ['decide', '--request-id', rid, id, verb]
-    if (feedback) args.push(feedback)
+    const args = ['decide', '--request-id', rid, ask, verb]
+    if (feedback) args.push(optionProof(feedback))
     await retrying(() => c.squad(args))
   },
   'thread.post': async ({ thread, text, attachments, to }, c) => {
@@ -241,12 +253,12 @@ const handlers: Partial<Record<CommandName, Handler>> = {
       const name = typeof id === 'string' && SLUG.test(id) ? id : projectSlug(title)
       const args = ['channel', slug(name, 'channel')]
       if (defaultResponder) args.push('--responder', slug(defaultResponder, 'responder'))
-      await c.squad([...args, title])
+      await c.squad([...args, title.startsWith('-') ? name : title])
       await c.squad(['rename', name, title])
       return
     }
     if (kind === 'topic' && project) {
-      await c.squad(['post', slug(project, 'project'), '-', title])
+      await c.squad(['post', slug(project, 'project'), '-', optionProof(title)])
       return
     }
     nothing('thread.create', 'squad opens a group chat or a topic with a first message')
@@ -285,7 +297,7 @@ const handlers: Partial<Record<CommandName, Handler>> = {
   },
   'chief.send': async ({ text, attachments }, c) => {
     if (Array.isArray(attachments) && attachments.length) nothing('chief.send', 'the chief takes text only')
-    await c.squad(['chief', 'ask', text, '--json'], { timeout: SLOW_TIMEOUT })
+    await c.squad(['chief', 'ask', optionProof(text), '--json'], { timeout: SLOW_TIMEOUT })
   },
   'chief.confirm': async ({ conversation, draft, text }, c) => {
     const msg = Object.values(c.snap.chief[conversation]?.messages ?? {}).find((m) => m.draft?.id === draft)
@@ -312,7 +324,7 @@ const handlers: Partial<Record<CommandName, Handler>> = {
     await c.exec('security', ['delete-generic-password', '-s', 'Flagship', '-a', 'jira-token'], { cwd: os.homedir(), env: process.env, timeout: 8000, maxBuffer: 1e6 }).catch(() => fail('failed', 'No Jira token was saved'))
   },
   'archive.restore': async ({ kind, id }, c) => {
-    if (kind === 'project' || kind === 'thread') await c.squad(['unarchive', id])
+    if (kind === 'project' || kind === 'thread') await c.squad(['unarchive', slug(id, 'name')])
     else nothing('archive.restore', 'squad has no command to bring back an archived card')
   },
   'archive.delete': async ({ kind, id }, c) => {

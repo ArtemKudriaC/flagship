@@ -308,3 +308,78 @@ test('storeJiraToken sends one script line on stdin and never the token in argv'
   await assert.rejects(storeJiraToken('a\nb', s.ctx.exec), /control character/)
   assert.equal(s.other.length, 1)
 })
+
+const HOSTILE = ['-dash first', '--attach', '--request-id=evil', '--json', 'line one\nsays "hi" and \'quote\'\n--data={"a":1}']
+const proof = (t: string) => (t.startsWith('--') ? ` ${t}` : t)
+
+interface Hostile {
+  name: CommandName
+  args: (t: string) => Record<string, unknown>
+  argv: (t: string) => string[][]
+  input?: (t: string) => (string | undefined)[]
+}
+
+const hostile: Hostile[] = [
+  { name: 'lead.tell', args: (t) => ({ project: 'app', text: t }), argv: (t) => [['tell', 'app', '--request-id', RID, t]] },
+  { name: 'lead.tell', args: (t) => ({ project: 'app', text: t, thread: 'app~t2' }), argv: (t) => [['post', 'app', 't2', proof(t)]] },
+  { name: 'lead.settings', args: (t) => ({ project: 'app', name: t }), argv: (t) => [['rename', 'app', t]] },
+  { name: 'card.create', args: (t) => ({ project: 'app', title: t, body: t }), argv: (t) => [['card', 'new', 'app', '--title', t, '--body-file', '-', '--json']], input: (t) => [t] },
+  { name: 'card.update', args: (t) => ({ key: 'b', title: t, body: t }), argv: (t) => [['card', 'edit', 'app', 'b', '--title', t, '--body-file', '-', '--json']], input: (t) => [t] },
+  { name: 'ask.answer', args: (t) => ({ id: 'q1', text: t }), argv: (t) => [['answer', 'q1', t, '--via', 'cockpit']] },
+  { name: 'ask.decide', args: (t) => ({ id: 'app:mr-7', decision: 'rework', feedback: t }), argv: (t) => [['decide', '--request-id', RID, 'app:mr-7', 'rework', proof(t)]] },
+  { name: 'thread.post', args: (t) => ({ thread: 'lead-app', text: t }), argv: (t) => [['post', 'app', 't1', proof(t)]] },
+  { name: 'thread.post', args: (t) => ({ thread: 'team', text: t, to: 'web' }), argv: (t) => [['post', 'team', 'g2', t.includes('@web') ? proof(t) : proof(`@web ${t}`)]] },
+  { name: 'thread.create', args: (t) => ({ title: t, kind: 'topic', project: 'app' }), argv: (t) => [['post', 'app', '-', proof(t)]] },
+  { name: 'thread.create', args: (t) => ({ title: t, kind: 'group', id: 'room', defaultResponder: 'app' }), argv: (t) => [['channel', 'room', '--responder', 'app', t.startsWith('-') ? 'room' : t], ['rename', 'room', t]] },
+  { name: 'thread.rename', args: (t) => ({ id: 'team', title: t }), argv: (t) => [['rename', 'team', t]] },
+  { name: 'chief.send', args: (t) => ({ text: t }), argv: (t) => [['chief', 'ask', proof(t), '--json']] },
+  { name: 'chief.confirm', args: (t) => ({ conversation: 'chief', draft: 'd1', text: t }), argv: (t) => [['tell', 'app', '--request-id', RID, t.trim()]] },
+  { name: 'jira.sendToWork', args: () => ({ key: 'APP-1', project: 'app' }), argv: () => [['card', 'new', 'app', '--title', 'Jira title', '--key', 'app-1', '--jira', 'APP-1', '--body-file', '-', '--json']], input: () => ['Jira body'] },
+]
+
+for (const h of hostile) {
+  for (const text of HOSTILE) {
+    test(`${h.name} passes ${JSON.stringify(text.slice(0, 22))} to squad as one safe argument`, async () => {
+      const s = stub()
+      s.ctx.snap.jira['APP-1'] = { key: 'APP-1', title: 'Jira title', description: 'Jira body', project: 'app' } as never
+      await s.run({ name: h.name, args: h.args(text) })
+      assert.deepEqual(s.squad.map((c) => c.args), h.argv(text))
+      if (h.input) assert.deepEqual(s.squad.map((c) => c.opts.input), h.input(text))
+    })
+  }
+}
+
+test('every command that sends free text has a hostile-text case', () => {
+  const sends = ['lead.tell', 'lead.settings', 'card.create', 'card.update', 'ask.answer', 'ask.decide', 'thread.post', 'thread.create', 'thread.rename', 'chief.send', 'chief.confirm']
+  const have = new Set(hostile.map((h) => h.name))
+  for (const n of sends) assert.ok(have.has(n as CommandName), n)
+})
+
+const badIds: [CommandName, Record<string, unknown>][] = [
+  ['ask.answer', { id: '--via', text: 'x' }],
+  ['ask.answer', { id: '-x', text: 'x' }],
+  ['ask.answer', { id: 'a b', text: 'x' }],
+  ['ask.answer', { id: 'a\nb', text: 'x' }],
+  ['ask.decide', { id: '--request-id=x', decision: 'approve' }],
+  ['ask.decide', { id: '', decision: 'approve' }],
+  ['lead.start', { project: '--json' }],
+  ['lead.stop', { project: '-x' }],
+  ['lead.tell', { project: '-x', text: 'a' }],
+  ['project.archive', { project: '--x' }],
+  ['project.unarchive', { project: '-x' }],
+  ['card.delete', { key: '--json' }],
+  ['card.reorder', { project: 'app', order: ['--top', 'a'] }],
+  ['card.setDeps', { key: 'c', deps: ['--json'] }],
+  ['thread.setResponder', { id: 'team', project: '--json' }],
+  ['thread.create', { title: 'x', kind: 'topic', project: '--x' }],
+  ['archive.restore', { kind: 'project', id: '--x' }],
+  ['lead.settings', { project: 'app', model: '--workers=9' }],
+]
+
+for (const [name, args] of badIds) {
+  test(`${name} refuses ${JSON.stringify(Object.values(args)[0])} before it reaches squad`, async () => {
+    const s = stub()
+    await assert.rejects(s.run({ name, args }), (e: unknown) => e instanceof SourceError && ['invalid-command', 'not-found'].includes(e.error.code))
+    assert.deepEqual(s.squad, [])
+  })
+}

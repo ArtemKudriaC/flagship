@@ -24,6 +24,10 @@ the app's own data layer does it).
   the agent variables removed (`CLAUDE_CODE_SESSION_ID`, `CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT`, `CLAUDE_JOB_DIR`,
   `SQUAD_KEY`, `SQUAD_PROJECT`, `SQUAD_ROLE`, `SQUAD_MACHINE`), so squad treats the app as the owner. `~/.cargo/bin` and
   the Homebrew folders are added to `PATH` because an Electron app starts with a short one. `SQUAD_BIN` names another binary.
+- Every id and name that reaches squad as a bare word is checked against a name pattern first. Squad's own parsers take
+  no `--` end-of-options marker, so a free text that starts with `--` gets one leading space (`post`, `decide`
+  feedback, `chief ask`); a group chat whose title starts with `-` opens with its name as the instruction, then `rename`
+  sets the title.
 - First paint: `squad snapshot --json`, then `squad card list <p> --all --json` (bodies and archived cards),
   `squad show <p> --json` (task sources, review rounds), `squad channel <name> --json` for group chats,
   `squad show <p> <card> --json` for cards that wait on a merge request, and one `squad queue --json` (it asks the forge)
