@@ -11,7 +11,7 @@ the app's own data layer does it).
 ## How data moves
 
 - A `Snapshot` is a normalized object of maps keyed by id. The data layer sends it once, then `Patch`es: a list of
-  `{p: path, v: value}` writes (no `v` deletes the key), batched at most once per 16 ms.
+  `{p: path, v: value}` writes (a delete is `{p: path, d: 1}`, never an absent or null value, at any depth), batched at most once per 16 ms.
 - A `Command` is `{name, args}`. The data layer validates the name and every argument type, runs it, and answers
   `{ok: true}` or `{ok: false, error: {code, message, command?}}`. Patches that the command caused arrive before
   its answer.

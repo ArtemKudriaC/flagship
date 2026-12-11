@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { emptySnapshot, type Command, type CommandError, type CommandName, type Op, type Patch, type Snapshot, type ToData, type ToRenderer } from '../../shared/contract'
+import { emptySnapshot, removal, type Command, type CommandError, type CommandName, type Op, type Patch, type Snapshot, type ToData, type ToRenderer } from '../../shared/contract'
 
 export interface Toast { id: number; text: string }
 
@@ -28,7 +28,7 @@ const ENTITY_MAPS = new Set(['machines', 'projects', 'leads', 'cards', 'queue', 
 
 export function applyOps(snap: Snapshot, ops: Op[]): Snapshot {
   let cur: unknown = snap
-  for (const op of ops) cur = setIn(cur, op.p, 0, op.p.length === 2 && op.v === null && ENTITY_MAPS.has(op.p[0]) ? undefined : op.v)
+  for (const op of ops) cur = setIn(cur, op.p, 0, op.d === 1 || (op.p.length === 2 && op.v === null && ENTITY_MAPS.has(op.p[0])) ? undefined : op.v)
   return cur as Snapshot
 }
 
@@ -41,7 +41,7 @@ function readIn(root: unknown, path: string[]): unknown {
   return cur
 }
 
-export const set = (path: string[], v: unknown): Op => ({ p: path, v })
+export const set = (path: string[], v: unknown): Op => (v === undefined ? removal(path) : { p: path, v })
 
 export const DOWN_TEXT = 'Squad is not responding'
 
@@ -136,7 +136,10 @@ export async function dispatch(
 ): Promise<boolean> {
   const snap = useStore.getState().snap
   const ops = optimistic ? optimistic(snap) : []
-  const undo: Op[] = ops.map((o) => ({ p: o.p, v: readIn(snap, o.p) })).reverse()
+  const undo: Op[] = ops.map((o) => {
+    const before = readIn(snap, o.p)
+    return before === undefined ? removal(o.p) : { p: o.p, v: before }
+  }).reverse()
   if (ops.length) useStore.setState((s) => ({ snap: applyOps(s.snap, ops) }))
   const r = await send({ name, args })
   if (r.ok) return true

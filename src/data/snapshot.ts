@@ -1,4 +1,4 @@
-import type { Op } from '../shared/contract'
+import { removal, type Op } from '../shared/contract'
 
 type Obj = Record<string, unknown>
 
@@ -40,20 +40,20 @@ export function setIn(root: Obj, path: string[], value: unknown): void {
 export function writeOps(root: Obj, path: string[], value: unknown, ops: Op[]): void {
   if (deepEqual(getIn(root, path), value)) return
   setIn(root, path, value)
-  ops.push(value === undefined ? { p: path } : { p: path, v: value })
+  ops.push(value === undefined ? removal(path) : { p: path, v: value })
 }
 
 export function diff(a: unknown, b: unknown, path: string[] = [], ops: Op[] = []): Op[] {
   if (deepEqual(a, b)) return ops
   if (isObj(a) && isObj(b)) {
-    for (const k of Object.keys(a)) if (!(k in b)) ops.push({ p: [...path, k] })
+    for (const k of Object.keys(a)) if (!(k in b)) ops.push(removal([...path, k]))
     for (const k of Object.keys(b)) {
       if (!(k in a)) ops.push({ p: [...path, k], v: b[k] })
       else diff(a[k], b[k], [...path, k], ops)
     }
     return ops
   }
-  ops.push(b === undefined ? { p: path } : { p: path, v: b })
+  ops.push(b === undefined ? removal(path) : { p: path, v: b })
   return ops
 }
 

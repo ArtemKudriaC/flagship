@@ -263,7 +263,8 @@ export function emptySnapshot(): Snapshot {
   }
 }
 
-export interface Op { p: string[]; v?: unknown }
+export interface Op { p: string[]; v?: unknown; d?: 1 }
+export const removal = (p: string[]): Op => ({ p, d: 1 })
 export interface Patch { rev: number; ops: Op[] }
 
 export const COMMANDS = {
