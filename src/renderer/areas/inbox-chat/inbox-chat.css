@@ -1,4 +1,5 @@
 .ic-header { padding: 0 18px; }
+.ic-header h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ic-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; }
 .ic-pop { position: relative; display: inline-flex; }
 .ic-dim { color: var(--text-2); font-weight: 400; }
