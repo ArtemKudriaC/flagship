@@ -47,9 +47,14 @@ function startData(): void {
   if (rendererReady) connect()
 }
 
-async function openFile(m: { id: number; path: string; save: boolean }): Promise<void> {
+async function openFile(m: { id: number; path: string; mode: 'open' | 'reveal' | 'save' }): Promise<void> {
   const done = (extra: { chosen?: string; error?: string }) => data?.postMessage({ type: 'open-file-done', id: m.id, ...extra })
-  if (!m.save) {
+  if (typeof m.path !== 'string' || !path.isAbsolute(m.path)) return done({ error: 'The path is not absolute' })
+  if (m.mode === 'reveal') {
+    shell.showItemInFolder(m.path)
+    return done({})
+  }
+  if (m.mode === 'open') {
     const error = await shell.openPath(m.path)
     return done(error ? { error } : {})
   }

@@ -46,6 +46,7 @@ export class SquadSource implements Source {
   private squad: Squad
   private reader: Reader
   private app: AppState
+  private userData: string
   private host: Host
   private exec: Exec
 
@@ -53,7 +54,8 @@ export class SquadSource implements Source {
     this.root = opts.root ?? discoverRoot()
     this.exec = opts.exec ?? nodeExec
     this.squad = makeSquad(opts.bin ?? process.env.SQUAD_BIN ?? 'squad', this.root, this.exec)
-    this.app = new AppState(opts.userData ?? process.env.FLAGSHIP_USER_DATA ?? '')
+    this.userData = opts.userData ?? process.env.FLAGSHIP_USER_DATA ?? ''
+    this.app = new AppState(this.userData)
     this.reader = new Reader(this.squad, this.root, this.app)
     this.host = opts.host ?? NO_HOST
     this.handlers = realHandlers(areas)
@@ -149,6 +151,8 @@ export class SquadSource implements Source {
       app: this.app,
       host: this.host,
       exec: this.exec,
+      root: this.root,
+      userData: this.userData,
       setFolder: (key, info) => this.setLive(['folders', key], info),
       requestId: () => `flagship-${randomUUID()}`,
       now: () => new Date().toISOString(),

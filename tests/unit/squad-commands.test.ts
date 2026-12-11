@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { COMMANDS, validateCommand, type CommandName } from '../../src/shared/contract'
@@ -167,15 +168,74 @@ test('app-side commands write the app file, not squad', async () => {
   assert.deepEqual(fs.readdirSync(s.dir).filter((n) => n.endsWith('.tmp')), [])
 })
 
-test('attachment.open resolves the file and asks the window to open or save it', async () => {
+function attachmentWorld(files: Record<string, { body?: string; mode?: number; link?: string }>) {
   const s = stub()
-  await s.run({ name: 'attachment.open', args: { thread: 'lead-app', id: 'shot.png' } })
-  await s.run({ name: 'attachment.open', args: { thread: 'lead-app', id: 'shot.png', save: true } })
-  assert.deepEqual(s.opened, [
-    { file: '/root/.claude/squad/app/threads/t1/shot.png', save: false },
-    { file: '/root/.claude/squad/app/threads/t1/shot.png', save: true },
-  ])
-  await assert.rejects(s.run({ name: 'attachment.open', args: { thread: 'lead-app', id: 'nope.png' } }), /not found/)
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'flagship-att-')))
+  const own = path.join(s.dir, 'attachments')
+  const attachments: { id: string; name: string; path: string }[] = []
+  for (const [rel, f] of Object.entries(files)) {
+    const file = rel.startsWith('/') ? rel : path.join(root, rel)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    if (f.link) fs.symlinkSync(f.link, file)
+    else fs.writeFileSync(file, f.body ?? 'x', { mode: f.mode ?? 0o644 })
+    attachments.push({ id: rel, name: rel, path: file })
+  }
+  ;(s.ctx as { root: string }).root = root
+  ;(s.ctx as { userData: string }).userData = s.dir
+  s.ctx.snap.messages['lead-app'] = { m1: { id: 'm1', attachments } as never }
+  return { s, root, own, open: (id: string, save = false) => s.run({ name: 'attachment.open', args: { thread: 'lead-app', id, save } }) }
+}
+
+test('attachment.open opens a plain file inside the squad thread folders and saves a copy of it', async () => {
+  const w = attachmentWorld({ '.claude/squad/app/threads/t1/shot.png': {} })
+  const id = '.claude/squad/app/threads/t1/shot.png'
+  await w.open(id)
+  await w.open(id, true)
+  const file = path.join(w.root, id)
+  assert.deepEqual(w.s.opened, [{ file, mode: 'open' }, { file, mode: 'save' }])
+  await assert.rejects(w.open('nope.png'), /not found/)
+})
+
+test('attachment.open shows risky files in Finder instead of opening them', async () => {
+  const w = attachmentWorld({
+    '.claude/squad/app/threads/t1/run.command': {},
+    '.claude/squad/app/threads/t1/x.sh': {},
+    '.claude/squad/app/threads/t1/Tool.app/Contents/MacOS/tool': {},
+    '.claude/squad/app/threads/t1/plain.txt': { mode: 0o755 },
+    '.claude/squad/app/threads/t1/i.DMG': {},
+  })
+  for (const a of w.s.ctx.snap.messages['lead-app'].m1.attachments) await w.open(a.id)
+  assert.deepEqual(w.s.opened.map((o) => o.mode), ['reveal', 'reveal', 'reveal', 'reveal', 'reveal'])
+})
+
+test('attachment.open refuses paths outside the attachment folders, including symlinks out and dot-dot', async () => {
+  const outside = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'flagship-out-')))
+  fs.writeFileSync(path.join(outside, 'secret.txt'), 's')
+  const w = attachmentWorld({
+    '.claude/squad/app/threads/t1/link.txt': { link: path.join(outside, 'secret.txt') },
+    '.claude/squad/app/state.json': {},
+    '.claude/squad/app/cards/a.md': {},
+    'notes.txt': {},
+  })
+  for (const a of w.s.ctx.snap.messages['lead-app'].m1.attachments) {
+    await assert.rejects(w.open(a.id), /outside the squad attachment folders/)
+    await assert.rejects(w.open(a.id, true), /outside the squad attachment folders/)
+  }
+  w.s.ctx.snap.messages['lead-app'].m1.attachments.push({ id: 'dd', name: 'dd', path: path.join(w.root, '.claude/squad/app/threads/t1/../../state.json') } as never)
+  await assert.rejects(w.open('dd'), /outside the squad attachment folders/)
+  assert.deepEqual(w.s.opened, [])
+})
+
+test('attachment.open allows files in the app own attachments folder', async () => {
+  const s = stub()
+  const own = path.join(s.dir, 'attachments')
+  fs.mkdirSync(own)
+  fs.writeFileSync(path.join(own, 'a.png'), 'x')
+  ;(s.ctx as { root: string }).root = '/nowhere'
+  ;(s.ctx as { userData: string }).userData = s.dir
+  s.ctx.snap.messages['lead-app'] = { m1: { id: 'm1', attachments: [{ id: 'a.png', name: 'a.png', path: path.join(own, 'a.png') }] } as never }
+  await s.run({ name: 'attachment.open', args: { thread: 'lead-app', id: 'a.png' } })
+  assert.deepEqual(s.opened.map((o) => o.mode), ['open'])
 })
 
 test('connection.disconnect removes the Jira token from the Keychain, other kinds say how', async () => {

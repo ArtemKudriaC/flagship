@@ -32,8 +32,8 @@ process.env.SQUAD_BIN = bin
 process.env.SQUAD_ROOT = root
 for (const k of ['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_ENTRYPOINT']) delete process.env[k]
 
-const opened: { file: string; save: boolean }[] = []
-const src = new SquadSource(areas, { bin, root, userData, host: { open: async (file, save) => void opened.push({ file, save }) } })
+const opened: { file: string; mode: string }[] = []
+const src = new SquadSource(areas, { bin, root, userData, host: { open: async (file, mode) => void opened.push({ file, mode }) } })
 
 type Status = 'verified' | 'skipped: owner-only under a Claude process' | 'not exercised'
 const results: [string, Status, string][] = []
@@ -187,7 +187,7 @@ async function main(): Promise<void> {
     assert.equal(msg.attachments[0].name, 'shot.png')
     await run('attachment.open', { thread: 'lead-app', id: 'shot.png' })
     await run('attachment.open', { thread: 'lead-app', id: 'shot.png', save: true })
-    assert.deepEqual(opened.map((o) => o.save), [false, true])
+    assert.deepEqual(opened.map((o) => o.mode), ['open', 'save'])
     assert.ok(opened[0].file.endsWith('shot.png') && fs.existsSync(opened[0].file))
   })
 

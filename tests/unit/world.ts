@@ -106,7 +106,7 @@ export interface Call {
 export interface Stub {
   squad: Call[]
   other: Call[]
-  opened: { file: string; save: boolean }[]
+  opened: { file: string; mode: string }[]
   ctx: RealCtx
   dir: string
   run(cmd: Command): Promise<void>
@@ -117,7 +117,7 @@ export const BASE_ENV: NodeJS.ProcessEnv = { PATH: '/usr/bin', HOME: '/h', CLAUD
 export function stub(reply: (args: string[]) => string = () => '{}'): Stub {
   const squad: Call[] = []
   const other: Call[] = []
-  const opened: { file: string; save: boolean }[] = []
+  const opened: { file: string; mode: string }[] = []
   const exec: Exec = async (file, args, opts) => {
     if (file === 'squad') {
       squad.push({ file, args, opts })
@@ -134,8 +134,10 @@ export function stub(reply: (args: string[]) => string = () => '{}'): Stub {
     refs,
     squad: makeSquad('squad', '/root', exec, BASE_ENV),
     exec,
+    root: '/root',
+    userData: dir,
     app: new AppState(dir),
-    host: { open: async (file, save) => void opened.push({ file, save }) },
+    host: { open: async (file, mode) => void opened.push({ file, mode }) },
     setFolder: (key, info) => void (snap.folders[key] = info),
     requestId: () => `flagship-test-${++n}`,
     now: () => '2026-12-11T12:00:00.000Z',

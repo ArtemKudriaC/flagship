@@ -6,11 +6,12 @@ import type { CommandName, Snapshot } from '../../shared/contract'
 import { folderName, projectSlug, type FolderInfo } from '../../shared/contract-projects'
 import { fail, type DataArea, type SquadCtx, type SquadHandler } from '../source'
 import type { AppState } from './appstate'
+import { planOpen, type OpenMode } from './attach'
 import { modelAlias, type Refs } from './map'
 import { isTimeout, SLOW_TIMEOUT, type Exec, type Squad } from './runner'
 
 export interface Host {
-  open(file: string, save: boolean): Promise<void>
+  open(file: string, mode: OpenMode): Promise<void>
 }
 
 export interface RealCtx extends SquadCtx {
@@ -19,6 +20,8 @@ export interface RealCtx extends SquadCtx {
   app: AppState
   host: Host
   exec: Exec
+  root: string
+  userData: string
   setFolder(key: string, info: FolderInfo): void
   requestId(): string
   now(): string
@@ -277,7 +280,8 @@ const handlers: Partial<Record<CommandName, Handler>> = {
   'attachment.open': async ({ thread, id, save }, c) => {
     const att = Object.values(c.snap.messages[thread] ?? {}).flatMap((m) => m.attachments).find((a) => a.id === id) as { path?: string } | undefined
     if (!att?.path) return fail('not-found', `attachment ${id} not found`)
-    await c.host.open(att.path, Boolean(save))
+    const plan = planOpen(att.path, Boolean(save), { root: c.root, userData: c.userData })
+    await c.host.open(plan.file, plan.mode)
   },
   'chief.send': async ({ text, attachments }, c) => {
     if (Array.isArray(attachments) && attachments.length) nothing('chief.send', 'the chief takes text only')
