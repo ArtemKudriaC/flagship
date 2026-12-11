@@ -1,0 +1,238 @@
+import { useCallback, useMemo, useRef, useState } from 'react'
+import type { Attachment } from '../../../shared/contract'
+import { initials, JIRA_PRIORITIES, JIRA_STATUSES, UNASSIGNED, type TeamIssue } from '../../../shared/contract-team'
+import { href, setQuery, useRoute } from '../../router'
+import { Screen } from '../../shell/Screen'
+import { useSearchKey } from '../../shell/keys'
+import { dispatch, set, useStore } from '../../store'
+import { Button, Composer, Icon, Segmented, JiraMark } from '../../ui'
+import { Comments, Dropdown, EmptyState, Field, GreyMark, SearchBox, Section, TeamAvatar, TeamList, TeamTabs, type Entry } from './parts'
+import { isMine, prefixOf, useIssues, useOwner, type Filter } from './teamData'
+import './team.css'
+
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: 'mine', label: 'Mine' },
+  { id: 'team', label: 'Team' },
+  { id: 'unassigned', label: 'Unassigned' },
+]
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+
+function IssueRow({ issue, selected, owner }: { issue: TeamIssue; selected: boolean; owner: string }) {
+  return (
+    <a className="trow" href={href('/team', { issue: issue.key })} aria-current={selected ? 'true' : undefined} data-testid={`issue-${issue.key}`}>
+      <span className="trow__key trow__key--jira">
+        <JiraMark />
+        {issue.key}
+      </span>
+      <span className="trow__title">{issue.title}</span>
+      <TeamAvatar name={issue.assignee} me={isMine(issue, owner)} />
+    </a>
+  )
+}
+
+function IssueDetail({ issue }: { issue: TeamIssue }) {
+  const route = useRoute()
+  const owner = useOwner()
+  const key = issue.key
+  const projects = useStore((s) => s.snap.projects)
+  const team = useStore((s) => s.snap.settings.team)
+  const hasCard = useStore((s) => !!s.snap.cards[key])
+  const menu = route.query.menu
+  const targetId = route.query.to && projects[route.query.to] ? route.query.to : issue.project
+  const target = projects[targetId]
+  const leads = useMemo(() => Object.values(projects).filter((p) => !p.archived).sort((a, b) => a.order - b.order), [projects])
+  const people = useMemo(() => [UNASSIGNED, ...new Set([...Object.values(team).map((m) => m.name), issue.assignee])].filter((n, i, a) => a.indexOf(n) === i), [team, issue.assignee])
+  const taken = isMine(issue, owner)
+  const sent = !!issue.sentToWork || hasCard
+
+  const take = () =>
+    dispatch('jira.take', { key }, () => [
+      set(['jira', key, 'assignee'], owner),
+      set(['jira', key, 'mine'], true),
+      set(['jira', key, 'takenBy'], initials(owner)),
+    ])
+  const sendToWork = () =>
+    dispatch('jira.sendToWork', { key, project: targetId }, () => [
+      set(['jira', key, 'sentToWork'], true),
+      ...(issue.status === 'To do' ? [set(['jira', key, 'status'], 'In progress')] : []),
+    ])
+  const comment = (text: string, files: Attachment[]) => {
+    const body = [text, ...files.map((f) => `Attached: ${f.name}`)].filter(Boolean).join('\n')
+    void dispatch('jira.comment', { key, text: body }, (snap) => [
+      set(['jira', key, 'comments'], [
+        ...((snap.jira[key] as TeamIssue | undefined)?.comments ?? []),
+        { id: `pending-${Date.now()}`, author: owner, ts: new Date().toISOString(), text: body },
+      ]),
+    ])
+  }
+
+  return (
+    <div className="tdetail" data-testid="issue-detail">
+      <div className="tdetail__in">
+        <div className="tcrumb">
+          <Icon name="jira" size={12} style={{ color: 'var(--text-2)' }} />
+          {key}
+          <span>·</span>project {prefixOf(key)}
+        </div>
+        <h2 className="ttitle">{issue.title}</h2>
+        <div className="tbar">
+          <Button variant="primary" size="s" disabled={taken} onClick={take} data-testid="take-it">Take it</Button>
+          <span className="tmuted">and send it to</span>
+          <Dropdown
+            id="target"
+            open={menu === 'target'}
+            testid="target-field"
+            menuTestid="target-menu"
+            width={240}
+            leading={target && <GreyMark project={target.id} size={14} />}
+            value={target ? `${target.name} lead` : 'Choose a lead'}
+            items={leads.map((p) => ({ id: p.id, label: `${p.name} lead`, icon: 'check' as const, testid: `target-${p.id}`, onSelect: () => setQuery({ to: p.id, menu: null }) }))}
+          />
+          <Button size="s" disabled={sent} onClick={sendToWork} data-testid="send-to-work">Send to work</Button>
+        </div>
+        <div className="tfields">
+          <Field label="Status">
+            <Dropdown
+              id="status"
+              open={menu === 'status'}
+              testid="status-field"
+              menuTestid="status-menu"
+              value={issue.status}
+              items={JIRA_STATUSES.map((s) => ({
+                id: s,
+                label: s,
+                icon: 'check' as const,
+                testid: `status-${slug(s)}`,
+                onSelect: () => void dispatch('jira.transition', { key, status: s }, () => [set(['jira', key, 'status'], s)]),
+              }))}
+            />
+          </Field>
+          <Field label="Assignee">
+            <Dropdown
+              id="assignee"
+              open={menu === 'assignee'}
+              testid="assignee-field"
+              menuTestid="assignee-menu"
+              value={issue.assignee}
+              items={people.map((n) => ({
+                id: n,
+                label: n,
+                icon: 'check' as const,
+                testid: `assignee-${slug(n)}`,
+                onSelect: () => void dispatch('jira.assign', { key, assignee: n }, () => [set(['jira', key, 'assignee'], n), set(['jira', key, 'mine'], n === owner)]),
+              }))}
+            />
+          </Field>
+          <Field label="Priority">
+            <Dropdown
+              id="priority"
+              open={menu === 'priority'}
+              testid="priority-field"
+              menuTestid="priority-menu"
+              value={issue.priority}
+              items={JIRA_PRIORITIES.map((p) => ({
+                id: p,
+                label: p,
+                icon: 'check' as const,
+                testid: `priority-${slug(p)}`,
+                onSelect: () => void dispatch('jira.priority', { key, priority: p }, () => [set(['jira', key, 'priority'], p)]),
+              }))}
+            />
+          </Field>
+          {issue.sprint && <Field label="Sprint">{issue.sprint}</Field>}
+          {issue.reporter && (
+            <Field label="Reporter">
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <TeamAvatar name={issue.reporter} me={issue.reporter === owner} />
+                {issue.reporter}
+              </span>
+            </Field>
+          )}
+        </div>
+        <Section title="Description">
+          <p className="tprose">{issue.description}</p>
+        </Section>
+        <Section title="Comments" count={issue.comments.length}>
+          <Comments comments={issue.comments} owner={owner} />
+        </Section>
+        <div className="tcomposer">
+          <Composer line placeholder="Comment, it goes to Jira" onSend={comment} testid="jira-comment" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function JiraScreen() {
+  const route = useRoute()
+  const filter = (FILTERS.find((f) => f.id === route.query.filter)?.id ?? 'team') as Filter
+  const doneOpen = route.query.done === '1'
+  const [search, setSearch] = useState('')
+  const input = useRef<HTMLInputElement>(null)
+  useSearchKey(useCallback(() => input.current?.focus(), []))
+  const owner = useOwner()
+  const groups = useIssues(filter, search)
+  const connection = useStore((s) => s.snap.settings.connections.jira?.state)
+  const total = useStore((s) => Object.keys(s.snap.jira).length)
+  const jira = useStore((s) => s.snap.jira) as Record<string, TeamIssue>
+
+  const visible = useMemo(() => JIRA_STATUSES.flatMap((s) => (s === 'Done' && !doneOpen ? [] : groups[s] ?? [])), [groups, doneOpen])
+  const selectedKey = route.query.issue && jira[route.query.issue] ? route.query.issue : visible[0]?.key
+  const selected = selectedKey ? jira[selectedKey] : undefined
+
+  const entries = useMemo<Entry[]>(
+    () =>
+      JIRA_STATUSES.flatMap((s): Entry[] => {
+        const list = groups[s] ?? []
+        if (!list.length) return []
+        const done = s === 'Done'
+        const head: Entry = {
+          kind: 'head',
+          id: `head-${s}`,
+          label: s,
+          count: list.length,
+          toggle: done ? { open: doneOpen, onClick: () => setQuery({ done: doneOpen ? null : '1' }), testid: 'done-toggle' } : undefined,
+        }
+        if (done && !doneOpen) return [head]
+        return [head, ...list.map((i): Entry => ({ kind: 'row', id: i.key, node: <IssueRow issue={i} selected={i.key === selectedKey} owner={owner} /> }))]
+      }),
+    [groups, doneOpen, selectedKey, owner],
+  )
+
+  const header = (
+    <header className="header team-head" data-testid="header">
+      <h1>Team</h1>
+      <TeamTabs value="jira" />
+      <span style={{ width: 8 }} />
+      <Segmented
+        value={filter}
+        onChange={(id) => setQuery({ filter: id, issue: null })}
+        options={FILTERS.map((f) => ({ ...f, testid: `filter-${f.id}` }))}
+      />
+      <div className="grow" />
+      <SearchBox value={search} onChange={setSearch} inputRef={input} />
+    </header>
+  )
+
+  if (!total) {
+    return (
+      <Screen header={header}>
+        {connection === 'none' || connection === 'expired' ? (
+          <EmptyState title="Jira is not connected" body="Connect it and issues show up here." action={<Button variant="primary" href={href('/settings')} data-testid="connect-jira">Connect</Button>} />
+        ) : (
+          <EmptyState title="No issues" body="Issues from Jira show up here." />
+        )}
+      </Screen>
+    )
+  }
+
+  return (
+    <Screen header={header}>
+      <div className="tbody">
+        <TeamList entries={entries} rowHeight={40} testid="issue-list" />
+        {selected ? <IssueDetail key={selected.key} issue={selected} /> : <div className="tdetail" />}
+      </div>
+    </Screen>
+  )
+}
