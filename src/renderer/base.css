@@ -1,0 +1,16 @@
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+body { background: var(--ground); color: var(--ink); font-family: var(--font); font-size: var(--fs-base); line-height: var(--lh-base); -webkit-font-smoothing: antialiased; overflow: hidden; }
+a { color: var(--ink); }
+a:hover { color: var(--blue); }
+button { font-family: inherit; cursor: default; }
+a.btn:hover, a.ibtn:hover, a.srow:hover, a.rail__item:hover, a.seg__item:hover { color: inherit; }
+a.btn--primary:hover { color: var(--on-ink); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line-mid); border-radius: 5px; border: 2px solid transparent; background-clip: content-box; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }

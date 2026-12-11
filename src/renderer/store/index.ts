@@ -1,0 +1,114 @@
+import { create } from 'zustand'
+import { emptySnapshot, type Command, type CommandError, type CommandName, type Op, type Patch, type Snapshot, type ToData, type ToRenderer } from '../../shared/contract'
+
+export interface Toast { id: number; text: string }
+
+interface State {
+  snap: Snapshot
+  connected: boolean
+  cached: boolean
+  toasts: Toast[]
+}
+
+export const useStore = create<State>(() => ({ snap: emptySnapshot(), connected: false, cached: false, toasts: [] }))
+
+type Obj = Record<string, unknown>
+
+function setIn(node: unknown, path: string[], i: number, value: unknown): unknown {
+  if (i === path.length) return value
+  const base: Obj = node && typeof node === 'object' && !Array.isArray(node) ? (node as Obj) : {}
+  const next = setIn(base[path[i]], path, i + 1, value)
+  const out = { ...base }
+  if (next === undefined) delete out[path[i]]
+  else out[path[i]] = next
+  return out
+}
+
+export function applyOps(snap: Snapshot, ops: Op[]): Snapshot {
+  let cur: unknown = snap
+  for (const op of ops) cur = setIn(cur, op.p, 0, op.v)
+  return cur as Snapshot
+}
+
+function readIn(root: unknown, path: string[]): unknown {
+  let cur = root
+  for (const k of path) {
+    if (!cur || typeof cur !== 'object') return undefined
+    cur = (cur as Obj)[k]
+  }
+  return cur
+}
+
+export const set = (path: string[], v: unknown): Op => ({ p: path, v })
+
+let port: MessagePort | null = null
+let nextId = 1
+const waiting = new Map<number, (r: { ok: true } | { ok: false; error: CommandError }) => void>()
+let toastId = 1
+
+export function toast(text: string): void {
+  const id = toastId++
+  useStore.setState((s) => ({ toasts: [...s.toasts, { id, text }] }))
+  setTimeout(() => useStore.setState((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), 3500)
+}
+
+function onMessage(m: ToRenderer): void {
+  if (m.t === 'snapshot') useStore.setState({ snap: m.snap, connected: true, cached: m.cached })
+  else if (m.t === 'patch') {
+    if (m.patch.ops.length) useStore.setState((s) => ({ snap: applyOps(s.snap, (m.patch as Patch).ops), cached: false }))
+    else useStore.setState({ cached: false })
+  } else {
+    const done = waiting.get(m.id)
+    waiting.delete(m.id)
+    done?.(m.ok ? { ok: true } : { ok: false, error: m.error })
+  }
+}
+
+export function connect(): void {
+  const fl = (window as unknown as { flagship?: { ready(): void } }).flagship
+  if (!fl) return
+  window.addEventListener('message', (e) => {
+    if (e.data !== 'flagship-port' || !e.ports[0]) return
+    port = e.ports[0]
+    port.onmessage = (ev) => onMessage(ev.data as ToRenderer)
+    port.postMessage({ t: 'hello' } satisfies ToData)
+  })
+  fl.ready()
+}
+
+export const sentLog: string[] = []
+
+export function send(cmd: Command): Promise<{ ok: true } | { ok: false; error: CommandError }> {
+  return new Promise((resolve) => {
+    if (!port) return resolve({ ok: false, error: { code: 'failed', message: 'The data layer is not connected' } })
+    sentLog.push(cmd.name)
+    const id = nextId++
+    waiting.set(id, resolve)
+    port.postMessage({ t: 'cmd', id, cmd } satisfies ToData)
+  })
+}
+
+export function errorText(e: CommandError): string {
+  return e.code === 'missing-squad-command' ? `Squad cannot do this yet (${e.command ?? 'unknown command'})` : e.message
+}
+
+export async function dispatch(
+  name: CommandName,
+  args: Record<string, unknown>,
+  optimistic?: (snap: Snapshot) => Op[],
+): Promise<boolean> {
+  const snap = useStore.getState().snap
+  const ops = optimistic ? optimistic(snap) : []
+  const undo: Op[] = ops.map((o) => ({ p: o.p, v: readIn(snap, o.p) })).reverse()
+  if (ops.length) useStore.setState((s) => ({ snap: applyOps(s.snap, ops) }))
+  const r = await send({ name, args })
+  if (r.ok) return true
+  if (undo.length) useStore.setState((s) => ({ snap: applyOps(s.snap, undo) }))
+  toast(errorText(r.error))
+  return false
+}
+
+export function exposeForTests(): void {
+  const fl = (window as unknown as { flagship?: { e2e?: boolean } }).flagship
+  if (fl?.e2e) (window as unknown as Record<string, unknown>).__flagship = { store: useStore, dispatch, send, sent: sentLog }
+}
