@@ -6,7 +6,7 @@ import { ChatMessage, Composer } from '../../ui'
 export function LeadPanel({ project, lead }: { project: Project; lead: Lead }) {
   const thread = `lead-${project.id}`
   const messages = useStore((s) => s.snap.messages[thread])
-  const list = useMemo(() => Object.values(messages ?? {}).sort((a, b) => a.n - b.n), [messages])
+  const list = useMemo(() => Object.values(messages ?? {}).filter(Boolean).sort((a, b) => a.n - b.n), [messages])
   const stopped = lead.state === 'stopped'
   const name = lead.name ?? `${project.name} lead`
   return (
