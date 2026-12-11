@@ -136,3 +136,47 @@
 .ic-ngchip--on { background: var(--ink); color: var(--on-ink); box-shadow: none; }
 .ic-ngselect { height: 32px; border-radius: var(--r-8); box-shadow: var(--shadow-ring-inset); border: 0; background: var(--surface); padding: 0 10px; font: var(--fs-base) var(--font); color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
 .ic-ng__foot { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
+
+.ib-row:active { background: var(--selected); }
+.ib-row[aria-current='true']:hover { box-shadow: inset 0 0 0 1px var(--line-mid); }
+.ib-row, .ic-trow { transition: background-color var(--t-hover), box-shadow var(--t-hover); }
+.ib-row:hover :is(.ib-row__key, .ib-row__age, .ib-row__text) { color: var(--text-2); }
+.ib-answer__send, .ic-gsend, .ic-new { transition: background-color var(--t-hover); }
+.ib-answer__send:hover, .ic-gsend:hover, .ic-new:hover { background: var(--ink-strong-2); }
+.ib-answer__send:active, .ic-gsend:active, .ic-new:active { background: var(--icon); }
+.ic-trow:active { background: var(--selected); }
+.ic-trow[aria-current='page']:hover { background: var(--selected); box-shadow: inset 0 0 0 1px var(--line-mid); }
+.ic-trow:hover :is(.ic-sub) { color: var(--text-2); }
+.ic-more { transition: background-color var(--t-hover); }
+.ic-more:hover { background: var(--line-mid); }
+.ic-more:active { background: var(--line-strong); }
+.ic-mini { transition: background-color var(--t-hover); }
+.ic-mini:hover { background: var(--fill); }
+.ic-mini:active { background: var(--selected); }
+.ic-mini:hover .ic-mini__key { color: var(--text-2); }
+.ic-att, .ic-ngchip, .ic-ngselect, .ic-sendhint, .ic-textlink, .ic-chip__x, .ic-mopt { transition: background-color var(--t-hover), color var(--t-hover), box-shadow var(--t-hover); }
+.ic-att:hover { background: var(--fill); box-shadow: var(--shadow-ring-inset), 0 0 0 1px var(--line-strong); }
+.ic-att:active { background: var(--selected); }
+.ic-att--table:hover { background: var(--surface); box-shadow: var(--shadow-ring-inset); }
+.ic-textlink:hover { color: var(--blue); }
+.ic-textlink:active { color: var(--icon); }
+.ic-sendhint:active { color: var(--icon); }
+.ic-chip__x:hover { color: var(--ink); }
+.ic-ngchip:hover { background: var(--fill); }
+.ic-ngchip:active { background: var(--selected); }
+.ic-ngchip--on:hover { background: var(--ink-strong-2); }
+.ic-ngchip--on:active { background: var(--icon); }
+.ic-ngselect:hover { background: var(--fill); }
+.ic-ngselect:active { background: var(--selected); }
+.ic-mopt:hover { background: var(--fill); }
+.ic-mopt:active { background: var(--selected); }
+.ic-mopt[aria-selected='true']:hover { background: var(--selected); }
+.ic-ng__input { transition: box-shadow var(--t-hover); }
+.ic-ng__input:hover:not(:focus) { box-shadow: var(--shadow-ring-inset), 0 0 0 1px var(--line-strong); }
+.ic-composer, .ic-grow { transition: box-shadow var(--t-hover); }
+.ic-composer:hover:not(:focus-within), .ic-grow:hover:not(:focus-within), .ib-answer:hover:not(:focus-within) { box-shadow: var(--shadow-ring-inset), 0 0 0 1px var(--line-strong); }
+.ib-answer { transition: box-shadow var(--t-hover); }
+.ic-hash { color: var(--text-3); }
+.ic-trow:hover .ic-hash { color: var(--text-2); }
+.ic-att__size { color: var(--text-3); }
+.ic-att:hover .ic-att__size { color: var(--text-2); }

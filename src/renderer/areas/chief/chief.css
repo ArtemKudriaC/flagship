@@ -1,6 +1,5 @@
 .chief__head { height: var(--h-header); flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line); }
 .chief__x { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: var(--text-2); text-decoration: none; }
-.chief__x:hover { color: var(--text-2); }
 .chief__log { flex: 1; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
 .chief__owner { align-self: flex-end; max-width: 80%; display: flex; flex-direction: column; align-items: flex-end; }
 .chief__time { color: var(--text-3); font-size: var(--fs-small); }
@@ -32,3 +31,9 @@
 @media (prefers-reduced-motion: reduce) { .chief__scrim, .chief__palette { animation: none; } }
 .scrim--drawer:has(+ .drawer[aria-label="Chief"]) { background: transparent; }
 .chief__title { flex: 0 1 auto; min-width: 0; margin-left: 4px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.chief__x { border-radius: var(--r-8); transition: background-color var(--t-hover), color var(--t-hover); }
+.chief__x:hover { background: var(--selected); color: var(--ink); }
+.chief__x:active { background: var(--fill-avatar); }
+.chief__ask { transition: background-color var(--t-hover); }
+.chief__ask:hover:not(:focus-within) { background: var(--ground); border-radius: var(--r-14) var(--r-14) 0 0; }

@@ -146,3 +146,42 @@
 .pgroup b { flex: none; white-space: nowrap; }
 .pgroup__right .ptag { flex: 0 1 auto; min-width: 0; }
 .pgroup__right .plink, .pgroup__right > span:not(.ptag) { flex: none; white-space: nowrap; }
+
+.slot { transition: box-shadow var(--t-hover), background-color var(--t-hover); }
+.slot:hover { box-shadow: 0 0 0 1px var(--line-strong); background: var(--ground); }
+.slot:active { background: var(--fill); }
+.slot[aria-current='true']:hover { box-shadow: var(--shadow-ring-ink); }
+.slot--free:hover { box-shadow: none; background: var(--line-soft); }
+.slot--free:active { background: var(--fill); }
+.plist__row:active, .plist__more:active { background: var(--selected); }
+.plist__row:hover :is(.plist__n, .plist__key), .plist__more:hover { color: var(--text-2); }
+.plist__more:hover { color: var(--ink); }
+.plink { transition: color var(--t-hover); }
+.plink:hover { color: var(--blue); }
+.dnode { transition: background-color var(--t-hover), box-shadow var(--t-hover); }
+.dnode:hover { background: var(--fill); }
+.dnode:active { background: var(--selected); }
+.hdr-crumb { transition: color var(--t-hover); }
+.hdr-crumb:active { color: var(--icon); }
+.fsel, .schip, .stepper button, .fopt, .mrow, .mfoot button { transition: background-color var(--t-hover), color var(--t-hover), box-shadow var(--t-hover); }
+.finput { transition: box-shadow var(--t-hover); }
+.finput:hover:not(:focus) { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.fsel:hover { background: var(--fill); }
+.fsel:active { background: var(--selected); }
+.fopt:active { background: var(--selected); }
+.fopt[aria-selected='true']:hover { background: var(--selected); }
+.stepper button:hover:not(:disabled) { background: var(--fill); color: var(--ink); }
+.stepper button:active:not(:disabled) { background: var(--selected); }
+.stepper button:first-child { border-radius: var(--r-8) 0 0 var(--r-8); }
+.stepper button:last-child { border-radius: 0 var(--r-8) var(--r-8) 0; }
+.schip:hover { background: var(--fill); color: var(--ink); }
+.schip:active { background: var(--selected); }
+.schip[aria-pressed='true']:hover { background: var(--ink-strong-2); color: var(--on-ink); }
+.schip[aria-pressed='true']:active { background: var(--icon); }
+.mrow:active:not(:disabled) { background: var(--selected); }
+.mrow.mrow--cur:hover:not(:disabled) { background: var(--selected); }
+.mfoot button:active { background: var(--selected); }
+.mrow:disabled:hover { background: transparent; }
+.lsrc__edit { transition: color var(--t-hover); }
+.lsrc__edit:hover { color: var(--blue); }
+.dnode:hover .dnode__key { color: var(--ink-strong-2); }

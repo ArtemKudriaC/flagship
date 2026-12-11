@@ -16,7 +16,7 @@ function RenameField({ thread, onDone }: { thread: Thread; onDone: () => void })
   }
   return (
     <span className="ic-trow__link">
-      <span style={{ color: 'var(--text-3)' }}>#</span>
+      <span className="ic-hash">#</span>
       <input
         ref={ref}
         className="ic-trow__input"
@@ -69,7 +69,7 @@ function ThreadRow({ thread, active, sub, menu, held, renaming, onRename }: { th
         <RenameField thread={thread} onDone={() => onRename(null)} />
       ) : (
         <a className="ic-trow__link" href={href(`/chat/${thread.id}`)} data-testid={`thread-link-${thread.id}`}>
-          <span style={{ color: 'var(--text-3)' }}>#</span>
+          <span className="ic-hash">#</span>
           <span className="ic-trow__title" title={thread.title}>{thread.title}</span>
           {thread.unread > 0 ? <span className="ic-badge">{thread.unread}</span> : sub ? <span className="ic-sub">{sub}</span> : null}
         </a>

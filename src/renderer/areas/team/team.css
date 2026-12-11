@@ -59,3 +59,21 @@
 .tempty { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; }
 .tempty__title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
 .md.tprose { white-space: normal; }
+
+.trow:active { background: var(--selected); }
+.trow[aria-current='true']:hover { box-shadow: inset 0 0 0 1px var(--line-mid); }
+.trow { transition: background-color var(--t-hover), box-shadow var(--t-hover); }
+.trow:hover :is(.trow__key, .tstat:not(.tstat--blue)) { color: var(--text-2); }
+.tgroup--button { transition: background-color var(--t-hover); border-radius: var(--r-8); }
+.tgroup--button:hover { background: var(--line-soft); }
+.tgroup--button:active { background: var(--selected); }
+.tfield { transition: background-color var(--t-hover); }
+.tfield:hover { background: var(--selected); }
+.tfield:active { background: var(--fill-avatar); }
+.tlog { transition: color var(--t-hover); }
+.tlog:hover { color: var(--blue); }
+.tsearch { transition: box-shadow var(--t-hover); }
+.tsearch:hover:not(:focus-within) { box-shadow: var(--shadow-ring-inset), 0 0 0 1px var(--line-strong); }
+.tfile:hover { background: var(--ground); }
+.trow:hover .tstat:not(.tstat--blue) { color: var(--ink-strong-2); }
+.tfield:hover .tfield__caret { color: var(--text-2); }
