@@ -93,7 +93,7 @@ function DetailHead({ ask, project }: { ask: AskX; project?: Project }) {
     return (
       <div className="ib-head" data-testid="detail-head">
         {project && <LeadMark shape={project.mark.shape} size={20} fill={project.mark.color} />}
-        {ask.project} lead · {ask.card} · {ageOf(ask)}
+        {[`${ask.project} lead`, ask.card, ageOf(ask)].filter(Boolean).join(' · ')}
       </div>
     )
   }
