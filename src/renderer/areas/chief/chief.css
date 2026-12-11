@@ -1,6 +1,6 @@
 .chief__head { height: var(--h-header); flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line); }
 .chief__x { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: var(--text-2); text-decoration: none; }
-.chief__log { flex: 1; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.chief__log { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
 .chief__owner { align-self: flex-end; max-width: 80%; display: flex; flex-direction: column; align-items: flex-end; }
 .chief__time { color: var(--text-3); font-size: var(--fs-small); }
 .chief__bubble { margin-top: 3px; padding: 8px 12px; border-radius: var(--r-bubble-owner); background: var(--line-soft); line-height: 1.5; white-space: pre-wrap; }
