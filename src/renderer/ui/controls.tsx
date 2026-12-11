@@ -13,6 +13,7 @@ interface ButtonProps extends Base {
   onClick?: () => void
   type?: ButtonHTMLAttributes<HTMLButtonElement>['type']
   'aria-label'?: string
+  title?: string
 }
 
 export function Button({ variant = 'ghost', size = 'm', href, kbd, disabled, onClick, children, className, type = 'button', ...rest }: ButtonProps) {

@@ -2,7 +2,7 @@ import { useMemo, useState, type DragEvent, type ReactNode } from 'react'
 import type { Card, Lead, Project } from '../../../shared/contract'
 import { href } from '../../router'
 import { dispatch, set, useStore } from '../../store'
-import { Button, Icon, JiraMark } from '../../ui'
+import { Button, Icon, JiraMark, plural } from '../../ui'
 import { refillTime } from '../rest/format'
 
 const BAR = ['var(--ink)', 'var(--icon)', 'var(--faint)', 'var(--line-strong)', 'var(--fill-avatar)']
@@ -17,6 +17,7 @@ interface Plan {
   decisions: Card[]
   order: string[]
   queued: number
+  total: number
 }
 
 export function usePlan(projectId: string): Plan {
@@ -36,6 +37,7 @@ export function usePlan(projectId: string): Plan {
       decisions: mine.filter((c) => c.state === 'waiting' || c.state === 'failed').sort((a, b) => (a.state === 'waiting' ? 0 : 1) - (b.state === 'waiting' ? 0 : 1)),
       order: queued.map((c) => c.key),
       queued: queued.length,
+      total: mine.length,
     }
   }, [cards, order, projectId])
 }
@@ -99,7 +101,8 @@ export function PlanView({ project, lead }: { project: Project; lead: Lead }) {
     ['weekly limit', plan.limit.length],
   ] as const
   const shown = stopped ? counts.slice(1) : counts
-  const days = Math.max(1, Math.ceil(plan.queued / (project.plan.perDay || 1)))
+  const days = project.plan.perDay > 0 ? Math.max(1, Math.ceil(plan.queued / project.plan.perDay)) : 0
+  const headline = plan.queued === 0 ? 'Nothing is queued' : days === 0 ? 'No estimate yet' : `About ${plural(days, 'day', 'days')} of work`
   const slots = Math.max(0, lead.workers.max - plan.running.length)
   const next = plan.ready[0]
   const afterGroups = groupBy(plan.after, (c) => c.deps[0])
@@ -123,8 +126,8 @@ export function PlanView({ project, lead }: { project: Project; lead: Lead }) {
   return (
     <div className="plan" data-testid="plan">
       <div className="plan__head">
-        <b className="plan__title">{stopped ? 'The lead is stopped' : `About ${days} days of work`}</b>
-        <span className="plan__sub">{stopped ? `${plan.queued} cards wait, nothing starts` : `${plan.queued} queued, ${project.plan.perDay} done a day`}</span>
+        <b className="plan__title">{stopped ? 'The lead is stopped' : headline}</b>
+        <span className="plan__sub">{stopped ? `${plural(plan.queued, 'card waits', 'cards wait')}, nothing starts` : `${plan.queued} queued, ${project.plan.perDay} done a day`}</span>
         {!stopped && (
           <span className="plan__green">
             <span className="plan__dot" />
@@ -132,6 +135,10 @@ export function PlanView({ project, lead }: { project: Project; lead: Lead }) {
           </span>
         )}
       </div>
+      {plan.total === 0 ? (
+        <p className="plan__none" data-testid="plan-none">No cards yet</p>
+      ) : (
+      <>
       <div className="plan__bar" role="img" aria-label="queue by state">
         {shown.map(([w, n], i) => n > 0 && <span key={w} style={{ width: `${(n / total) * 100}%`, background: color(i) }} />)}
       </div>
@@ -221,6 +228,8 @@ export function PlanView({ project, lead }: { project: Project; lead: Lead }) {
           <span style={{ color: 'var(--text-2)', fontSize: 'var(--fs-row)' }}>{startsLeft} starts left this week</span>
         </Group>
       </div>
+      </>
+      )}
 
       {plan.decisions.length > 0 && (
         <>

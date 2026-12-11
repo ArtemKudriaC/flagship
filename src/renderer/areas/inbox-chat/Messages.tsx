@@ -168,7 +168,13 @@ export function MessageList({ thread, variant }: { thread: Thread; variant: Vari
   })
   const count = list.length
   useEffect(() => {
-    if (count > 0) v.scrollToIndex(count - 1, { align: 'end' })
+    if (count === 0) return
+    v.scrollToIndex(count - 1, { align: 'end' })
+    const el = parent.current
+    const settle = requestAnimationFrame(() => {
+      if (el) el.scrollTop = el.scrollHeight
+    })
+    return () => cancelAnimationFrame(settle)
   }, [thread.id, count, v])
   return (
     <div ref={parent} className={group ? 'ic-msgs ic-msgs--group' : 'ic-msgs'} data-testid="message-list">

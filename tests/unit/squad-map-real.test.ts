@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { input } from './world'
+import { buildSnapshot, type Raw } from '../../src/data/squad/map'
+
+const T = '2026-12-11T10:00:00Z'
+
+function real() {
+  const i = input()
+  const row = (i.snapshot.projects as Raw[]).find((p) => p.project === 'app')!
+  row.status.threads = row.threads
+  delete row.threads
+  return { i, row }
+}
+
+test('lead replies and the owner desktop session map to the right sides when threads sit under status', () => {
+  const { i } = real()
+  i.threadEvents.set('app/t1', [
+    { n: 1, ts: '2026-12-10T09:00:00Z', actor: 'desktop-44a689', type: 'message', thread: 't1', text: 'from the desktop' },
+    { n: 2, ts: '2026-12-10T09:01:00Z', actor: 'lead-app', type: 'message', thread: 't1', text: 'reply' },
+  ])
+  const { snap } = buildSnapshot(i, '/root')
+  const list = Object.values(snap.messages['lead-app'])
+  assert.deepEqual(list.map((m) => m.author), ['owner', 'lead:app', 'owner'])
+})
+
+test('a told line that is also a posted owner message shows once', () => {
+  const { i } = real()
+  i.threadEvents.set('app/t1', [{ n: 1, ts: '2026-12-10T09:00:00Z', actor: 'owner', type: 'message', thread: 't1', text: 'keep going' }])
+  const { snap } = buildSnapshot(i, '/root')
+  assert.equal(Object.values(snap.messages['lead-app']).filter((m) => m.text === 'keep going').length, 1)
+})
+
+test('"Need you Needs you:" is said once', () => {
+  const { i } = real()
+  i.threadEvents.set('app/t1', [{ n: 1, ts: T, actor: 'lead-app', type: 'message', thread: 't1', text: 'Need you Needs you: pick one' }])
+  const { snap } = buildSnapshot(i, '/root')
+  assert.ok(Object.values(snap.messages['lead-app']).some((m) => m.text === 'Needs you: pick one'))
+})
+
+test('card activity is in time order and a failed card the owner merged is done', () => {
+  const { i, row } = real()
+  row.status.workers.push({ key: 'f', status: 'failed' })
+  row.cards.push({ key: 'f', fields: { title: 'Failed then merged' } })
+  i.cardLists.get('app')!.push({ key: 'f', archived: false, fields: { title: 'Failed then merged' }, body: '' })
+  i.cardEvents.set('app/f', [
+    { n: 3, ts: '2026-12-11T09:03:00Z', actor: 'owner', type: 'decision', text: 'merged' },
+    { n: 1, ts: '2026-12-11T09:01:00Z', actor: 'worker-f', type: 'summary', text: 'first' },
+    { n: 2, ts: '2026-12-11T09:02:00Z', actor: 'worker-f', type: 'outcome', text: 'failed' },
+  ])
+  const { snap } = buildSnapshot(i, '/root')
+  assert.equal(snap.cards.f.state, 'done')
+  assert.deepEqual(snap.cards.f.activity.map((a) => a.text), ['first', 'failed', 'merged'])
+})
+
+test('done a day comes from the cards merged in the last week, and is 0 with none', () => {
+  const { i, row } = real()
+  const done = (key: string, finished: string) => {
+    row.status.workers.push({ key, status: 'done', finished })
+    row.cards.push({ key, fields: { title: key } })
+    i.cardLists.get('app')!.push({ key, archived: false, fields: { title: key }, body: '' })
+  }
+  for (const k of ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 'd9', 'd10', 'd11', 'd12', 'd13', 'd14']) done(k, '2026-12-10T10:00:00Z')
+  done('old', '2026-11-01T10:00:00Z')
+  const { snap } = buildSnapshot(i, '/root')
+  assert.equal(snap.projects.app.plan.perDay, 2)
+  assert.equal(snap.projects.web.plan.perDay, 0)
+})
+
+test('a long chief question gets a title cut at a word', () => {
+  const { i } = real()
+  i.turns[0].question = 'What needs my attention right now across the projects? Be short and name the cards'
+  const { snap } = buildSnapshot(i, '/root')
+  const title = snap.chief.chief.title
+  assert.ok(title.endsWith('…'))
+  assert.ok(!/\s…$/.test(title))
+  assert.ok(title.length <= 61)
+  assert.ok('What needs my attention right now across the projects? Be short and name the cards'.startsWith(title.slice(0, -1)))
+})

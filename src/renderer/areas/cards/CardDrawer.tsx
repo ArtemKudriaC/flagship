@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react'
 import type { Card, Project } from '../../../shared/contract'
 import { setQuery } from '../../router'
 import { dispatch, set, useStore } from '../../store'
-import { Button, Composer, Drawer, Icon, IconButton, JiraMark, Menu, ProjectMark, hhmm, type MenuItem } from '../../ui'
+import { Button, Composer, Drawer, Icon, IconButton, JiraMark, Markdown, Menu, ProjectMark, hhmm, type MenuItem } from '../../ui'
 import { Anchor, useMenu } from './menus'
 import { badgeText, checkSummary, firstInLine, initials, jiraUrl, riskLabel, STATE_LABEL } from './model'
 import { Shot } from './Shot'
@@ -135,7 +135,7 @@ function ReviewSections({ card, project }: { card: Card; project: Project }) {
         Merge request
         <a className="cards-h2__right" href={review.mr.url} target="_blank" rel="noreferrer" data-testid="card-description-link">Full description ↗</a>
       </h2>
-      <p style={{ margin: '0 0 12px', lineHeight: 1.55 }}>{review.mr.description}</p>
+      <Markdown text={review.mr.description} className="cards-mrdesc" />
       <div className="cards-shots">
         {(['before', 'after'] as const).map((side) => (
           <figure key={side}>
@@ -329,7 +329,7 @@ export function CardDrawer({ cardKey }: { cardKey: string }) {
           <div className="cards-chips">
             {chips.map((c) => <span key={c} className="cards-chip">{c}</span>)}
           </div>
-          {card.body && <p className="cards-prose">{card.body}</p>}
+          {card.body && <Markdown text={card.body} className="cards-prose" />}
           {card.review && card.state === 'review' ? (
             <ReviewSections card={card} project={project} />
           ) : (

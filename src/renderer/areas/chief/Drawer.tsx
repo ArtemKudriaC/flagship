@@ -96,7 +96,13 @@ export function ChiefDrawer() {
   const messages = useMemo(() => sortedMessages(conv?.messages), [conv])
   const models = useMemo(() => [...new Set(Object.values(leads).map((l) => l.model).filter(Boolean))], [leads])
   const [model, setModel] = useState<string | undefined>()
-  const [effort, setEffort] = useState('high')
+  const commonEffort = useMemo(() => {
+    const n = new Map<string, number>()
+    for (const l of Object.values(leads)) n.set(l.effort, (n.get(l.effort) ?? 0) + 1)
+    return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'high'
+  }, [leads])
+  const [picked, setEffort] = useState<string | undefined>()
+  const effort = picked ?? commonEffort
   const [history, setHistory] = useState(false)
   const log = useRef<HTMLDivElement>(null)
   const close = () => setQuery({ o: null, c: null, att: null })
@@ -118,7 +124,7 @@ export function ChiefDrawer() {
       <header className="chief__head">
         <ChiefMark size={24} />
         <b style={{ fontSize: 14 }}>Chief</b>
-        <span style={{ color: 'var(--text-2)', marginLeft: 4 }}>{conv?.title}</span>
+        <span className="chief__title" title={conv?.title}>{conv?.title}</span>
         <span style={{ flex: 1 }} />
         <span style={{ position: 'relative' }}>
           <Button size="s" onClick={() => setHistory((h) => !h)} data-testid="chief-history">History</Button>

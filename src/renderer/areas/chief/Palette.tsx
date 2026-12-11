@@ -37,6 +37,7 @@ export function Palette() {
             ref={input}
             type="text"
             aria-label="Chief"
+            placeholder="Ask the chief, or tell a lead"
             value={text}
             data-testid="chief-input"
             onChange={(e) => setText(e.target.value)}

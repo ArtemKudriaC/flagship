@@ -1,5 +1,5 @@
 import type { Card, CardState } from '../../../shared/contract'
-import { cap } from '../../ui'
+import { cap, plural } from '../../ui'
 
 export type ColumnId = 'queued' | 'running' | 'checks' | 'waiting' | 'review' | 'done'
 
@@ -107,12 +107,12 @@ export function firstInLine(card: Card, order: string[] | undefined, cards: Reco
 
 export function badgeText(card: Card, first: boolean): string {
   if (card.state === 'running') return `${card.worker ?? 'A worker'} is working`
-  if (card.state === 'queued') return first ? 'First in line' : 'Queued'
+  if (card.state === 'queued') return first ? 'First in line' : 'Not first in line'
   if (card.state === 'review') {
     const open = card.review?.comments.some((c) => !c.resolved)
     return open ? 'Lead fixing comments' : `Waiting for ${card.review?.reviewer ?? 'the reviewer'}`
   }
-  if (card.state === 'failed') return `Stopped after ${card.detail?.failure?.runs ?? 2} runs`
+  if (card.state === 'failed') return card.detail?.failure ? `Stopped after ${plural(card.detail.failure.runs, 'run', 'runs')}` : 'Stopped'
   return STATE_LABEL[card.state]
 }
 

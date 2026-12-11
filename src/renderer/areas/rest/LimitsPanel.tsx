@@ -53,7 +53,14 @@ export function LimitsPanel({ asRoute }: { asRoute?: boolean }) {
           sub="set in Lead settings"
         />
       )}
-      {limits.windows.length === 0 && total === 0 && (
+      {limits.windows.length === 0 && total === 0 && held === 0 && !limits.refill && (
+        <div className="rlimit" data-testid="limit-held">
+          <div className="rlimit__top">
+            <span style={{ fontWeight: 500 }}>Nothing is held by the limit</span>
+          </div>
+        </div>
+      )}
+      {limits.windows.length === 0 && total === 0 && (held > 0 || limits.refill) && (
         <div className="rlimit" data-testid="limit-held">
           <div className="rlimit__top">
             <span style={{ fontWeight: 500 }}>Held by the limit</span>

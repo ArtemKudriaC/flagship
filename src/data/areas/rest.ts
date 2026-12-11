@@ -194,7 +194,9 @@ function metricsOf(t: Tail): ImproveMetric[] {
   if (days.length < 2) return []
   const a = days[0]
   const b = days[days.length - 1]
-  return [{ id: 'fail', label: 'Runs that fail', before: oneIn(a.count, a.total), after: oneIn(b.count, b.total) }]
+  const rate = (d: { count: number; total: number }) => Math.max(1, Math.round(d.total / d.count))
+  const change = rate(b) > rate(a) ? 'better' : rate(b) < rate(a) ? 'worse' : 'same'
+  return [{ id: 'fail', label: 'Runs that fail', before: oneIn(a.count, a.total), after: oneIn(b.count, b.total), change }]
 }
 
 function readProposals(root: string): Entry[] {
@@ -203,9 +205,18 @@ function readProposals(root: string): Entry[] {
   const t = readTail(file)
   const all = [...t.proposals.values()]
   const byWeight = (a: Proposal, b: Proposal) => Number(b.why.split(' ')[0]) - Number(a.why.split(' ')[0])
+  const unique = (list: Proposal[]) => {
+    const seen = new Set<string>()
+    return list.filter((p) => {
+      const k = (p as RestProposal).result ?? p.title
+      if (seen.has(k)) return false
+      seen.add(k)
+      return true
+    })
+  }
   const pick = [
-    ...all.filter((p) => p.status === 'open').sort(byWeight).slice(0, OPEN_LIMIT),
-    ...all.filter((p) => p.status === 'approved').sort(byWeight).slice(0, APPLIED_LIMIT),
+    ...unique(all.filter((p) => p.status === 'open').sort(byWeight)).slice(0, OPEN_LIMIT),
+    ...unique(all.filter((p) => p.status === 'approved').sort(byWeight)).slice(0, APPLIED_LIMIT),
   ]
   return [
     { path: ['proposals'], value: Object.fromEntries(pick.map((p) => [p.id, p])) },

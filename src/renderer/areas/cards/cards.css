@@ -18,10 +18,10 @@
 .cards-col { border-radius: var(--r-12); padding: 8px; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; background: var(--fill); }
 .cards-col--you { background: var(--blue-tint); }
 .cards-col__head { display: flex; align-items: center; gap: 7px; padding: 4px 4px 2px; font-weight: 600; }
-.cards-col__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cards-col__name { flex: none; white-space: nowrap; }
 .cards-col--you .cards-col__name { color: var(--blue); }
 .cards-col__count { flex: none; color: var(--text-3); font-weight: 500; }
-.cards-col__owner { flex: none; white-space: nowrap; margin-left: auto; font-weight: 500; font-size: var(--fs-small); color: var(--text-2); height: 22px; padding: 0 7px; border-radius: 6px; background: var(--surface); box-shadow: var(--shadow-ring-inset); display: inline-flex; align-items: center; }
+.cards-col__owner { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: auto; font-weight: 500; font-size: var(--fs-small); color: var(--text-2); height: 22px; padding: 0 7px; border-radius: 6px; background: var(--surface); box-shadow: var(--shadow-ring-inset); display: inline-flex; align-items: center; }
 .cards-col__list { position: relative; }
 .cards-col__item { position: absolute; top: 0; left: 0; width: 100%; }
 
@@ -59,7 +59,7 @@
 .cards-menuhost .menu { width: 250px; top: 46px; right: 48px; z-index: 22; }
 .cards-menuhost .menu__sep { margin: 4px 6px; background: var(--line); }
 .cards-menuhost .menu > div:last-child .menu__item { font-weight: 500; }
-.cards-body { flex: 1; overflow: auto; padding: 20px 24px 28px; }
+.cards-body { flex: 1; overflow: auto; padding: 20px 24px 28px; mask-image: linear-gradient(to bottom, black calc(100% - 18px), transparent); }
 .cards-title { font-size: var(--fs-plan); line-height: 1.3; letter-spacing: -0.01em; margin: 0 0 12px; font-weight: 600; }
 .cards-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
 .cards-prose { margin: 0 0 4px; font-size: var(--fs-prose); line-height: 1.6; }
@@ -140,3 +140,5 @@
 .cards-new__foot .btn { height: var(--h-btn-l); padding: 0 14px; border-radius: 16px; }
 .cards-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .cards-zoom { padding: 8px; border-radius: var(--r-10); box-shadow: var(--shadow-ring-inset); background: var(--ground); }
+.cards-mrdesc { margin: 0 0 12px; line-height: 1.55; }
+.cards-prose.md { margin: 0 0 4px; }

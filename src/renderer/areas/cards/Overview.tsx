@@ -2,13 +2,11 @@ import { useMemo, type ReactNode } from 'react'
 import type { Card } from '../../../shared/contract'
 import { href } from '../../router'
 import { dispatch, set, useStore } from '../../store'
-import { Icon } from '../../ui'
+import { Icon, plural } from '../../ui'
 import { SUGGESTED_WORKERS } from './model'
 
 interface Action { label: string; testid: string; tone?: 'ink' | 'blue'; to?: string; run?: () => void }
 interface Row { id: string; n: number; text: string; to: string; action: Action }
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 function top(list: string[]): string | undefined {
   const counts = new Map<string, number>()
@@ -104,9 +102,10 @@ export function Overview({ project }: { project?: string }) {
 
   const readyRows: Row[] = []
   const busyProject = busiest(d.free)
-  if (d.free.length) {
+  const sooner = Math.max(0, Math.floor(faster))
+  if (d.free.length && sooner > 0) {
     readyRows.push({
-      id: 'free', n: d.free.length, text: `Wait for a free worker. ${SUGGESTED_WORKERS} workers instead of ${workers} finish ${Math.max(0, Math.floor(faster))} days sooner`, to: toBoard({}),
+      id: 'free', n: d.free.length, text: `Wait for a free worker. ${SUGGESTED_WORKERS} workers instead of ${workers} finish ${plural(sooner, 'day', 'days')} sooner`, to: toBoard({}),
       action: {
         label: `Use ${SUGGESTED_WORKERS} workers`, testid: 'ov-workers',
         run: () => {
@@ -150,7 +149,7 @@ export function Overview({ project }: { project?: string }) {
         <div>
           <h2>{plural(notDone, 'card is', 'cards are')} not done yet</h2>
           <p>
-            {d.done} done and {d.running} running.{d.perDay > 0 && ` At ${d.perDay} a day the rest takes about ${Math.round(days)} days.`}
+            {d.done} done and {d.running} running.{d.perDay > 0 && ` At ${d.perDay} a day the rest takes about ${plural(Math.round(days), 'day', 'days')}.`}
           </p>
           <div className="cards-ov__bar" role="img" aria-label={`${d.wait.length} wait for you, ${d.notReady.length} not ready, ${d.ready.length} ready`}>
             {d.wait.length > 0 && <span style={{ width: share(d.wait.length), background: 'var(--blue)' }} />}

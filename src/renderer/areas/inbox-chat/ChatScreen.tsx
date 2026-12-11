@@ -4,19 +4,17 @@ import type { AttachmentX } from '../../../shared/contract-inbox'
 import { href, setQuery, useRoute } from '../../router'
 import { Screen } from '../../shell/Screen'
 import { applyOps, dispatch, send, set, toast, useStore } from '../../store'
-import { Button, Menu, type MenuItem } from '../../ui'
+import { Button, Menu, isOpenCard, plural, type MenuItem } from '../../ui'
 import { ChatSidebar } from './ChatSidebar'
 import { ChatComposer, GroupComposer, type MentionOption } from './Composers'
 import { MessageList } from './Messages'
 import { LeadMark } from './parts'
 import { lastN, leadName, useThreadGroups } from './threads'
 
-const CLOSED = new Set(['queued', 'done', 'archived'])
-
 function useOpenCards(project?: string): number {
   return useStore((s) => {
     let n = 0
-    for (const c of Object.values(s.snap.cards)) if (c.project === project && !CLOSED.has(c.state)) n++
+    for (const c of Object.values(s.snap.cards)) if (c.project === project && isOpenCard(c)) n++
     return n
   })
 }
@@ -31,7 +29,7 @@ function LeadHeader({ thread }: { thread: Thread }) {
     <header className="header ic-header" data-testid="header">
       {isLead && mark && <LeadMark shape={mark.shape} size={18} fill={mark.color} eye={{ w: 2, h: 5, gap: 3 }} />}
       <h1># {thread.title}</h1>
-      <span style={{ color: 'var(--text-2)' }}>{isLead ? `${status ?? 'Idle'} · ${open} open cards` : project}</span>
+      <span style={{ color: 'var(--text-2)' }}>{isLead ? `${status ?? 'Idle'} · ${plural(open, 'open card', 'open cards')}` : project}</span>
       <div className="grow" />
       {project && (
         <Button href={href('/cards', { project })} data-testid="chat-cards">

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import type { AttachmentX } from '../../../shared/contract-inbox'
+import { useRoute } from '../../router'
 import { Icon, IconButton, useVoice } from '../../ui'
 import { LeadMark, SendArrow } from './parts'
 import type { Shape } from '../../../shared/contract'
@@ -114,7 +115,8 @@ export function GroupComposer({ seed, options, onSend }: { seed: string; options
   const [index, setIndex] = useState(0)
   const [dismissed, setDismissed] = useState(false)
   const q = mentionQuery(draft.text)
-  const shown = q === null || dismissed ? [] : options.filter((o) => o.id.startsWith(q.toLowerCase()) || o.label.startsWith(q.toLowerCase()))
+  const modalOpen = !!useRoute().query.m
+  const shown = q === null || dismissed || modalOpen ? [] : options.filter((o) => o.id.startsWith(q.toLowerCase()) || o.label.startsWith(q.toLowerCase()))
   const pickOption = (o: MentionOption) => {
     const handle = o.all ? '@all ' : `@${o.id} lead `
     draft.setText(draft.text.replace(/@[\w-]*$/, handle))

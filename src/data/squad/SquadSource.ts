@@ -8,6 +8,7 @@ import { diff, setIn, writeOps } from '../snapshot'
 import { fail, type DataArea, type LiveApi, type Source, type SquadHandler } from '../source'
 import { AppState } from './appstate'
 import { realHandlers, type Host, type RealCtx } from './commands'
+import { projectFolder } from './folders'
 import { Reader } from './reader'
 import { makeSquad, nodeExec, type Exec, type Squad } from './runner'
 
@@ -120,6 +121,12 @@ export class SquadSource implements Source {
 
   private async compose(): Promise<Snapshot> {
     const s = this.reader.build()
+    for (const id of Object.keys(s.projects)) {
+      if (s.projects[id].archived) continue
+      const folder = projectFolder(this.root, id)
+      if (folder.path) s.projects[id].path = folder.path
+      if (folder.tests && s.leads[id]) s.leads[id].tests = folder.tests
+    }
     const target = s as unknown as Record<string, unknown>
     const entries = await Promise.all(this.areas.flatMap((a) => a.reads ?? []).map((r) => r({ root: this.root, snap: s }).catch(() => [])))
     for (const list of entries) for (const e of list) setIn(target, e.path, e.value)

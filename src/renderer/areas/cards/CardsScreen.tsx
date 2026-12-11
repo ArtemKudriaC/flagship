@@ -25,6 +25,7 @@ export function CardsScreen({ query, children }: { query: Record<string, string>
   const order = useStore((s) => s.snap.queue)
   const projects = useStore((s) => s.snap.projects)
   const leads = useStore((s) => s.snap.leads)
+  const archivedElsewhere = useStore((s) => Object.values(s.snap.projects).filter((p) => p.archived).length + Object.values(s.snap.threads).filter((t) => t.archived).length)
   const filters = useMemo(() => parseFilters(query), [query])
   const overview = query.view === 'overview'
   const counts = useMemo(() => countCards(cards), [cards])
@@ -112,7 +113,7 @@ export function CardsScreen({ query, children }: { query: Record<string, string>
         countBlue={counts.waiting > 0}
       />
       <SidebarRow height={30} testid="side-done" href={withQuery({ show: filters.show === 'done' ? null : 'done' })} selected={filters.show === 'done'} title="Done today" count={counts.done} />
-      <SidebarRow height={30} testid="side-archive" href={href('/archive')} title="Archive" count={counts.archived} />
+      <SidebarRow height={30} testid="side-archive" href={href('/archive')} title="Archive" count={counts.archived + archivedElsewhere} />
       <div className="cards-side-label">Projects<span>open</span></div>
       {live.map((p) => {
         const n = counts.byProject[p.id] ?? 0

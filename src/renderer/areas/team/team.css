@@ -58,3 +58,4 @@
 
 .tempty { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; }
 .tempty__title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.md.tprose { white-space: normal; }

@@ -160,7 +160,7 @@ export function mapAttachment(a: Raw, root: string): AttachmentX {
 }
 
 const humanAuthor = (actor: string, project: string): string => {
-  if (actor === 'owner' || actor === 'desktop') return 'owner'
+  if (actor === 'owner' || /^desktop(-|$)/.test(actor)) return 'owner'
   const named = actor.match(/^(?:lead|coordinator)-(.+)$/)
   return leadAuthor(named ? named[1] : project)
 }
@@ -169,7 +169,7 @@ export function mapMessages(events: RawEvent[], project: string, root: string, k
   const out: MessageX[] = []
   for (const e of events) {
     if (e.type !== 'message') continue
-    const text = String(e.text ?? '')
+    const text = String(e.text ?? '').replace(/\bNeeds? you\s+Needs you:/i, 'Needs you:')
     out.push({
       id: `${e.thread ?? ''}:${e.n}`,
       n: e.n,
@@ -265,6 +265,7 @@ const WHO: [RegExp, string][] = [[/^owner$/, 'You'], [/^lead-/, 'Lead'], [/^work
 function activityOf(events: RawEvent[]): Card['activity'] {
   return events
     .filter((e) => e.type !== 'reaction' && (e.text || e.type === 'message'))
+    .sort((a, b) => String(a.ts).localeCompare(String(b.ts)) || a.n - b.n)
     .slice(-20)
     .map((e) => ({ ts: e.ts, who: WHO.find(([re]) => re.test(e.actor))?.[1] ?? e.actor, text: String(e.text ?? e.type) }))
 }
@@ -360,6 +361,9 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
       const deps = split(fields.after).map((d) => (d.includes('/') ? keyFor.get(d) : keyFor.get(`${id}/${d}`)) ?? live(d))
       const archived = Boolean(f.archived)
       const stateInfo = archived ? { state: 'archived' as CardState, blocker: 'ready' as Blocker } : workerState(w, heldBy.get(real), deps.length > 0 && !deps.every((d) => s.cards[d]?.state === 'done'))
+      const events = input.cardEvents.get(`${id}/${real}`) ?? []
+      const closing = [...events].sort((a, b) => b.n - a.n).find((e) => e.type === 'decision' || e.type === 'outcome')
+      if (stateInfo.state === 'failed' && closing?.type === 'decision' && /^merged\b/i.test(String(closing.text ?? ''))) stateInfo.state = 'done'
       const card: Card = {
         key,
         project: id,
@@ -375,7 +379,7 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
           ...(fields.evidence ? [{ text: String(fields.evidence), state: 'met' as const }] : []),
           ...(fields.not_verified ? [{ text: String(fields.not_verified), state: 'open' as const }] : []),
         ],
-        activity: activityOf(input.cardEvents.get(`${id}/${real}`) ?? []),
+        activity: activityOf(events),
       }
       if (fields.jira) {
         card.jira = String(fields.jira)
@@ -395,6 +399,12 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
     }
   }
 
+  const weekAgo = input.now - 7 * 86400000
+  for (const id of Object.keys(s.projects)) {
+    const merged = Object.values(s.cards).filter((c) => c.project === id && c.state === 'done' && Date.parse(c.doneAt ?? '') >= weekAgo).length
+    s.projects[id].plan.perDay = merged ? Math.max(1, Math.round(merged / 7)) : 0
+  }
+
   const keysOf = (p: string) => Object.values(s.cards).filter((c) => c.project === p).map((c) => c.key)
   const addThread = (t: Thread, msgs: MessageX[]) => {
     s.threads[t.id] = t
@@ -403,11 +413,12 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
 
   for (const id of Object.keys(s.projects)) {
     if (s.projects[id].archived) continue
-    const rows: Raw[] = ((rowOf.get(id)?.threads ?? []) as Raw[]).filter((t) => !t.card).sort((a, b) => String(a.created).localeCompare(String(b.created)) || String(a.id ?? a.thread).localeCompare(String(b.id ?? b.thread)))
+    const rows: Raw[] = ((rowOf.get(id)?.threads ?? rowOf.get(id)?.status?.threads ?? []) as Raw[]).filter((t) => !t.card).sort((a, b) => String(a.created).localeCompare(String(b.created)) || String(a.id ?? a.thread).localeCompare(String(b.id ?? b.thread)))
     const idOf = (t: Raw) => String(t.id ?? t.thread)
     const lead = rows.find((t) => !t.resolved)
     refs.leadThreads.set(id, lead ? idOf(lead) : null)
-    const tells = (input.tellLines.get(id) ?? []).map((t): MessageX => ({ id: `tell:${t.id}`, n: 0, ts: t.ts, author: 'owner', text: t.text, attachments: [], cards: [] }))
+    const posted = new Set((input.threadEvents.get(`${id}/${lead ? idOf(lead) : ''}`) ?? []).filter((e) => e.type === 'message' && humanAuthor(e.actor, id) === 'owner').map((e) => String(e.text ?? '').trim()))
+    const tells = (input.tellLines.get(id) ?? []).filter((t) => !posted.has(t.text)).map((t): MessageX => ({ id: `tell:${t.id}`, n: 0, ts: t.ts, author: 'owner', text: t.text, attachments: [], cards: [] }))
     const leadMsgs = lead ? mapMessages(input.threadEvents.get(`${id}/${idOf(lead)}`) ?? [], id, root, keysOf(id)) : []
     const merged = [...leadMsgs, ...tells].sort((a, b) => a.ts.localeCompare(b.ts)).map((m, i) => ({ ...m, n: i + 1 }))
     const leadId = `lead-${id}`
@@ -450,6 +461,14 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
   return { snap: s, refs }
 }
 
+const clip = (text: string, max: number): string => {
+  const one = text.replace(/\s+/g, ' ').trim()
+  if (one.length <= max) return one
+  const cut = one.slice(0, max)
+  const space = cut.lastIndexOf(' ')
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s,.:;]+$/, '')}…`
+}
+
 const hhmm = (ts: string): string => ts.slice(11, 16)
 
 function chiefInto(s: Snapshot, input: Input): void {
@@ -476,7 +495,7 @@ function chiefInto(s: Snapshot, input: Input): void {
     const last = mine[mine.length - 1]
     const conv: ChiefConversation = {
       id: start.id,
-      title: mine[0] ? String(mine[0].question).slice(0, 60) : 'New conversation',
+      title: mine[0] ? clip(String(mine[0].question), 60) : 'New conversation',
       updatedAt: String(last?.ts ?? start.ts),
       messages,
     }

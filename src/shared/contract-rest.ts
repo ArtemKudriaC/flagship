@@ -24,6 +24,7 @@ export interface ImproveMetric {
   label: string
   before: string
   after: string
+  change?: 'better' | 'same' | 'worse'
 }
 
 export interface ImproveSummary {

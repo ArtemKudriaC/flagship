@@ -60,7 +60,7 @@ export function Board({ columns, projects, query, maxWorkers }: Props) {
   )
   return (
     <div className="cards-board" ref={scrollRef} data-testid="cards-scroll">
-      <div className="cards-grid" style={{ gridTemplateColumns: `repeat(${columns.length || 1}, minmax(0, 1fr))` }} data-testid="cards-list">
+      <div className="cards-grid" style={{ gridTemplateColumns: `repeat(${columns.length || 1}, minmax(170px, 1fr))` }} data-testid="cards-list">
         {columns.map((col) => (
           <section key={col.id} className={col.id === 'waiting' ? 'cards-col cards-col--you' : 'cards-col'} data-testid={`column-${col.id}`}>
             <div className="cards-col__head">

@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Ask, Project } from '../../../shared/contract'
 import { checkIcon, LeadMark, openIcon, SendArrow } from './parts'
 import { href, useRoute } from '../../router'
 import { Screen } from '../../shell/Screen'
 import { dispatch, set, useStore } from '../../store'
-import { Button, JiraMark } from '../../ui'
+import { Button, JiraMark, Markdown } from '../../ui'
 import { hhmm } from '../../ui/util'
 import type { AskX } from '../../../shared/contract-inbox'
 
@@ -60,10 +60,15 @@ function AskMark({ ask, project, size }: { ask: AskX; project?: Project; size: n
 }
 
 function AskRow({ ask, selected, filter }: { ask: AskX; selected: boolean; filter: Filter }) {
+  const row = useRef<HTMLAnchorElement>(null)
+  useEffect(() => {
+    if (selected) row.current?.scrollIntoView({ block: 'nearest' })
+  }, [selected])
   const project = useStore((s) => s.snap.projects[ask.project])
   const jira = useStore((s) => (ask.card ? s.snap.cards[ask.card]?.jira : undefined))
   return (
     <a
+      ref={row}
       className="ib-row"
       aria-current={selected ? 'true' : undefined}
       href={href('/inbox', { ask: ask.id, f: filter === 'all' ? null : filter })}
@@ -84,6 +89,23 @@ function AskRow({ ask, selected, filter }: { ask: AskX; selected: boolean; filte
         <span className="ib-row__text">{ask.view?.row ?? ask.title}</span>
       </span>
     </a>
+  )
+}
+
+function headlineOf(ask: AskX): { headline: string; body: string } {
+  const m = ask.detail.match(/^\s*#\s+(.+?)[ \t]*(?:\n+([\s\S]*))?$/)
+  const title = ask.title.trim()
+  if (m && title.length >= 10 && (m[1].startsWith(title) || title.startsWith(m[1]))) return { headline: m[1], body: m[2] ?? '' }
+  return { headline: ask.title, body: ask.detail }
+}
+
+function AskText({ ask }: { ask: AskX }) {
+  const { headline, body } = headlineOf(ask)
+  return (
+    <>
+      <h2 className="ib-title">{headline}</h2>
+      {body && <Markdown text={body} className="ib-prose" />}
+    </>
   )
 }
 
@@ -193,8 +215,7 @@ function ApproveDetail({ ask, project }: { ask: AskX; project?: Project }) {
   return (
     <div className="ib-detail" data-testid="ask-detail">
       <DetailHead ask={ask} project={project} />
-      <h2 className="ib-title">{ask.title}</h2>
-      <p className="ib-prose">{ask.detail}</p>
+      <AskText ask={ask} />
       <div className="ib-actions">
         {canApprove && (
           <Button variant="primary" className="ib-big" kbd="⌘⏎" onClick={() => decide(ask, 'approve')} data-testid="ask-approve">
@@ -240,8 +261,7 @@ function QuestionDetail({ ask, project }: { ask: AskX; project?: Project }) {
   return (
     <div className="ib-detail" data-testid="ask-detail">
       <DetailHead ask={ask} project={project} />
-      <h2 className="ib-title">{ask.title}</h2>
-      <p className="ib-prose">{ask.detail}</p>
+      <AskText ask={ask} />
       <div className="ib-opts">
         {ask.options.map((o, i) => (
           <Button key={o} variant={o === (ask.default ?? ask.options[0]) ? 'primary' : 'ghost'} className="ib-opt" onClick={() => answer(o)} data-testid={`answer-option-${i}`}>
@@ -278,8 +298,7 @@ function SecretDetail({ ask, project }: { ask: AskX; project?: Project }) {
   return (
     <div className="ib-detail" data-testid="ask-detail">
       <DetailHead ask={ask} project={project} />
-      <h2 className="ib-title">{ask.title}</h2>
-      <p className="ib-prose">{ask.detail}</p>
+      <AskText ask={ask} />
       <div className="ib-secret" data-testid="secret-card">
         <div className="ib-secret__top">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round">

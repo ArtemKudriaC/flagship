@@ -53,11 +53,12 @@ export function ImproveScreen() {
     const all = Object.values(proposals) as RestProposal[]
     return { open: all.filter((p) => p.status === 'open'), applied: all.filter((p) => p.status === 'approved') }
   }, [proposals])
+  const better = !metrics?.length || metrics.some((m) => !m.change || m.change === 'better')
   return (
     <Screen header={<RestHeader title="Improvements" crumb={{ label: 'Settings', to: '/settings', testid: 'crumb-settings' }} />}>
       <div className="rpage rpage--improve" data-testid="improve">
         <div className="rcol rcol--wide">
-          <h2 className="rhead__h2">Squad got better this month</h2>
+          <h2 className="rhead__h2">{better ? 'Squad got better this month' : 'No improvement this month'}</h2>
           {metrics && metrics.length > 0 && (
             <section className="surface" data-testid="metrics">
               {metrics.map((m) => (

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { Lead, Project } from '../../../shared/contract'
 import { dispatch, set, useStore } from '../../store'
 import { ChatMessage, Composer } from '../../ui'
@@ -7,6 +7,10 @@ export function LeadPanel({ project, lead }: { project: Project; lead: Lead }) {
   const thread = `lead-${project.id}`
   const messages = useStore((s) => s.snap.messages[thread])
   const list = useMemo(() => Object.values(messages ?? {}).filter(Boolean).sort((a, b) => a.n - b.n), [messages])
+  const log = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight
+  }, [list.length, project.id])
   const stopped = lead.state === 'stopped'
   const name = lead.name ?? `${project.name} lead`
   return (
@@ -15,14 +19,14 @@ export function LeadPanel({ project, lead }: { project: Project; lead: Lead }) {
         <b>{name}</b>
         {stopped ? (
           <span style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-2)' }}>Does nothing until you start it</span>
-        ) : (
+        ) : lead.now ? (
           <span style={{ fontSize: 'var(--fs-meta)', color: 'var(--ink-strong-2)' }} data-testid="lead-now">
             <span className="lead__dot" />
             Now: {lead.now}
           </span>
-        )}
+        ) : null}
       </div>
-      <div className="lead__log" data-testid="lead-log">
+      <div className="lead__log" ref={log} data-testid="lead-log">
         {list.map((m) => <ChatMessage key={m.id} msg={m} variant="panel" leadName={name} />)}
       </div>
       <div className="lead__compose">

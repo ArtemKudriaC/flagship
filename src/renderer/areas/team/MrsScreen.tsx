@@ -5,7 +5,7 @@ import { href, setQuery, useRoute } from '../../router'
 import { Screen } from '../../shell/Screen'
 import { useSearchKey } from '../../shell/keys'
 import { dispatch, set, useStore } from '../../store'
-import { Button, Composer, FilterButton, Menu } from '../../ui'
+import { Button, Composer, FilterButton, Markdown, Menu } from '../../ui'
 import { CheckRow, Comments, EmptyState, FilesBox, ForgeIcon, GreyMark, SearchBox, Section, TeamList, TeamTabs, delta, type Entry } from './parts'
 import { useMrs, useOwner } from './teamData'
 import './team.css'
@@ -31,6 +31,8 @@ function MrDetail({ mr }: { mr: TeamMr }) {
   const removed = mr.files.reduce((n, f) => n + f.removed, 0)
   const open = mr.state === 'open'
   const canMerge = open && mr.ci === 'passed'
+  const selfBlocked = !!mr.mine && mr.forge === 'github'
+  const selfReason = selfBlocked ? 'GitHub does not let you review your own pull request' : undefined
   const act = (action: MrAction, name: 'mr.approve' | 'mr.requestChanges' | 'mr.merge') =>
     void dispatch(name, { id: mr.id }, () => Object.entries(mrAfter(action)).map(([k, v]) => set(['mrs', mr.id, k], v)))
   const comment = (text: string, files: Attachment[]) => {
@@ -55,8 +57,8 @@ function MrDetail({ mr }: { mr: TeamMr }) {
         </div>
         <h2 className="ttitle">{mr.title}</h2>
         <div className="tbar">
-          <Button variant="primary" size="s" disabled={!open || mr.mine || mr.review === 'approved'} onClick={() => act('approve', 'mr.approve')} data-testid="mr-approve">Approve</Button>
-          <Button size="s" disabled={!open || mr.mine} onClick={() => act('requestChanges', 'mr.requestChanges')} data-testid="mr-request-changes">Request changes</Button>
+          <Button variant="primary" size="s" disabled={!open || selfBlocked || mr.review === 'approved'} title={selfReason} onClick={() => act('approve', 'mr.approve')} data-testid="mr-approve">Approve</Button>
+          <Button size="s" disabled={!open || selfBlocked} title={selfReason} onClick={() => act('requestChanges', 'mr.requestChanges')} data-testid="mr-request-changes">Request changes</Button>
           <span style={{ flex: 1 }} />
           {open && !canMerge && <span className="tmuted tmuted--row">Merge opens when checks pass</span>}
           <Button size="s" disabled={!canMerge} onClick={() => act('merge', 'mr.merge')} data-testid="mr-merge">Merge</Button>
@@ -67,7 +69,7 @@ function MrDetail({ mr }: { mr: TeamMr }) {
           </Section>
         )}
         <Section title="Description">
-          <p className="tprose">{mr.description}</p>
+          <Markdown text={mr.description} className="tprose" />
         </Section>
         {mr.files.length > 0 && (
           <Section title="Files" count={`${mr.files.length} changed, ${delta(added, removed)}`}>
