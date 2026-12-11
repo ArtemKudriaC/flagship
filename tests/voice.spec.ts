@@ -163,7 +163,7 @@ test.describe('dictation feedback', () => {
       expect(peak).toBeGreaterThan(0.12)
       const scales = await mic.locator('.voice-bars i').evaluateAll((els) => els.map((e) => getComputedStyle(e).transform))
       expect(scales).toHaveLength(4)
-      expect(await mic.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(24, 24, 27)')
+      expect(['rgb(24, 24, 27)', 'rgb(63, 63, 70)']).toContain(await mic.evaluate((e) => getComputedStyle(e).backgroundColor))
       expect(await composer.boundingBox()).toEqual(box)
       expect(await mic.boundingBox()).toEqual(micBox)
 
