@@ -41,8 +41,9 @@ the app's own data layer does it).
 - Thread mapping: the oldest open thread of a project is its lead thread `lead-<p>` (plus the lines sent with `tell`,
   read from `inbox/`), every other thread is a topic `<p>~<thread>`, a free channel is one group thread (all its threads
   merged). Card keys are squad's keys; a key used by two projects becomes `<key>@<project>` for the later project.
-- `app-state.json` in the user data folder (atomic write) holds `settings.set` values, proposal decisions, chief drafts
-  the owner discarded or sent edited, and where each "new conversation" began.
+- `app-state.json` in the user data folder (atomic write) holds `settings.set` values (including `voiceLanguage`),
+  proposal decisions, chief drafts the owner discarded or sent edited, where each "new conversation" began, and
+  `hiddenProjects`, the project ids the owner hid in this app.
 - Only this Mac: `machine.switch`, `machine.connect` and `card.sendToMachine` fail with code `only-this-mac` and the
   message `Only this Mac for now`.
 - If the chief is switched off in machine.yaml, `chief.send` and `chief.confirm` show squad's own line
@@ -65,6 +66,9 @@ the app's own data layer does it).
 | `machines` | this Mac only | app-side |
 | `limits` | the owner's plan windows, read by the data process (`src/data/squad/usage.ts`): it starts `claude -p --input-format stream-json --output-format stream-json --verbose --no-session-persistence --model haiku --setting-sources project` with no prompt, writes one `control_request` line `{"subtype":"get_usage","skip_behaviors":true}` and reads `rate_limits.five_hour` and `rate_limits.seven_day` (`utilization` percent used, `resets_at`) from the `control_response`. Rows are "Claude Code, 5 hours" and "Claude Code, this week"; the rail battery shows the week row (the 5 hour row when there is no week). A window the answer lacks gets no row. Read on start, every 5 minutes and when the popover opens (command `limits.refresh`, at most once a minute). No answer yet, no `claude` or not signed in: `limits.unknown` is true, the battery is empty with no text and the popover says "Not available". Card starts per week are not in squad, so that row is absent. A card held by the limit shows as blocker `limit` | verified on the owner's Mac (a control request spends no tokens) |
 | `settings` (connections, this Mac, links, firstRun, ...) | probes of `claude`, `gh`, `glab`, the Keychain; `app-state.json` | app-side |
+| `settings.projects` | every live project as `{id, name, mark, state, order, hidden}`, built from the unfiltered snapshot (`src/data/hidden.ts`); `state` is the lead's status text, as the Projects sidebar words it | app-side |
+| `settings.hiddenProjects` | `hiddenProjects` in `app-state.json` | app-side |
+| `settings.voice`, `settings.voiceLanguage` | the speech model on disk (`src/data/voice-model.ts`, see `docs/voice.md`) and the `voiceLanguage` setting in `app-state.json` | app-side |
 | `jira`, `mrs` | Jira REST and forge CLIs (`team.ts`) | app-side |
 | `proposals` | the ai-core failure file; decisions in `app-state.json` | app-side |
 | `folders` | `project.inspect` | app-side |
@@ -118,6 +122,8 @@ Every squad-side line is also asserted (argument array, input, environment) by `
 | `chief.discard` | app-side: squad has no discard, the app hides the draft | app-side, verified |
 | `chief.new` | app-side: a mark in `app-state.json` where the next conversation begins | app-side, verified |
 | `voice.transcribe` | local model, `src/data/voice.ts` | app-side |
+| `voice.download`, `voice.cancelDownload`, `voice.removeModel` | download the pinned speech model into `<userData>/models/`, abort it (the `.part` stays), delete Flagship's own copy; no arguments, handled in `src/data/index.ts` before the source, refused in read-only mode. Details in `docs/voice.md` | app-side, unit tested against a local server; the real 740 MB download is not exercised |
+| `project.setVisible {project, visible}` | app-side: adds or removes the id in `hiddenProjects` of `app-state.json`. Nothing is sent to squad and nothing is stopped. After a `false` the snapshot has no such project, lead, card, queue, ask or lead or topic thread (or its messages), and group chats lose it as a member; `settings.projects` still lists it with `hidden: true`. The filter is one function, `hideProjects`, applied at the end of `SquadSource.compose` and in the fake source's view. Refused in read-only mode; `not-found` for a project squad does not list | app-side, unit tested |
 | `settings.set` | `app-state.json`; key `thisMac` (workers on this Mac) answers `missing-squad-command` | app-side, verified |
 | `connection.connect` (claude, github, gitlab), `connection.signin` | probes: `claude --version`, `gh auth status`, `glab auth status`, Keychain item `Flagship` / `jira-token` | mapped, not exercised (reads this Mac's real sign-ins) |
 | `connection.connect {kind: 'jira', site, email, token}` | the Connect Jira dialog. The data process normalises `site` to `https://<host>` (https only, no user info, port, IP or localhost), checks `email`, then makes one `GET <site>/rest/api/3/myself` with basic auth, 20 s abort, `redirect: manual` (a 3xx counts as site not found). Only on success it stores the token in the Keychain (`security -i`, the script on stdin, service `Flagship`, account `jira-token`), writes `jiraSite` and `jiraEmail` (not secret) to `app-state.json` under `settings`, and the Team service publishes `settings.connections.jira` as `{state: 'connected', account: <host>, email}` and loads issues. A failure stores and writes nothing and answers one of: `Wrong email or token` (401, 403), `Site not found` (DNS, 404, redirect), `No network, or the site did not answer` (timeout, refused), `Jira did not accept the request, try again`. The token is never in an error, patch, log or toast; a token with a control character or over 500 characters is refused first. The fake source marks Jira connected from `site` and `email` and ignores the token, never touching the Keychain | unit tested with a stubbed fetch and exec; a real Jira sign-in is not exercised |
@@ -145,7 +151,7 @@ offset; each line becomes one entry (a later line with the same id replaces the 
 
 ```
 fixtures/squad-root/
-  machine.json  limits.json  settings.json
+  machine.json  limits.json  settings.json  hidden-projects.json (written by the fake project.setVisible)
   machines/<id>.json
   settings/connections/<kind>.json   settings/team/<id>.json
   projects/<id>/project.json  lead.json  queue.json  cards/<KEY>.json

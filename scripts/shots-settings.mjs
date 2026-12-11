@@ -1,0 +1,66 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { go, launch, ready, root } from './lib.mjs'
+
+const out = path.join(root, 'out', 'settings2')
+fs.mkdirSync(out, { recursive: true })
+const { app, page } = await launch()
+await ready(page)
+
+const scenario = (name) => page.evaluate((n) => window.__flagship.send({ name: 'test.setScenario', args: { name: n } }), name)
+const bottom = () => page.evaluate(() => document.querySelector('.rpage')?.scrollTo(0, 99999))
+const shot = async (name) => {
+  await page.waitForTimeout(150)
+  await page.screenshot({ path: path.join(out, `${name}.png`), scale: 'css' })
+}
+const open = async (name, hash = '#/settings') => {
+  await scenario(name)
+  await go(page, '#/')
+  await go(page, hash)
+  await page.waitForTimeout(200)
+  await bottom()
+}
+
+await open('rest-settings')
+await shot('01-projects-and-voice-missing')
+
+await page.getByTestId('project-switch-zami').click()
+await shot('02-project-hidden')
+await go(page, '#/projects')
+await page.waitForTimeout(200)
+await shot('03-sidebar-without-hidden')
+await go(page, '#/projects/zami')
+await page.waitForTimeout(250)
+await shot('04-deep-link-to-hidden')
+await go(page, '#/cards')
+await page.waitForTimeout(250)
+await shot('05-cards-board')
+await go(page, '#/inbox')
+await page.waitForTimeout(250)
+await shot('06-inbox')
+await go(page, '#/settings')
+await page.waitForTimeout(200)
+await bottom()
+await page.getByTestId('project-switch-zami').click()
+await shot('07-project-shown-again')
+
+await open('rest-voice-part')
+await shot('08-voice-resume')
+await page.getByTestId('voice-download').click()
+await page.waitForTimeout(300)
+await shot('09-voice-downloading')
+await page.waitForTimeout(1200)
+await shot('10-voice-ready-in-flagship')
+await page.getByTestId('voice-remove').click()
+await shot('11-voice-remove-confirm')
+await page.getByTestId('confirm-ok').click()
+await shot('12-voice-removed')
+await open('rest-voice-ready')
+await shot('13-voice-ready-from-cue')
+await open('rest-voice-failed')
+await shot('14-voice-failed')
+await open('rest-voice-nohelper')
+await shot('15-voice-helper-missing')
+await page.getByTestId('voice-language-ru').click()
+await shot('16-voice-language-russian')
+await app.close()
