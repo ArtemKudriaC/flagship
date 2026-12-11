@@ -6,6 +6,7 @@ import { FakeSource } from './fake/FakeSource'
 import { diff } from './snapshot'
 import { transcribe } from './voice'
 import { SourceError, type Source } from './source'
+import { makeHost } from './squad/host'
 import { SquadSource } from './squad/SquadSource'
 
 interface Port {
@@ -19,9 +20,10 @@ const userData = process.env.FLAGSHIP_USER_DATA ?? ''
 const cacheFile = userData ? path.join(userData, 'last-snapshot.json') : ''
 
 const root = path.resolve(__dirname, '..', '..')
+const bridge = makeHost((m) => parent.postMessage(m))
 const source: Source =
   process.env.FLAGSHIP_SOURCE === 'squad'
-    ? new SquadSource(areas)
+    ? new SquadSource(areas, { host: bridge.host, userData })
     : new FakeSource({
         fixtures: process.env.FLAGSHIP_FIXTURES ?? path.join(root, 'fixtures', 'squad-root'),
         scenarios: path.join(root, 'fixtures', 'scenarios'),
@@ -97,7 +99,8 @@ parent.on('message', (e) => {
     ports.add(port)
     port.on('message', (ev) => void handle(port, ev.data))
     port.start()
-  } else if (d?.type === 'quit') {
+  } else if (d?.type === 'open-file-done') bridge.receive(d)
+  else if (d?.type === 'quit') {
     try {
       if (cacheFile && ready) {
         fs.mkdirSync(userData, { recursive: true })

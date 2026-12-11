@@ -1,12 +1,12 @@
 # Data contract
 
-The app talks to one data layer through the types in `src/shared/contract.ts`. This file names each read and each
-command and the squad CLI command it maps to. `docs/integrations/app-contract.md` and `squad snapshot --json` do not
-exist in squad yet, so this file is the app's own version of that contract.
+The app talks to one data layer through the types in `src/shared/contract.ts`. This file maps every read and every
+Command of the app onto squad. The squad side is `docs/integrations/app-contract.md` in the squad repo; the app reads
+and changes squad state only through the `squad` CLI.
 
-Marks: **exists** means squad ships it today (checked by running or reading `../squad`). **gap** means squad has no
-such command; the fake root (`fixtures/squad-root/`) serves it and the real source answers with
-`{code: 'missing-squad-command', command}`.
+Status words: `verified on the scratch binary` (run by `npm run test:squad`), `mapped, not exercised (<why>)`,
+`not in the contract` (the real source answers `{code: 'missing-squad-command', command}`), `app-side` (not squad's;
+the app's own data layer does it).
 
 ## How data moves
 
@@ -16,60 +16,121 @@ such command; the fake root (`fixtures/squad-root/`) serves it and the real sour
   `{ok: true}` or `{ok: false, error: {code, message, command?}}`. Patches that the command caused arrive before
   its answer.
 - The renderer applies an optimistic change at once, and rolls it back when the answer is an error.
-- Error codes: `missing-squad-command`, `invalid-command`, `failed`, `not-found`.
+- Error codes: `missing-squad-command`, `invalid-command`, `failed`, `not-found`, `only-this-mac`.
+
+## Real source: how it runs
+
+- The runner (`src/data/squad/runner.ts`) starts `squad` with `execFile` and an argument array, `SQUAD_ROOT` set, and
+  the agent variables removed (`CLAUDE_CODE_SESSION_ID`, `CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT`, `CLAUDE_JOB_DIR`,
+  `SQUAD_KEY`, `SQUAD_PROJECT`, `SQUAD_ROLE`, `SQUAD_MACHINE`), so squad treats the app as the owner. `~/.cargo/bin` and
+  the Homebrew folders are added to `PATH` because an Electron app starts with a short one. `SQUAD_BIN` names another binary.
+- First paint: `squad snapshot --json`, then `squad card list <p> --all --json` (bodies and archived cards),
+  `squad show <p> --json` (task sources, review rounds), `squad channel <name> --json` for group chats,
+  `squad show <p> <card> --json` for cards that wait on a merge request, and one `squad queue --json` (it asks the forge)
+  in the background.
+- After a change under `.claude/squad/` the source reads only what the contract's watch table names: new lines of the
+  thread and card journals and of `chief/conversation.jsonl` from the last offset, `needs-you`, `chief/drafts`, `model.json`,
+  `inbox/`, and `squad snapshot --json` for queue, worker, card and read-state changes. `state.json` and lock files are
+  ignored. `queue --json` runs at most once every 15 seconds.
+- A squad without `snapshot` (the installed one today) falls back to `status --json` plus `needs-you --json`: leads and
+  asks only. The plain fact is `settings.thisMac.version` = `older squad: cards and threads need squad snapshot`.
+- Thread mapping: the oldest open thread of a project is its lead thread `lead-<p>` (plus the lines sent with `tell`,
+  read from `inbox/`), every other thread is a topic `<p>~<thread>`, a free channel is one group thread (all its threads
+  merged). Card keys are squad's keys; a key used by two projects becomes `<key>@<project>` for the later project.
+- `app-state.json` in the user data folder (atomic write) holds `settings.set` values, proposal decisions, chief drafts
+  the owner discarded or sent edited, and where each "new conversation" began.
+- Only this Mac: `machine.switch`, `machine.connect` and `card.sendToMachine` fail with code `only-this-mac` and the
+  message `Only this Mac for now`.
+- If the chief is switched off in machine.yaml, `chief.send` and `chief.confirm` show squad's own line
+  (`squad: chief: the chief is off in machine.yaml`) as the error. The app never changes a switch.
 
 ## Reads (Snapshot fields)
 
-| Snapshot field | Fake root file | Real source today | Status |
-|---|---|---|---|
-| `projects`, `leads` (state, model, effort, workers) | `projects/<id>/project.json`, `lead.json` | `squad status --json` (leads, machine slots) | exists; mark colour and shape, `plan.perDay`, `mainGreen`, the Now line are not in squad (the source invents marks from a palette) |
-| `queue` (card order per project) | `projects/<id>/queue.json` | file `<root>/.claude/squad/<p>/queue.json`; `squad queue --json` is the owner's decision queue, not the card order | gap as a read |
-| `cards` | `projects/<id>/cards/<KEY>.json` | cards are Markdown in `<p>/cards/`, workers in `<p>/state.json`; no JSON list command | gap |
-| `asks` | `asks/<project>.jsonl` (last line per id wins) | `squad queue --json` (items with risk and actions), `squad needs-you --json` (questions) | exists (queue items mapped; questions not mapped yet) |
-| `threads`, `messages` | `threads/<id>/thread.json`, `messages.jsonl` | `<p>/threads/*.events.jsonl`, `squad inbox <p>` (text) | gap as JSON |
-| `machine`, `machines` | `machine.json`, `machines/<id>.json` | none (squad is single host) | gap |
-| `limits` | `limits.json` | none | gap |
-| `settings` (connections, team, this Mac) | `settings.json`, `settings/connections/*.json`, `settings/team/*.json` | `squad sources <p> --json`, `squad config <p> --json` (partial) | gap for team and limits |
-| `jira`, `mrs` | `team/jira/<KEY>.json`, `team/mrs/<id>.json` | none; app side through Jira REST and `gh`/`glab` | gap |
-| `proposals` | `proposals/<id>.json` | none (proposals live in ai-core `/score-runs`) | gap |
-| `chief` | `chief/<id>/conversation.json`, `messages.jsonl` | `<root>/.claude/squad/chief.jsonl`, `squad chief --once` | gap as a conversation |
-| archive | `archived` on a project, `state: done` on a card, `archived` on a thread | `squad archive` / `unarchive` for projects only | gap for cards and threads |
+| Snapshot field | Squad command or file | Status |
+|---|---|---|
+| `projects`, `leads` (model, effort, state, `now`, workers, task sources, review rounds) | `squad snapshot --json` (`leads[]`), `squad show <p> --json`, `<p>/model.json` | verified on the scratch binary (mark colour and shape are chosen by the app; `plan` is not in squad) |
+| `cards` (state, title, effort, jira, deps from `after`, touches, body, activity) | `squad snapshot --json` (`projects[]`), `squad card list <p> --all --json`, the card journal tail | verified on the scratch binary |
+| `queue` | `squad snapshot --json` `projects[].queue` | verified on the scratch binary |
+| `asks` from needs-you | `squad snapshot --json` `asks` | verified on the scratch binary |
+| `asks` from the owner queue | `squad queue --json` | mapped, not exercised (asks a forge; the scratch folder has none) |
+| `threads`, `messages`, attachments | `projects[].threads`, the thread journal tail, `squad channel <n> --json` | verified on the scratch binary |
+| review data (comments, rounds, description, images) | `squad show <p> <card> --json` | mapped, not exercised (needs a merge request on a forge; the mapping is unit tested) |
+| archived cards | `squad card list <p> --all --json` | verified on the scratch binary |
+| archived projects and group chats | folder names in `.archive/` (a directory listing, read only) | not in the contract as a command |
+| chief conversation and drafts | `chief/conversation.jsonl`, `chief/drafts/*.json` | verified on the scratch binary (files seeded; a real chief turn spends tokens) |
+| `machines` | this Mac only | app-side |
+| `limits` | none. Squad has no usage data; a card held by the limit shows as blocker `limit` | not in the contract ("Not in v1") |
+| `settings` (connections, this Mac, links, firstRun, ...) | probes of `claude`, `gh`, `glab`, the Keychain; `app-state.json` | app-side |
+| `jira`, `mrs` | Jira REST and forge CLIs (`team.ts`) | app-side |
+| `proposals` | the ai-core failure file; decisions in `app-state.json` | app-side |
+| `folders` | `project.inspect` | app-side |
 
 ## Commands
 
-| Command | Arguments | Squad CLI | Status |
-|---|---|---|---|
-| `lead.start` | project | `squad start <p>` | exists |
-| `lead.stop` | project | `squad stop <p>` | exists |
-| `lead.settings` | project, model?, effort?, workers? | `squad model <p> [model] --effort --workers` | exists |
-| `lead.tell` | project, text, thread?, attachments? | `squad tell <p> <text>` (attachments: `squad post --attach`) | exists |
-| `project.add` | path, name? | none (`squad setup` is interactive) | gap |
-| `project.archive` / `project.unarchive` | project | `squad archive` / `squad unarchive` | exists |
-| `card.create` | project, title, body?, effort?, jira? | none | gap |
-| `card.update` | key, title?, body?, effort? | none | gap |
-| `card.delete` | key | none | gap |
-| `card.hold` / `card.release` | key | none | gap |
-| `card.moveToEnd` / `card.reorder` | key / project, order | none | gap |
-| `card.sendToMachine` | key, machine | none | gap |
-| `card.stop` | key | none (`squad end <p> <card> <outcome>` ends a run) | gap |
-| `card.restore` | key | none | gap |
-| `ask.answer` | id, text | `squad answer <id> <text> --via cockpit` | exists |
-| `ask.decide` | id, decision, feedback? | `squad decide <id> approve|reject|rework|defer [feedback]` | exists |
-| `thread.create` / `rename` / `archive` / `restore` / `delete` | see contract | none | gap |
-| `thread.post` | thread, text, attachments?, to? | `squad post <p> <thread> <text>` | exists |
-| `thread.read` | id | `squad post ... read` (reads.json) | gap in the real source |
-| `chief.send` / `confirm` / `discard` / `new` | see contract | none | gap |
-| `machine.switch` / `machine.connect` | id / host | none | gap |
-| `settings.set` | key, value | none (config is YAML applied with `squad apply`) | gap |
-| `connection.connect` / `disconnect` / `signin` | kind | none | gap |
-| `jira.take` / `sendToWork` / `comment` / `transition` | see contract | none; app side through Jira REST | gap |
-| `mr.approve` / `requestChanges` / `merge` / `comment` | see contract | `squad ship <p> <run>` merges a run only; rest app side through `gh`/`glab` | gap |
-| `proposal.decide` | id, decision | none | gap |
-| `archive.restore` / `archive.delete` | kind, id | `squad unarchive` for projects only | gap |
-| `test.setScenario` | name | test only: the fake source honours it, the real source rejects it | not a squad command |
+`verified` lines ran in `npm run test:squad`. Lines marked owner-only are refused by squad while the test runs under a
+Claude Code process, so they are `mapped, not exercised` there and pass when the script is run from a plain terminal.
+Every squad-side line is also asserted (argument array, input, environment) by `npm run test:unit`.
 
-The commands marked gap are the list squad has to ship before those screens leave the fake root.
-Squad commands that change state are never run by tests: the real source is used read-only in verification.
+| Command | Squad command line, or what the app does | Status |
+|---|---|---|
+| `lead.start` | `squad start <p>` | verified on the scratch binary (stub claude) |
+| `lead.stop` | `squad stop <p>` | verified on the scratch binary (stub claude) |
+| `lead.settings` model, effort | `squad model <p> <alias> --effort <e>` (Opus 5.5 becomes `opus`) | verified on the scratch binary |
+| `lead.settings` workers | `squad model <p> --workers <n>` | verified on the scratch binary |
+| `lead.settings` name | `squad rename <p> <name>` | mapped, not exercised (owner-only) |
+| `lead.settings` tests, merges, rounds, sources | none; answers `missing-squad-command` when the value changed | not in the contract |
+| `lead.tell` | `squad tell <p> --request-id <id> <text>` (exit 3 counts as sent; one retry with the same id after a timeout); with attachments or a thread: `squad post <p> <thread> <text> --attach <f>` | verified on the scratch binary |
+| `project.add` | `squad start <slug> --repos <folder name>` | verified on the scratch binary (stub claude) |
+| `project.inspect` | app-side: `git -C <dir> rev-parse --abbrev-ref HEAD`, `git remote get-url origin`, test command from package.json or Cargo.toml, and whether squad knows the project | app-side, verified |
+| `project.archive`, `project.unarchive` | `squad archive <p>`, `squad unarchive <p>` | mapped, not exercised (owner-only) |
+| `card.create` | `squad card new <p> --title <t> [--effort e] [--jira K] --body-file - --json` (stdin is the body); `hold` answers `missing-squad-command`, `risk` is not stored | verified on the scratch binary |
+| `card.update` | `squad card edit <p> <k> [--title] [--effort] [--body-file -] --json` | verified on the scratch binary |
+| `card.delete` | `squad card rm <p> <k> --json` | verified on the scratch binary |
+| `card.archive` | `squad card archive <p> <k> --json` | verified on the scratch binary |
+| `card.setDeps` | `squad card edit <p> <k> --after a,other/b --json` | verified on the scratch binary |
+| `card.moveToEnd` | `squad queue move <p> <k> --after <last> --json` | verified on the scratch binary (queue file seeded; the tick needs workers) |
+| `card.reorder` | `squad queue move <p> <k> --top`, then `--after <previous>` for each card out of place | verified on the scratch binary |
+| `card.hold`, `card.release` | none (section Cards has no hold) | not in the contract |
+| `card.stop` | none for one card (`squad stop` stops the whole project, section The lead) | not in the contract |
+| `card.restore` | none (nothing brings back an archived card, section Cards) | not in the contract |
+| `card.sendToMachine`, `machine.switch`, `machine.connect` | typed error `Only this Mac for now` | not in the contract ("Not in v1": moving a card between machines) |
+| `ask.answer` | `squad answer <id> <text> --via cockpit` | verified on the scratch binary |
+| `ask.decide` | `squad decide --request-id <id> <id> <verb> [feedback]` (stuck items: approve is `restart`, reject is `cancel`) | mapped, not exercised (needs a queue item from a forge; owner-only) |
+| `secret.store`, `secret.useSaved` | app-side Keychain (service `squad`), then `squad answer <id> keychain:squad/<p>/<name> --via cockpit` | mapped, not exercised (macOS dialog and Keychain) |
+| `thread.post` | `squad post <p> <thread or -> <text> [--attach f]` (`@<to> ` goes in front for a group chat) | verified on the scratch binary |
+| `thread.read` | `squad read <p> <thread>` for each thread of the chat | verified on the scratch binary |
+| `thread.create` group | `squad channel <name> [--responder <p>] <title>`, then `squad rename <name> <title>` (members are not stored: squad has no member list) | mapped, not exercised (owner-only) |
+| `thread.create` topic | `squad post <p> - <title>` (the title is the first message) | verified on the scratch binary |
+| `thread.rename` group | `squad rename <channel> <title>` | mapped, not exercised (owner-only) |
+| `thread.rename` topic | none (a topic is named by its first message) | not in the contract |
+| `thread.archive` | group: `squad archive <channel>`; topic: `squad resolve <p> <thread>` | topic verified on the scratch binary; group mapped, not exercised (owner-only) |
+| `thread.restore` | group: `squad unarchive <channel>`; topic: none | group mapped, not exercised (owner-only); topic not in the contract |
+| `thread.delete` | none | not in the contract |
+| `thread.addLead` | none (a lead joins a group chat when it is mentioned) | not in the contract |
+| `thread.setResponder` | `squad channel <name> --responder <p>` | mapped, not exercised (owner-only) |
+| `attachment.open` | app-side: finds the file of the message attachment and asks the main window to open it or show a save dialog, through one message from the data process to main | app-side, verified up to the window (the test uses a stub window) |
+| `chief.send` | `squad chief ask <text> --json` (240 s limit; model and effort are not passed; attachments answer `missing-squad-command`) | mapped, not exercised (runs a Claude turn and spends tokens) |
+| `chief.confirm` | `squad chief send <draft> --json`; if the owner edited the text: `squad tell <p> --request-id <id> <text>` and the app hides the draft | mapped, not exercised (owner-only) |
+| `chief.discard` | app-side: squad has no discard, the app hides the draft | app-side, verified |
+| `chief.new` | app-side: a mark in `app-state.json` where the next conversation begins | app-side, verified |
+| `voice.transcribe` | local model, `src/data/voice.ts` | app-side |
+| `settings.set` | `app-state.json`; key `thisMac` (workers on this Mac) answers `missing-squad-command` | app-side, verified |
+| `connection.connect`, `connection.signin` | probes: `claude --version`, `gh auth status`, `glab auth status`, Keychain item `Flagship` / `jira-token` | mapped, not exercised (reads this Mac's real sign-ins) |
+| `connection.disconnect` | Jira deletes the Keychain item; the others tell the owner to sign out in a terminal | mapped, not exercised (would delete the real token; unit tested) |
+| `jira.take`, `jira.assign`, `jira.priority`, `jira.comment`, `jira.transition` | Jira REST (`team.ts`) | app-side |
+| `jira.sendToWork` | `squad card new <p> --title <t> --key <key> --jira <KEY> --body-file - --json` | mapped, not exercised (needs a Jira issue; unit tested) |
+| `mr.approve`, `mr.requestChanges`, `mr.merge`, `mr.comment` | forge CLI (`team.ts`) | app-side |
+| `team.invite` | none: inviting needs a server; answers `failed` with that reason | app-side |
+| `proposal.decide` | ai-core has no command: the decision is saved in `app-state.json` and shown as decided | app-side, mapped, not exercised (needs a proposal from the ai-core file; unit tested) |
+| `archive.restore` | project or group chat: `squad unarchive <name>`; card: none | project mapped, not exercised (owner-only); card not in the contract |
+| `archive.delete` | card: `squad card rm <p> <k> --json`; thread, project: none | card verified on the scratch binary; others not in the contract |
+| `test.setScenario` | test only; answers `missing-squad-command` on the real source | not a squad command |
+
+`squad ship <p> <run>` is in the contract but no Command calls it yet; `ask.decide` approve merges through `squad decide`.
+
+Run the integration test: build squad from its `origin/main` into a scratch folder, then
+`SQUAD_BIN=<built squad> npm run test:squad`. The script makes its own state folder and a stub `claude`, so no lead or
+worker runs and nothing is spent. Run it from a plain terminal to also exercise the owner-only lines.
 
 ## Fixture layout (fake root)
 

@@ -17,7 +17,19 @@ function startData(): void {
   })
   data.on('message', (m) => {
     if (m?.type === 'fatal') console.error('data layer failed:', m.message)
+    if (m?.type === 'open-file') void openFile(m)
   })
+}
+
+async function openFile(m: { id: number; path: string; save: boolean }): Promise<void> {
+  const done = (extra: { chosen?: string; error?: string }) => data?.postMessage({ type: 'open-file-done', id: m.id, ...extra })
+  if (!m.save) {
+    const error = await shell.openPath(m.path)
+    return done(error ? { error } : {})
+  }
+  if (!win) return done({ error: 'No window' })
+  const r = await dialog.showSaveDialog(win, { defaultPath: path.basename(m.path) })
+  done(r.canceled || !r.filePath ? {} : { chosen: r.filePath })
 }
 
 function connect(): void {
