@@ -88,7 +88,6 @@ function createWindow(): void {
     useContentSize: true,
     show: false,
     titleBarStyle: 'hidden',
-    trafficLightPosition: { x: 5, y: 12 },
     backgroundColor: '#fafafa',
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.cjs'),
@@ -98,6 +97,7 @@ function createWindow(): void {
       additionalArguments: e2e ? ['--flagship-e2e'] : [],
     },
   })
+  if (process.platform === 'darwin') win.setWindowButtonVisibility(false)
   win.once('ready-to-show', () => win?.show())
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (!e2e && isWebUrl(url)) void shell.openExternal(url)
@@ -128,6 +128,13 @@ app.whenReady().then(() => {
     rendererReady = true
     if (data) connect()
     else notifyDown()
+  })
+  ipcMain.on('flagship-window', (e, action: unknown) => {
+    const w = BrowserWindow.fromWebContents(e.sender)
+    if (!w) return
+    if (action === 'close') w.close()
+    else if (action === 'minimize') w.minimize()
+    else if (action === 'zoom') w.setFullScreen(!w.isFullScreen())
   })
   ipcMain.handle('flagship-choose-folder', async (e) => {
     if (!win || e.sender !== win.webContents) return null

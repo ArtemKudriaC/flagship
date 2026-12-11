@@ -15,6 +15,8 @@ const ITEMS: Item[] = [
 
 const ACTIVE_ALIAS: Record<string, string> = { archive: 'cards', settings: '', limits: 'projects', improve: '', trouble: '', welcome: '' }
 
+const windowAction = (a: 'close' | 'minimize' | 'zoom'): void => (window as unknown as { flagship?: { windowAction?: (a: string) => void } }).flagship?.windowAction?.(a)
+
 export function Rail() {
   const route = useRoute()
   const segment = route.path.split('/')[1] ?? ''
@@ -28,9 +30,9 @@ export function Rail() {
   return (
     <nav className="rail" aria-label="Sections" data-testid="rail">
       <div className="rail__lights" data-testid="traffic-lights">
-        <span style={{ background: 'var(--light-red)' }} />
-        <span style={{ background: 'var(--light-yellow)' }} />
-        <span style={{ background: 'var(--light-green)' }} />
+        <button type="button" aria-label="Close window" data-light="close" style={{ background: 'var(--light-red)' }} onClick={() => windowAction('close')} />
+        <button type="button" aria-label="Minimize window" data-light="minimize" style={{ background: 'var(--light-yellow)' }} onClick={() => windowAction('minimize')} />
+        <button type="button" aria-label="Full screen" data-light="zoom" style={{ background: 'var(--light-green)' }} onClick={() => windowAction('zoom')} />
       </div>
       <a className="rail__machine" href={withO('machines')} aria-label={`Squad runs on ${machine?.name ?? 'this Mac'}. Switch machine`} data-testid="rail-machine">
         <span className="rail__logo">S</span>

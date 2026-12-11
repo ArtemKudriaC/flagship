@@ -4,8 +4,14 @@
 .rail { width: var(--w-rail); flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 0; border-right: 1px solid var(--line); box-sizing: border-box; -webkit-app-region: drag; }
 .rail > * { -webkit-app-region: no-drag; }
 .rail__lights { display: flex; gap: 6px; margin-bottom: 14px; }
-.rail__lights span { width: 10px; height: 10px; border-radius: 5px; }
-.native-lights .rail__lights { visibility: hidden; }
+.rail__lights button { width: 10px; height: 10px; border-radius: 5px; border: 0; padding: 0; margin: 0; display: block; position: relative; }
+.rail__lights button::after { content: ''; position: absolute; inset: 0; background: center / 6px 6px no-repeat; opacity: 0; }
+.rail__lights:hover button::after { opacity: 0.55; }
+.rail__lights button[data-light='close']::after { background-image: linear-gradient(45deg, transparent 44%, var(--ink) 44%, var(--ink) 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, var(--ink) 44%, var(--ink) 56%, transparent 56%); }
+.rail__lights button[data-light='minimize']::after { background-image: linear-gradient(transparent 42%, var(--ink) 42%, var(--ink) 58%, transparent 58%); }
+.rail__lights button[data-light='zoom']::after { background-image: linear-gradient(transparent 42%, var(--ink) 42%, var(--ink) 58%, transparent 58%), linear-gradient(90deg, transparent 42%, var(--ink) 42%, var(--ink) 58%, transparent 58%); }
+.rail__lights button:active { filter: brightness(0.85); }
+.window-blurred .rail__lights button { background: var(--line-mid) !important; }
 .rail__machine { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 10px; color: var(--ink-strong-2); font-size: 10px; text-decoration: none; }
 .rail__logo { width: 32px; height: 32px; border-radius: 9px; background: var(--ink); color: var(--on-ink); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
 .rail__mlabel { display: inline-flex; align-items: center; gap: 3px; }

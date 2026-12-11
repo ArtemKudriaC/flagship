@@ -6,10 +6,8 @@ import './ui'
 import { App } from './App'
 import { connect, exposeForTests } from './store'
 
-if ((window as unknown as { flagship?: { native?: boolean } }).flagship && navigator.userAgent.includes('Mac')) {
-  const fl = (window as unknown as { flagship: { e2e?: boolean } }).flagship
-  if (!fl.e2e) document.documentElement.classList.add('native-lights')
-}
+window.addEventListener('blur', () => document.documentElement.classList.add('window-blurred'))
+window.addEventListener('focus', () => document.documentElement.classList.remove('window-blurred'))
 
 createRoot(document.getElementById('root')!).render(<App />)
 exposeForTests()

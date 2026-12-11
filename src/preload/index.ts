@@ -22,5 +22,6 @@ contextBridge.exposeInMainWorld('flagship', {
       return () => ipcRenderer.removeListener('flagship-updates-changed', h)
     },
   },
+  windowAction: (action: 'close' | 'minimize' | 'zoom'): void => ipcRenderer.send('flagship-window', action),
   e2e: process.argv.includes('--flagship-e2e'),
 })
