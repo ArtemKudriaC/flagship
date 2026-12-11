@@ -12,34 +12,48 @@ Every composer has a mic button. Speech is turned into text on this Mac by a loc
 3. The samples go to the data layer as the command `voice.transcribe` with `{ pcm: Int16Array, rate: 16000 }` over the
    existing message port. The answer carries `data: { text }`.
 4. The data layer (`src/data/voice.ts`, handled before the source in `src/data/index.ts`, so the fake and real sources
-   behave the same) writes a temporary 16 kHz mono WAV, runs `whisper-cli -m <model> -f <wav> -nt -np -l auto`, deletes the
-   temporary folder and returns the trimmed text. Recordings over 300 seconds are refused.
-5. If the binary or a model file is missing, the command fails with the error code `voice-model-missing`; the renderer shows
-   its message in the base one-line toast.
+   behave the same) writes a temporary 16 kHz mono WAV, runs the helper `flagship-asr --model <gguf> --wav <wav>
+   --language auto` with an argument array and a 60 second timeout, parses its one JSON line, deletes the temporary
+   folder and returns the text. Recordings over 300 seconds are refused. Set `FLAGSHIP_ASR_LANGUAGE` to `en`, `ru` or
+   `uk` for more accurate results than `auto` on one-language speech.
+5. If the helper or the model is missing, the command fails with the error code `voice-model-missing` and a one-line
+   message naming the missing file; the renderer shows it in the base one-line toast.
 
-## Files expected
+The helper is `native/asr/` (Rust, `transcribe-cpp` 0.6.0, Metal). It loads the model, transcribes the whole clip and
+exits. One call takes about 0.13 s for a 3 second clip when the model file is already in the OS file cache, and about 3.4 s
+when it has to be read from disk first. A 740 MB model that stays in the file cache does not need a resident helper.
+
+## Files and lookup order
 
 | What | Name | Looked up in this order |
 |---|---|---|
-| Binary | `whisper-cli` (whisper.cpp, built for Apple Silicon) | `$FLAGSHIP_WHISPER_BIN`; `<app resources>/voice/`; `<userData>/models/`; every folder on `PATH` |
-| Model | a ggml Whisper file named `ggml-*.bin` | `$FLAGSHIP_WHISPER_MODEL`; `<app resources>/voice/`; `<userData>/models/` |
+| Helper | `flagship-asr` | `<app resources>/voice/` (packaged); `native/asr/target/release/` (dev, from the repo root); `$FLAGSHIP_ASR_BIN` |
+| Model | `nemotron-labs-unified-asr-0.6b-Q8_0.gguf` (740 MB) | `$FLAGSHIP_ASR_MODEL`; `<userData>/models/`; `~/Library/Application Support/Cue/models/` |
 
-`<userData>` is the app's Electron user data folder (on a Mac, `~/Library/Application Support/Flagship`). When several model
-files exist, the order is `small.en`, `base.en`, `small`, `base`, `tiny.en`, `tiny`, then alphabetical.
+`<userData>` is the app's Electron user data folder (on a Mac, `~/Library/Application Support/Flagship`).
 
-Nothing is bundled or downloaded by the app. The owner approves the model and its size first.
+Voice depends on the model that the Cue app already keeps on this Mac. Flagship reads Cue's file in place: it never copies,
+moves or changes it, and it never downloads anything. If Cue is removed, copy the file to `<userData>/models/` or point
+`FLAGSHIP_ASR_MODEL` at it. The model is not bundled in the app; the helper is (about 9.5 MB, added by
+`scripts/package.mjs`, which runs `cargo build --release` and copies the binary into the app's `Resources/voice/`).
+Building the helper needs `cargo` and `cmake` (both in `/opt/homebrew/bin`): `npm run build:asr`.
 
-## Candidate models
+## Test
 
-Sizes are from memory of the whisper.cpp model list and are **not verified** (nothing was fetched).
+`npm run test:voice` makes speech with macOS `say`, converts it to 16 kHz mono WAV, runs it through the same `transcribe`
+function as the command, and checks the words (English, plus Russian when the Milena voice exists). It also checks the
+`voice-model-missing` error with a bogus model path. No microphone is used.
 
-| File | Language | Approx. size | Note |
-|---|---|---|---|
-| `ggml-tiny.en.bin` | English | about 75 MB, not verified | fastest, weakest |
-| `ggml-base.en.bin` | English | about 140 MB, not verified | good default for short dictation |
-| `ggml-small.en.bin` | English | about 460 MB, not verified | better with names and numbers |
-| `ggml-small.bin` | many languages | about 460 MB, not verified | needed for Russian or Polish |
-| `ggml-medium.bin` | many languages | about 1.5 GB, not verified | slow for short notes |
+## Licences
+
+transcribe.cpp (the engine inside the helper): MIT. The NVIDIA Nemotron unified ASR model: OpenMDW-1.1. Both are listed in
+`THIRD-PARTY-NOTICES.md`.
+
+## Remove the feature
+
+Delete `native/asr/`, `src/data/voice.ts`, the `voice.transcribe` branch in `src/data/index.ts`, `src/renderer/ui/voice.ts`
+and the mic button, and the helper steps in `scripts/package.mjs`. Nothing on disk outside the repo needs cleaning up; the
+Cue model file is not Flagship's.
 
 ## Microphone permission
 
@@ -49,6 +63,5 @@ entitlement; signing is not set up yet.
 
 ## State
 
-Implemented: hook, recording, decoding, command, WAV writer, binary and model lookup, typed error. Not exercised: no
-binary or model is installed on this Mac, so a real transcription has not run. The `voice-model-missing` path is the one a
-test on this Mac reaches.
+Implemented and tested without a microphone: helper, lookup, typed error, packaging. The real microphone path (permission
+prompt, MediaRecorder, decoding in the renderer) is not covered by `npm run test:voice`.

@@ -4,13 +4,14 @@ import os from 'node:os'
 import path from 'node:path'
 import { fail } from './source'
 
-const BINARY = 'whisper-cli'
-const MODEL_FILE = /^ggml-.+\.bin$/
-const PREFERRED = ['ggml-small.en.bin', 'ggml-base.en.bin', 'ggml-small.bin', 'ggml-base.bin', 'ggml-tiny.en.bin', 'ggml-tiny.bin']
+const BINARY = 'flagship-asr'
+const MODEL_FILE = 'nemotron-labs-unified-asr-0.6b-Q8_0.gguf'
 const SAMPLE_RATE = 16000
 const MAX_SECONDS = 300
+const TIMEOUT_MS = 60000
+const LANGUAGES = ['auto', 'en', 'ru', 'uk']
 
-export interface VoiceFiles { binary?: string; model?: string; searched: string[] }
+export interface VoiceFiles { binary?: string; model?: string; binaryTried: string[]; modelTried: string[] }
 
 function isExecutable(file: string): boolean {
   try {
@@ -21,32 +22,26 @@ function isExecutable(file: string): boolean {
   }
 }
 
-export function voiceDirs(userData: string): string[] {
-  const resources = (process as unknown as { resourcesPath?: string }).resourcesPath
-  return [resources && path.join(resources, 'voice'), userData && path.join(userData, 'models')].filter((d): d is string => !!d)
+function isFile(file: string): boolean {
+  try {
+    return fs.statSync(file).isFile()
+  } catch {
+    return false
+  }
 }
 
-export function resolveVoiceFiles(userData: string, env: NodeJS.ProcessEnv = process.env): VoiceFiles {
-  const dirs = voiceDirs(userData)
-  const searched = [...dirs]
-  let binary = env.FLAGSHIP_WHISPER_BIN && isExecutable(env.FLAGSHIP_WHISPER_BIN) ? env.FLAGSHIP_WHISPER_BIN : undefined
-  for (const d of dirs) if (!binary && isExecutable(path.join(d, BINARY))) binary = path.join(d, BINARY)
-  const onPath = (env.PATH ?? '').split(path.delimiter).filter(Boolean)
-  searched.push('PATH')
-  for (const d of onPath) if (!binary && isExecutable(path.join(d, BINARY))) binary = path.join(d, BINARY)
-  let model = env.FLAGSHIP_WHISPER_MODEL && fs.existsSync(env.FLAGSHIP_WHISPER_MODEL) ? env.FLAGSHIP_WHISPER_MODEL : undefined
-  for (const d of dirs) {
-    if (model) break
-    let names: string[] = []
-    try {
-      names = fs.readdirSync(d).filter((n) => MODEL_FILE.test(n))
-    } catch {
-      names = []
-    }
-    names.sort((a, b) => (PREFERRED.indexOf(a) + 1 || 99) - (PREFERRED.indexOf(b) + 1 || 99) || a.localeCompare(b))
-    if (names[0]) model = path.join(d, names[0])
-  }
-  return { binary, model, searched }
+export function resolveVoiceFiles(userData: string, env: NodeJS.ProcessEnv = process.env, resources: string | undefined = (process as unknown as { resourcesPath?: string }).resourcesPath): VoiceFiles {
+  const binaryTried = [
+    resources && path.join(resources, 'voice', BINARY),
+    path.resolve(process.cwd(), 'native', 'asr', 'target', 'release', BINARY),
+    env.FLAGSHIP_ASR_BIN,
+  ].filter((f): f is string => !!f)
+  const modelTried = [
+    env.FLAGSHIP_ASR_MODEL,
+    userData && path.join(userData, 'models', MODEL_FILE),
+    path.join(os.homedir(), 'Library', 'Application Support', 'Cue', 'models', MODEL_FILE),
+  ].filter((f): f is string => !!f)
+  return { binary: binaryTried.find(isExecutable), model: modelTried.find(isFile), binaryTried, modelTried }
 }
 
 export function wavFromPcm(pcm: Int16Array, rate: number): Buffer {
@@ -79,18 +74,23 @@ export async function transcribe(pcmArg: unknown, rate: number, userData: string
   if (rate !== SAMPLE_RATE) fail('invalid-command', `voice.transcribe: rate must be ${SAMPLE_RATE}`, 'voice.transcribe')
   if (pcm.length > SAMPLE_RATE * MAX_SECONDS) fail('invalid-command', 'voice.transcribe: recording is too long', 'voice.transcribe')
   const files = resolveVoiceFiles(userData)
-  if (!files.binary || !files.model) {
-    const missing = [!files.binary && `${BINARY} binary`, !files.model && 'ggml model file'].filter(Boolean).join(' and ')
-    fail('voice-model-missing', `Voice input needs a local speech model: ${missing} not found (see docs/voice.md)`, 'voice.transcribe')
-  }
+  if (!files.binary) fail('voice-model-missing', `Voice input needs the ${BINARY} helper: not found at ${files.binaryTried[0] ?? BINARY} (see docs/voice.md)`, 'voice.transcribe')
+  if (!files.model) fail('voice-model-missing', `Voice input needs the speech model ${MODEL_FILE}: not found at ${files.modelTried[0] ?? MODEL_FILE} (see docs/voice.md)`, 'voice.transcribe')
+  const language = LANGUAGES.includes(process.env.FLAGSHIP_ASR_LANGUAGE ?? '') ? process.env.FLAGSHIP_ASR_LANGUAGE! : 'auto'
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'flagship-voice-'))
   const wav = path.join(dir, 'speech.wav')
   try {
     fs.writeFileSync(wav, wavFromPcm(pcm, rate))
     const out = await new Promise<string>((resolve, reject) => {
-      execFile(files.binary!, ['-m', files.model!, '-f', wav, '-nt', '-np', '-l', 'auto'], { timeout: 120000, maxBuffer: 8e6 }, (err, stdout, stderr) => {
-        if (err) reject(new Error((stderr || err.message).trim().slice(0, 300)))
-        else resolve(stdout)
+      execFile(files.binary!, ['--model', files.model!, '--wav', wav, '--language', language], { timeout: TIMEOUT_MS, maxBuffer: 8e6 }, (err, stdout) => {
+        let parsed: { text?: string; error?: string } = {}
+        try {
+          parsed = JSON.parse(stdout.trim().split('\n').pop() ?? '')
+        } catch {
+          parsed = {}
+        }
+        if (typeof parsed.text === 'string') resolve(parsed.text)
+        else reject(new Error((parsed.error ?? err?.message ?? 'no output from helper').slice(0, 300)))
       })
     })
     return out.replace(/\s+/g, ' ').trim()
