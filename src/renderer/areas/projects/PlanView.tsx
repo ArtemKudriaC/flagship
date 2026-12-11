@@ -49,7 +49,7 @@ const Grip = () => (
 const Tag = ({ children, icon }: { children: ReactNode; icon?: 'link' | 'file' }) => (
   <span className="ptag">
     {icon && <Icon name={icon} size={11} strokeWidth={icon === 'link' ? 2.6 : undefined} />}
-    {children}
+    <span className="ptag__text">{children}</span>
   </span>
 )
 
@@ -153,8 +153,8 @@ export function PlanView({ project, lead }: { project: Project; lead: Lead }) {
           <>
             {plan.running.slice(0, lead.workers.max).map((c, i) => (
               <a key={c.key} className="slot" aria-current={i === 0 ? 'true' : undefined} href={href(`/projects/${project.id}`, { o: `card:${c.key}` })} data-testid={`running-${c.key}`}>
-                <span className="slot__key">{c.jira && <JiraMark />}{c.key}</span>
-                <span className="slot__title">{c.title}</span>
+                <span className="slot__key" title={c.key}>{c.jira && <JiraMark />}{c.key}</span>
+                <span className="slot__title" title={c.title}>{c.title}</span>
                 <span className="slot__prog">{c.progress?.label?.toLowerCase()}</span>
               </a>
             ))}
@@ -200,8 +200,8 @@ export function PlanView({ project, lead }: { project: Project; lead: Lead }) {
           >
             <Grip />
             <span className="plist__n">{i + 1}</span>
-            <span className="plist__key">{c.jira && <JiraMark />}{c.key}</span>
-            <span className="plist__title">{c.title}</span>
+            <span className="plist__key" title={c.key}>{c.jira && <JiraMark />}{c.key}</span>
+            <span className="plist__title" title={c.title}>{c.title}</span>
             {i === 0 && <span className="ptag ptag--ink">starts next</span>}
           </a>
         ))}
@@ -231,9 +231,9 @@ export function PlanView({ project, lead }: { project: Project; lead: Lead }) {
               const waiting = c.state === 'waiting'
               return (
                 <div key={c.key} className={waiting ? 'pdec pdec--blue' : 'pdec'} data-testid={`decision-${c.key}`}>
-                  <span className="plist__key">{c.key}</span>
-                  <span style={{ flex: 1, fontWeight: 500 }}>{c.title}</span>
-                  <span style={{ color: waiting ? 'var(--blue)' : 'var(--text-2)', fontSize: 'var(--fs-row)', fontWeight: waiting ? 500 : 400 }}>{c.note}</span>
+                  <span className="plist__key" title={c.key}>{c.key}</span>
+                  <span className="pdec__title" title={c.title}>{c.title}</span>
+                  <span className="pdec__note" title={c.note} style={{ color: waiting ? 'var(--blue)' : 'var(--text-2)', fontSize: 'var(--fs-row)', fontWeight: waiting ? 500 : 400 }}>{c.note}</span>
                   {waiting ? (
                     <>
                       <Button size="s" href={href('/inbox')} data-testid={`open-${c.key}`}>Open</Button>
