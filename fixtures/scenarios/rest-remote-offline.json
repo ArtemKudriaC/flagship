@@ -1,0 +1,7 @@
+{
+  "settings": {
+    "remote": {
+      "$set": { "on": true, "host": "squad.example.net", "user": "squad", "paired": true, "offline": true }
+    }
+  }
+}

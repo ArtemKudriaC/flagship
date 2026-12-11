@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { AttachmentX } from '../../../shared/contract-inbox'
 import { useRoute } from '../../router'
+import { useRemoteOn } from '../../store'
 import { Icon, IconButton, useVoice, VoiceMic } from '../../ui'
 import { LeadMark, SendArrow } from './parts'
 import type { Shape } from '../../../shared/contract'
@@ -38,10 +39,11 @@ function useDraft(seedText: string, seedFiles: AttachmentX[]) {
 }
 
 function Tools({ draft }: { draft: ReturnType<typeof useDraft> }) {
+  const remote = useRemoteOn()
   return (
     <>
       <input ref={draft.input} type="file" multiple hidden onChange={(e) => draft.pick(e.target.files)} data-testid="composer-file" />
-      <IconButton icon="attach" label="Attach a file" iconSize={15} onClick={() => draft.input.current?.click()} data-testid="composer-attach" />
+      {!remote && <IconButton icon="attach" label="Attach a file" iconSize={15} onClick={() => draft.input.current?.click()} data-testid="composer-attach" />}
       <VoiceMic voice={draft.voice} testid="composer-mic" />
     </>
   )

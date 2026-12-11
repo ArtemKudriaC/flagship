@@ -41,6 +41,10 @@ function readIn(root: unknown, path: string[]): unknown {
   return cur
 }
 
+export const REMOTE_REASON = 'Not available while squad runs on the server'
+
+export const useRemoteOn = (): boolean => useStore((s) => s.snap.settings.remote?.on ?? false)
+
 export const set = (path: string[], v: unknown): Op => (v === undefined ? removal(path) : { p: path, v })
 
 export const DOWN_TEXT = 'Squad is not responding'

@@ -285,6 +285,7 @@ test('every Command is covered: argv case, refusal case, or a named app-side or 
     'chief.clearMemory': 'covered by chief-settings.test.ts',
     'project.setVisible': 'app-side list of hidden projects, covered by hidden-projects.test.ts',
     'test.setScenario': 'test only, the real source answers missing-squad-command',
+    'remote.pair': 'covered by remote.test.ts',
     'connection.connect': 'app-side probe and Keychain write, covered by the probes in rest.ts',
     'connection.signin': 'app-side probe in rest.ts',
     'limits.refresh': 'app-side usage read in usage.ts, covered by usage.test.ts',

@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process'
 import os from 'node:os'
 import path from 'node:path'
 import { SourceError } from '../source'
+import { refuseAttachments, remoteFailure } from './remote'
 
 export interface ExecOptions {
   cwd: string
@@ -80,6 +81,8 @@ export function explain(args: string[], e: unknown): SourceError {
   const text = String(f.stderr || f.message || '').trim()
   if (f.code === 'ENOENT') return new SourceError({ code: 'failed', message: 'squad is not installed on this Mac' })
   if (f.timedOut) return new SourceError({ code: 'failed', message: `squad ${args[0]} took too long` })
+  const remote = remoteFailure(f.code, text, args[0])
+  if (remote) return remote
   if (OLD_BINARY.test(text)) {
     return new SourceError({ code: 'missing-squad-command', message: `this squad is too old for ${args[0]}`, command: args.join(' ') })
   }
@@ -89,8 +92,9 @@ export function explain(args: string[], e: unknown): SourceError {
   return new SourceError({ code: 'failed', message: text.slice(0, 400) || `squad ${args[0]} failed` })
 }
 
-export function makeSquad(bin: string, root: string, exec: Exec = nodeExec, base: NodeJS.ProcessEnv = process.env): Squad {
+export function makeSquad(bin: string, root: string, exec: Exec = nodeExec, base: NodeJS.ProcessEnv = process.env, remote: () => boolean = () => false): Squad {
   return async (args, opts = {}) => {
+    if (remote()) refuseAttachments(args)
     try {
       const { stdout } = await exec(bin, args, {
         cwd: root,

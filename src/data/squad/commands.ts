@@ -9,6 +9,7 @@ import { fail, SourceError, type DataArea, type SquadCtx, type SquadHandler } fr
 import type { AppState } from './appstate'
 import { planOpen, type OpenMode } from './attach'
 import { modelAlias, type Refs } from './map'
+import { NOT_SERVED_TEXT, pairThisMac } from './remote'
 import { isTimeout, SLOW_TIMEOUT, type Exec, type Squad } from './runner'
 
 export interface Host {
@@ -21,6 +22,7 @@ export interface RealCtx extends SquadCtx {
   app: AppState
   host: Host
   exec: Exec
+  remote: () => boolean
   root: string
   userData: string
   setFolder(key: string, info: FolderInfo): void
@@ -46,6 +48,10 @@ export const optionProof = (text: string): string => (text.startsWith('--') ? ` 
 const effortOf = (v: unknown): string => {
   if (typeof v !== 'string' || !EFFORTS.includes(v)) return fail('invalid-command', `effort is one of ${EFFORTS.join(', ')}`)
   return v
+}
+
+const serverOnly = (c: RealCtx, command: string): void => {
+  if (c.remote()) fail('not-served-remotely', NOT_SERVED_TEXT, command)
 }
 
 const nothing = (command: string, why: string): never => fail('missing-squad-command', why, command)
@@ -177,11 +183,13 @@ const handlers: Partial<Record<CommandName, Handler>> = {
     await retrying(() => c.squad(['tell', p, '--request-id', id, text]))
   },
   'project.add': async ({ path: dir, name }, c) => {
+    serverOnly(c, 'project.add')
     const repo = folderName(expand(dir))
     if (!/^[A-Za-z0-9._-]+$/.test(repo)) fail('invalid-command', 'the folder name is not a repo name')
     await c.squad(['start', slug(projectSlug(dir, name), 'project'), '--repos', repo], { timeout: SLOW_TIMEOUT })
   },
   'project.inspect': async ({ path: dir }, c) => {
+    serverOnly(c, 'project.inspect')
     const info = await inspectFolder(c.exec, dir, c.snap.projects)
     c.setFolder(dir, info)
   },
@@ -249,6 +257,10 @@ const handlers: Partial<Record<CommandName, Handler>> = {
   'card.sendToMachine': async () => fail('only-this-mac', ONLY_THIS_MAC, 'card.sendToMachine'),
   'machine.switch': async () => fail('only-this-mac', ONLY_THIS_MAC, 'machine.switch'),
   'machine.connect': async () => fail('only-this-mac', ONLY_THIS_MAC, 'machine.connect'),
+  'remote.pair': async ({ name }, c) => {
+    if (!c.snap.settings.remote?.on) fail('invalid-command', 'This Mac is not set to work with a server', 'remote.pair')
+    c.setLive(['settings', 'remote', 'pairCommand'], await pairThisMac(c.squad, name))
+  },
   'ask.dismiss': async ({ id }, c) =>
     c.app.update((d) => {
       if (!d.dismissedAsks.includes(id)) d.dismissedAsks.push(id)
@@ -318,6 +330,7 @@ const handlers: Partial<Record<CommandName, Handler>> = {
     for (const t of ref.all) await c.squad(['read', ref.project, t])
   },
   'attachment.open': async ({ thread, id, save }, c) => {
+    serverOnly(c, 'attachment.open')
     const att = Object.values(c.snap.messages[thread] ?? {}).flatMap((m) => m.attachments).find((a) => a.id === id) as { path?: string } | undefined
     if (!att?.path) return fail('not-found', `attachment ${id} not found`)
     const plan = planOpen(att.path, Boolean(save), { root: c.root, userData: c.userData })

@@ -50,6 +50,49 @@ the app's own data layer does it).
 - If the chief is switched off in machine.yaml, `chief.send` and `chief.confirm` show squad's own line
   (`squad: chief: the chief is off in machine.yaml`) as the error. The app never changes a switch.
 
+## Remote mode
+
+Squad can forward its commands to a server over ssh (`spec.remote.host` in machine.yaml; the contract is
+`docs/integrations/app-contract.md` in the squad repo, sections `Remote client` and `squad remote`). The app keeps calling the
+local `squad` and needs no transport of its own.
+
+- Detection: `squad remote --json` (local only, never forwarded) runs once when the data process starts, again every 60
+  seconds, and after `remote.pair`. `{"remote": true, ...}` turns remote mode on. A squad without the command (usage error), a
+  `remote: false` answer, an invalid `spec.remote` (exit 1, `machine.yaml:<line>: ...`) and an unreadable answer all mean
+  remote off; a spawn failure or a timeout keeps the last known mode. Remote off adds exactly one spawn per detection and
+  changes nothing else.
+- Snapshot: `settings.remote` is `{on, host, user, paired, offline, pairCommand?}` and exists only while remote is on.
+  `identity` and `port` from `squad remote --json` are never copied (the identity is a key path). `offline` is true while the
+  server is unreachable; `pairCommand` is the line from the last `remote.pair`, kept for the session.
+- Refresh: with remote on there is no file watching and no read of the local squad root (journals, `inbox/`, `model.json`,
+  `chief/`, `.archive/`, `SQUAD.md`, the ai-core proposals file). The source polls `squad snapshot --json` every 5 seconds, a
+  poll starts only after the last one ended, and the per-project reads (`card list`, `show`, `channel`, `show <p> <card>`)
+  run when the snapshot changed and at least every 60 seconds; `queue --json` keeps its 15 second floor. Thread and chief
+  message history, tells, drafts and archived project names come from those local files, so they stay empty while remote is on
+  (squad has no command for them); sending still works. `projects[].path` and `leads[].tests` stay empty.
+- Offline: an unreachable read keeps the last good snapshot and sets `settings.remote.offline`; the next successful read clears
+  it. The Projects screens show it with the existing banner. If the server is unreachable at start, the saved
+  `last-snapshot.json` is the first snapshot, marked offline.
+- Errors (stderr and exit code from the forward, mapped in `explain`):
+
+| Squad says | Code | Message |
+|---|---|---|
+| exit 255 and `squad: could not reach <host> over ssh; ...` | `unreachable` | `Cannot reach <host>. Check the connection and try again.` |
+| exit 1 and `squad: <command> runs on the server; this machine forwards to <host>...` | `not-served-remotely` | `This runs on the server and is not available from this Mac.` |
+
+- Local-path actions are refused before any spawn while remote is on, with code `not-served-remotely`: `post --attach`
+  (message `Files cannot be sent while squad runs on the server.`), `attachment.open`, `project.inspect`, `project.add`
+  (message `This runs on the server and is not available from this Mac.`). The renderer hides the attach buttons, disables
+  attachment tiles and Choose folder (title `Not available while squad runs on the server`) and hides the lead's Folder row.
+  `--body-file` needs nothing: card text already goes on stdin as `--body-file -`.
+- `remote.pair {name}`: `squad pair <name> --json`, then the answer's `command` is shown in Settings, Remote. The name is
+  made from the This Mac name: lower case, every run of other characters becomes one `-`, leading and trailing `-` removed,
+  at most 32 characters, `this-mac` when nothing is left, so it can never start with `-`. Refused when remote is off and in
+  read-only mode. Squad's `paired` turns true as soon as the key file exists, so Settings keeps showing the command until the
+  app restarts.
+- Fake source: scenarios `rest-remote`, `rest-remote-unpaired`, `rest-remote-offline`; the default fixtures have no
+  `settings.remote`. The fake `remote.pair` answers a fixed placeholder command.
+
 ## Reads (Snapshot fields)
 
 | Snapshot field | Squad command or file | Status |
@@ -172,7 +215,7 @@ fixtures/squad-root/
 fixtures/scenarios/<name>.json       merge patch over the Snapshot; {"$set": X} replaces a whole value
 ```
 
-Scenarios shipped: `empty`, `partial`, `first-run`, `limit-used`, `signin-expired`, `thousand-cards`. Select with
+Scenarios shipped: `empty`, `partial`, `first-run`, `limit-used`, `signin-expired`, `thousand-cards`, `rest-remote`, `rest-remote-unpaired`, `rest-remote-offline`. Select with
 `FLAGSHIP_SCENARIO=<name>`, the `?scenario=<name>` route query, or the test-only `test.setScenario` command.
 Commands write into a copy of the fixtures in the OS temp dir; set `FLAGSHIP_FAKE_ROOT=<dir>` to use a directory you
 own (tests append to it to watch live updates).

@@ -3,6 +3,7 @@ import path from 'node:path'
 import { SourceError } from '../source'
 import { buildSnapshot, legacyRaw, type Input, type Raw, type RawEvent, type Refs } from './map'
 import type { AppState } from './appstate'
+import { isUnreachable } from './remote'
 import type { Squad } from './runner'
 import type { Snapshot } from '../../shared/contract'
 
@@ -81,9 +82,24 @@ export class Reader {
   private chiefTail: Tail = { offset: 0, events: [] }
   private drafts = new Map<string, Raw>()
   private queueAt = 0
+  private remote = false
+  private seen = ''
   refs: Refs = { cards: new Map(), threads: new Map(), leadThreads: new Map() }
 
   constructor(private squad: Squad, private root: string, private app: AppState) {}
+
+  setRemote(on: boolean): void {
+    if (this.remote === on) return
+    this.remote = on
+    this.seen = ''
+    this.tells.clear()
+    this.models.clear()
+    this.cardEvents.clear()
+    this.threadEvents.clear()
+    this.chiefTail = { offset: 0, events: [] }
+    this.drafts.clear()
+    this.archived = []
+  }
 
   get isLegacy(): boolean {
     return this.legacy
@@ -117,6 +133,7 @@ export class Reader {
       if (!free) await this.squad(['show', p, '--json']).then((o) => this.configs.set(p, JSON.parse(o)), () => undefined)
       else await this.squad(['channel', p, '--json']).then((o) => this.channels.set(p, JSON.parse(o)), () => undefined)
     }
+    if (this.remote) return
     this.readModel(p)
     this.readTells(p)
     this.loadTails(p)
@@ -229,11 +246,23 @@ export class Reader {
 
   async full(): Promise<void> {
     await this.readSnapshot()
+    await this.loadAll()
+  }
+
+  private async loadAll(): Promise<void> {
+    this.seen = JSON.stringify(this.raw)
     const rawLeads: Raw[] = this.raw.leads ?? []
     await pool(rawLeads, (l) => this.loadProject(String(l.project), l.channel === 'free'))
     await this.loadReviews()
+    if (this.remote) return
     this.readArchived()
     this.readChief()
+  }
+
+  async poll(every: boolean): Promise<void> {
+    await this.readSnapshot()
+    if (every || JSON.stringify(this.raw) !== this.seen) await this.loadAll()
+    await this.refreshQueue()
   }
 
   async refreshQueue(force = false): Promise<void> {
@@ -241,7 +270,8 @@ export class Reader {
     this.queueAt = Date.now()
     try {
       this.queue = (await json(this.squad, ['queue', '--json'])).items ?? []
-    } catch {
+    } catch (e) {
+      if (isUnreachable(e)) throw e
       this.queue = []
     }
   }

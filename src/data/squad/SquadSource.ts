@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import type { Command, Op, Snapshot } from '../../shared/contract'
+import type { Command, Op, RemoteSettings, Snapshot } from '../../shared/contract'
 import type { RestProposal } from '../../shared/contract-rest'
 import { hideProjects } from '../hidden'
 import { diff, setIn, writeOps } from '../snapshot'
@@ -11,6 +11,7 @@ import { AppState } from './appstate'
 import { realHandlers, type Host, type RealCtx } from './commands'
 import { projectFolder } from './folders'
 import { Reader } from './reader'
+import { detectRemote, isUnreachable, REMOTE_OFF } from './remote'
 import { makeSquad, nodeExec, type Exec, type Squad } from './runner'
 
 export function discoverRoot(): string {
@@ -30,7 +31,13 @@ export interface SquadOptions {
   userData?: string
   host?: Host
   exec?: Exec
+  pollMs?: number
+  detectMs?: number
 }
+
+export const POLL_MS = 5000
+export const DETECT_MS = 60000
+const FULL_EVERY = 12
 
 const NO_HOST: Host = { open: async () => fail('failed', 'No window to open the file in') }
 
@@ -51,11 +58,21 @@ export class SquadSource implements Source {
   private userData: string
   private host: Host
   private exec: Exec
+  private pollMs: number
+  private detectMs: number
+  private remote: RemoteSettings = REMOTE_OFF
+  private offline = false
+  private stopped = false
+  private ticks = 0
+  private poller?: NodeJS.Timeout
+  private detector?: NodeJS.Timeout
 
   constructor(private areas: DataArea[], opts: SquadOptions = {}) {
     this.root = opts.root ?? discoverRoot()
     this.exec = opts.exec ?? nodeExec
-    this.squad = makeSquad(opts.bin ?? process.env.SQUAD_BIN ?? 'squad', this.root, this.exec)
+    this.pollMs = opts.pollMs ?? POLL_MS
+    this.detectMs = opts.detectMs ?? DETECT_MS
+    this.squad = makeSquad(opts.bin ?? process.env.SQUAD_BIN ?? 'squad', this.root, this.exec, process.env, () => this.remote.on)
     this.userData = opts.userData ?? process.env.FLAGSHIP_USER_DATA ?? ''
     this.app = new AppState(this.userData)
     this.reader = new Reader(this.squad, this.root, this.app)
@@ -66,13 +83,58 @@ export class SquadSource implements Source {
 
   async start(emit: (ops: Op[]) => void): Promise<Snapshot> {
     this.emit = emit
-    await this.reader.full()
-    this.snap = await this.compose()
+    await this.detect()
+    try {
+      await this.reader.full()
+      this.snap = await this.compose()
+    } catch (e) {
+      if (!this.remote.on || !isUnreachable(e)) throw e
+      this.offline = true
+      this.snap = await this.lastGood()
+    }
     const api: LiveApi = {
       snapshot: () => this.snap,
       set: (p, value) => this.setLive(p, value),
     }
     for (const a of this.areas) if (a.live) this.stops.push(a.live(api))
+    this.follow()
+    this.detector = setInterval(() => void this.schedule(() => this.redetect()), this.detectMs)
+    void this.schedule(() =>
+      this.refresh(async () => {
+        await this.reader.refreshQueue(true)
+      }),
+    )
+    return this.snap
+  }
+
+  private async lastGood(): Promise<Snapshot> {
+    try {
+      const saved = JSON.parse(fs.readFileSync(path.join(this.userData, 'last-snapshot.json'), 'utf8')) as Snapshot
+      return { ...saved, settings: { ...saved.settings, remote: this.view() } }
+    } catch {
+      return this.compose()
+    }
+  }
+
+  private async detect(): Promise<void> {
+    const next = await detectRemote(this.squad)
+    if (!next) return
+    const was = this.remote.on
+    this.remote = next
+    this.reader.setRemote(next.on)
+    if (was !== next.on) this.offline = false
+  }
+
+  private follow(): void {
+    this.watcher?.close()
+    this.watcher = undefined
+    clearTimeout(this.timer)
+    clearTimeout(this.poller)
+    if (this.stopped) return
+    if (this.remote.on) {
+      this.poller = setTimeout(() => void this.schedule(() => this.pollOnce()).then(() => this.follow()), this.pollMs)
+      return
+    }
     const dir = path.join(this.root, '.claude', 'squad')
     if (fs.existsSync(dir)) {
       this.watcher = fs.watch(dir, { recursive: true }, (_ev, name) => {
@@ -81,11 +143,35 @@ export class SquadSource implements Source {
         this.timer = setTimeout(() => void this.schedule(() => this.onChanged()), 400)
       })
     }
-    void this.schedule(async () => {
-      await this.reader.refreshQueue(true)
-      await this.publish()
-    })
-    return this.snap
+  }
+
+  private async pollOnce(): Promise<void> {
+    await this.refresh(() => this.reader.poll(++this.ticks % FULL_EVERY === 0))
+  }
+
+  private async redetect(): Promise<void> {
+    const before = this.remote
+    await this.detect()
+    const now = this.remote
+    if (now.on !== before.on) {
+      await this.refresh(() => this.reader.full())
+      this.follow()
+    } else if (now.host !== before.host || now.user !== before.user || now.paired !== before.paired) await this.publish()
+  }
+
+  private async refresh(job: () => Promise<void>): Promise<void> {
+    try {
+      await job()
+      this.offline = false
+    } catch (e) {
+      if (!this.remote.on || !isUnreachable(e)) throw e
+      this.offline = true
+    }
+    await this.publish()
+  }
+
+  private view(): RemoteSettings {
+    return { on: this.remote.on, host: this.remote.host, user: this.remote.user, paired: this.remote.paired, offline: this.offline }
   }
 
   snapshot(): Snapshot {
@@ -94,8 +180,11 @@ export class SquadSource implements Source {
 
   stop(): void {
     for (const f of this.stops) f()
+    this.stopped = true
     this.watcher?.close()
     clearTimeout(this.timer)
+    clearTimeout(this.poller)
+    clearInterval(this.detector)
   }
 
   private setLive(p: string[], value: unknown): void {
@@ -122,14 +211,14 @@ export class SquadSource implements Source {
 
   private async compose(): Promise<Snapshot> {
     const s = this.reader.build()
-    for (const id of Object.keys(s.projects)) {
+    for (const id of this.remote.on ? [] : Object.keys(s.projects)) {
       if (s.projects[id].archived) continue
       const folder = projectFolder(this.root, id)
       if (folder.path) s.projects[id].path = folder.path
       if (folder.tests && s.leads[id]) s.leads[id].tests = folder.tests
     }
     const target = s as unknown as Record<string, unknown>
-    const entries = await Promise.all(this.areas.flatMap((a) => a.reads ?? []).map((r) => r({ root: this.root, snap: s }).catch(() => [])))
+    const entries = await Promise.all(this.areas.flatMap((a) => a.reads ?? []).map((r) => r({ root: this.root, snap: s, remote: this.remote.on }).catch(() => [])))
     for (const list of entries) for (const e of list) setIn(target, e.path, e.value)
     const app = this.app.value
     for (const [k, v] of Object.entries(app.settings)) setIn(target, ['settings', k], v)
@@ -138,7 +227,9 @@ export class SquadSource implements Source {
       if (p) s.proposals[id] = { ...p, status: decided }
     }
     if (this.reader.isLegacy) s.settings.thisMac = { ...s.settings.thisMac, version: 'older squad: cards and threads need squad snapshot' }
+    if (this.remote.on) s.settings.remote = this.view()
     for (const e of this.live.values()) setIn(target, e.path, e.value)
+    if (!this.remote.on) delete s.settings.remote
     s.settings.hiddenProjects = [...app.hiddenProjects]
     return hideProjects(s)
   }
@@ -160,6 +251,7 @@ export class SquadSource implements Source {
       app: this.app,
       host: this.host,
       exec: this.exec,
+      remote: () => this.remote.on,
       root: this.root,
       userData: this.userData,
       setFolder: (key, info) => this.setLive(['folders', key], info),
@@ -171,9 +263,12 @@ export class SquadSource implements Source {
       await h(cmd.args, ctx)
     } finally {
       await this.schedule(async () => {
-        await this.reader.full()
-        if (/^(ask|mr|jira)\./.test(cmd.name)) await this.reader.refreshQueue(true)
-        await this.publish()
+        if (cmd.name === 'remote.pair') await this.detect()
+        await this.refresh(async () => {
+          await this.reader.full()
+          if (/^(ask|mr|jira)\./.test(cmd.name)) await this.reader.refreshQueue(true)
+        })
+        if (cmd.name === 'remote.pair') this.follow()
       })
     }
   }

@@ -250,6 +250,31 @@ export const boards: BoardSpec[] = [
     controls: [...rail(), { testid: 'archive-search', expect: 'state:[data-testid=archive-search]:focus' }],
   },
   {
+    board: 'Settings+remote',
+    route: '#/settings',
+    scenario: 'rest-remote',
+    controls: [
+      { testid: 'remote-host', expect: 'state:[data-testid=remote-paired][data-state=yes]' },
+      { testid: 'remote-user', expect: 'state:[data-testid=remote-section]:not(:has([data-testid=remote-pair]))' },
+    ],
+  },
+  {
+    board: 'Settings+remote-unpaired',
+    route: '#/settings',
+    scenario: 'rest-remote-unpaired',
+    controls: [
+      { testid: 'remote-pair', expect: 'command:remote.pair' },
+      { testid: 'remote-pair', expect: 'state:[data-testid=remote-command]:text-is("squad devices add this-mac ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBoardsFixtureKeyNotARealKey000000")' },
+      { testid: 'remote-copy', expect: 'state:[data-testid=remote-copy]', steps: ['remote-pair'] },
+    ],
+  },
+  {
+    board: 'Projects+remote-offline',
+    route: '#/projects',
+    scenario: 'rest-remote-offline',
+    controls: [{ testid: 'banner-offline', expect: 'state:[data-testid=banner-offline]' }],
+  },
+  {
     board: 'TroubleSignin',
     route: '#/trouble/signin',
     scenario: 'trouble-signin',

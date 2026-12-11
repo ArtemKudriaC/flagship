@@ -3,7 +3,7 @@ import type { Effort, Lead, Project } from '../../../shared/contract'
 import { MODELS, SOURCE_LABELS, type MergePolicy, type TaskSource } from '../../../shared/contract-projects'
 import { href, navigate, setQuery, useRoute } from '../../router'
 import { Screen } from '../../shell/Screen'
-import { dispatch, set, useStore } from '../../store'
+import { dispatch, set, useRemoteOn, useStore } from '../../store'
 import { Button, Icon, Segmented, Switch } from '../../ui'
 import { hhmm } from '../../ui/util'
 import { GITHUB_PATH, GITLAB_PATH } from './brands'
@@ -33,6 +33,7 @@ function SourceIcon({ id }: { id: TaskSource['id'] }) {
 
 function Form({ project, lead }: { project: Project; lead: Lead }) {
   const route = useRoute()
+  const remote = useRemoteOn()
   const initial = {
     name: lead.name ?? `${project.name} lead`,
     model: lead.model,
@@ -142,10 +143,12 @@ function Form({ project, lead }: { project: Project; lead: Lead }) {
           </section>
           <section className="lsec">
             <h2>Work</h2>
-            <div className="lrow">
-              <span className="lrow__k">Folder</span>
-              <span style={{ fontFamily: 'var(--mono)', fontSize: 'var(--fs-row)' }}>{homeShort(project.path)}</span>
-            </div>
+            {!remote && (
+              <div className="lrow">
+                <span className="lrow__k">Folder</span>
+                <span style={{ fontFamily: 'var(--mono)', fontSize: 'var(--fs-row)' }}>{homeShort(project.path)}</span>
+              </div>
+            )}
             <div className="lrow">
               <span className="lrow__k">Tests</span>
               <input className="finput finput--mono" type="text" value={tests} aria-label="Tests" onChange={(e) => setTests(e.target.value)} data-testid="field-tests" />

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { Shape } from '../../../shared/contract'
 import type { AttachmentX, EyeLook } from '../../../shared/contract-inbox'
-import { dispatch } from '../../store'
+import { dispatch, REMOTE_REASON, useRemoteOn } from '../../store'
 import { Icon } from '../../ui'
 
 const RADIUS: Record<Shape, string> = {
@@ -68,10 +68,12 @@ export const openIcon = (size: number) => (
 const PDF_LINES = [100, 100, 80, 100, 60]
 
 export function AttachmentView({ a, thread }: { a: AttachmentX; thread: string }) {
+  const remote = useRemoteOn()
+  const lock = { disabled: remote, title: remote ? REMOTE_REASON : undefined }
   const open = (save?: boolean) => void dispatch('attachment.open', save ? { thread, id: a.id, save } : { thread, id: a.id })
   if (a.kind === 'image') {
     return (
-      <button type="button" className="ic-att ic-att--image" aria-label={`Open ${a.name}`} onClick={() => open()} data-testid={`attachment-${a.id}`}>
+      <button type="button" className="ic-att ic-att--image" aria-label={`Open ${a.name}`} {...lock} onClick={() => open()} data-testid={`attachment-${a.id}`}>
         <span className="ic-att__ground">
           <span className="ic-att__page">
             <span className="skeleton" style={{ height: 8, width: '60%', background: 'var(--ink-strong-2)' }} />
@@ -90,7 +92,7 @@ export function AttachmentView({ a, thread }: { a: AttachmentX; thread: string }
   }
   if (a.kind === 'pdf') {
     return (
-      <button type="button" className="ic-att ic-att--pdf" aria-label={`Open ${a.name}`} onClick={() => open()} data-testid={`attachment-${a.id}`}>
+      <button type="button" className="ic-att ic-att--pdf" aria-label={`Open ${a.name}`} {...lock} onClick={() => open()} data-testid={`attachment-${a.id}`}>
         <span className="ic-att__sheet">
           <span className="skeleton" style={{ height: 4, width: '70%', background: 'var(--text-3)' }} />
           {PDF_LINES.map((w, i) => (

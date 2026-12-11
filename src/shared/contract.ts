@@ -223,6 +223,15 @@ export interface VoiceModel {
   helperMissing?: boolean
 }
 
+export interface RemoteSettings {
+  on: boolean
+  host: string
+  user: string
+  paired: boolean
+  offline: boolean
+  pairCommand?: string
+}
+
 export interface Settings {
   firstRun: boolean
   archiveAfterDays: number
@@ -236,6 +245,7 @@ export interface Settings {
   voice?: VoiceModel
   voiceLanguage?: string
   chief?: ChiefSettings
+  remote?: RemoteSettings
 }
 
 export interface JiraIssue {
@@ -363,6 +373,7 @@ export const COMMANDS = {
   'limits.refresh': {},
   'machine.switch': { id: 's' },
   'machine.connect': { host: 's' },
+  'remote.pair': { name: 's' },
   'settings.set': { key: 's', value: 'o' },
   'connection.connect': { kind: 's', token: 's?', site: 's?', email: 's?' },
   'connection.disconnect': { kind: 's' },
@@ -387,7 +398,7 @@ export const COMMANDS = {
 export type CommandName = keyof typeof COMMANDS
 export interface Command { name: CommandName; args: Record<string, unknown> }
 
-export type ErrorCode = 'missing-squad-command' | 'invalid-command' | 'failed' | 'not-found' | 'voice-model-missing' | 'only-this-mac' | 'read-only'
+export type ErrorCode = 'missing-squad-command' | 'invalid-command' | 'failed' | 'not-found' | 'voice-model-missing' | 'only-this-mac' | 'read-only' | 'unreachable' | 'not-served-remotely'
 export interface CommandError { code: ErrorCode; message: string; command?: string }
 
 export function isErr(x: Command | CommandError): x is CommandError {
