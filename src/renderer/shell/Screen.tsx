@@ -1,14 +1,18 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { createContext, useContext, type CSSProperties, type ReactNode } from 'react'
 import { StatusIcon } from '../ui'
 import type { LeadIcon } from '../../shared/contract'
 import { cx } from '../ui'
 
+export const BannerContext = createContext<ReactNode>(null)
+
 export function Screen({ sidebar, header, children }: { sidebar?: ReactNode; header: ReactNode; children: ReactNode }) {
+  const banner = useContext(BannerContext)
   return (
     <>
       {sidebar}
       <main className="main">
         {header}
+        {banner}
         {children}
       </main>
     </>
