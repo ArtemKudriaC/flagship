@@ -1,11 +1,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { validateCommand, isErr, type Op, type Snapshot, type ToData, type ToRenderer } from '../shared/contract'
+import { validateCommand, isErr, type Op, type Snapshot, type ToData, type ToRenderer, type VoiceModel } from '../shared/contract'
 import { areas } from './areas'
 import { FakeSource } from './fake/FakeSource'
 import { readOnlyError } from './readonly'
 import { diff } from './snapshot'
 import { transcribe } from './voice'
+import { FakeVoiceModels, VoiceModels, type VoiceModelApi } from './voice-model'
 import { SourceError, type Source } from './source'
 import { makeHost } from './squad/host'
 import { SquadSource } from './squad/SquadSource'
@@ -46,6 +47,11 @@ let queue: Op[] = []
 let timer: NodeJS.Timeout | undefined
 let sentCached: Snapshot | null = null
 
+const voiceOp = (state: VoiceModel): Op => ({ p: ['settings', 'voice'], v: state })
+const voice: VoiceModelApi =
+  process.env.FLAGSHIP_SOURCE === 'squad'
+    ? new VoiceModels({ userData, publish: (state) => emit([voiceOp(state)]) })
+    : new FakeVoiceModels((state) => emit([voiceOp(state)]))
 const toAll = (m: ToRenderer) => ports.forEach((p) => p.postMessage(m))
 
 function flush(): void {
@@ -59,13 +65,19 @@ function flush(): void {
 
 function emit(ops: Op[]): void {
   if (!ready) return
+  const settings = ops.find((o) => o.p.length === 1 && o.p[0] === 'settings')
+  if (settings) settings.v = { ...(settings.v as object), voice: voice.state() }
   queue.push(...ops)
   timer ??= setTimeout(flush, 16)
 }
 
-const full = (): Snapshot => ({ ...source.snapshot(), rev })
+const full = (): Snapshot => {
+  const snap = source.snapshot()
+  return { ...snap, settings: { ...snap.settings, voice: voice.state() }, rev }
+}
 
 function hello(port: Port): void {
+  voice.refresh()
   if (ready) port.postMessage({ t: 'snapshot', snap: full(), cached: false })
   else if (cached) {
     sentCached = cached
@@ -82,9 +94,17 @@ async function handle(port: Port, m: ToData): Promise<void> {
   if (blocked) return port.postMessage({ t: 'result', id: m.id, ok: false, error: blocked })
   try {
     if (cmd.name === 'voice.transcribe') {
-      const text = await transcribe(cmd.args.pcm, Number(cmd.args.rate), userData)
+      const text = await transcribe(cmd.args.pcm, Number(cmd.args.rate), userData, source.snapshot().settings.voiceLanguage)
       return port.postMessage({ t: 'result', id: m.id, ok: true, data: { text } })
     }
+    if (cmd.name === 'voice.download' || cmd.name === 'voice.cancelDownload' || cmd.name === 'voice.removeModel') {
+      if (cmd.name === 'voice.download') await voice.download()
+      else if (cmd.name === 'voice.cancelDownload') voice.cancel()
+      else await voice.remove()
+      flush()
+      return port.postMessage({ t: 'result', id: m.id, ok: true })
+    }
+    if (cmd.name === 'test.setScenario') voice.scenario?.(String(cmd.args.name))
     await source.run(cmd)
     flush()
     port.postMessage({ t: 'result', id: m.id, ok: true })
@@ -126,6 +146,7 @@ source
       sentCached = null
       if (ops.length) toAll({ t: 'patch', patch: { rev: ++rev, ops } })
       else toAll({ t: 'patch', patch: { rev: ++rev, ops: [] } })
+      emit([voiceOp(voice.state())])
     } else ports.forEach((p) => p.postMessage({ t: 'snapshot', snap: full(), cached: false }))
   })
   .catch((e) => {

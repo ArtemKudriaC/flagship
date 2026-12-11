@@ -4,6 +4,8 @@ import { restartDelay } from './restart'
 import { startUpdates } from './updates'
 
 const e2e = process.env.FLAGSHIP_E2E === '1'
+const quiet = e2e && process.env.FLAGSHIP_E2E_SHOW !== '1'
+if (quiet && process.platform === 'darwin') app.dock?.hide()
 if (!app.isPackaged) app.setPath('userData', path.join(app.getPath('appData'), 'Flagship-dev'))
 if (e2e) {
   app.commandLine.appendSwitch('use-fake-device-for-media-stream')
@@ -96,10 +98,16 @@ function createWindow(): void {
       sandbox: true,
       nodeIntegration: false,
       additionalArguments: e2e ? ['--flagship-e2e'] : [],
+      backgroundThrottling: !quiet,
     },
   })
   if (process.platform === 'darwin') win.setWindowButtonVisibility(false)
-  win.once('ready-to-show', () => win?.show())
+  win.once('ready-to-show', () => {
+    if (!quiet) return win?.show()
+    win?.setOpacity(0)
+    win?.setIgnoreMouseEvents(true)
+    win?.showInactive()
+  })
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (!e2e && isWebUrl(url)) void shell.openExternal(url)
     return { action: 'deny' }

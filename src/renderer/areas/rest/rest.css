@@ -12,6 +12,7 @@
 .rcol--wide { max-width: 860px; }
 
 .rsec__h { margin: 0; padding: 0 16px; height: 48px; font-size: var(--fs-base); font-weight: 600; display: flex; align-items: center; }
+.rsec__sub { margin: -8px 0 8px; padding: 0 16px; color: var(--text-2); font-size: var(--fs-meta); }
 .btn.rinvite { height: 28px; }
 .rsec__h--pad { display: block; height: auto; padding: 14px 16px 10px; }
 .rsec__h--blue { display: flex; align-items: center; color: var(--blue); gap: 8px; }
@@ -112,3 +113,5 @@
 .rhead__back:hover { color: var(--ink); }
 .rsearch { transition: box-shadow var(--t-hover); }
 .rsearch:hover:not(:focus-within) { box-shadow: var(--shadow-ring-inset), 0 0 0 1px var(--line-strong); }
+.rtext .rlimit__bar { display: block; width: 100%; margin: 6px 0 4px; }
+.rtext .rlimit__fill { display: block; }

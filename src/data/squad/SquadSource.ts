@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import type { Command, Op, Snapshot } from '../../shared/contract'
 import type { RestProposal } from '../../shared/contract-rest'
+import { hideProjects } from '../hidden'
 import { diff, setIn, writeOps } from '../snapshot'
 import { fail, type DataArea, type LiveApi, type Source, type SquadHandler } from '../source'
 import { AppState } from './appstate'
@@ -138,7 +139,8 @@ export class SquadSource implements Source {
     }
     if (this.reader.isLegacy) s.settings.thisMac = { ...s.settings.thisMac, version: 'older squad: cards and threads need squad snapshot' }
     for (const e of this.live.values()) setIn(target, e.path, e.value)
-    return s
+    s.settings.hiddenProjects = [...app.hiddenProjects]
+    return hideProjects(s)
   }
 
   private async publish(): Promise<void> {

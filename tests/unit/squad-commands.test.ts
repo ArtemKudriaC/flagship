@@ -275,6 +275,10 @@ test('every Command is covered: argv case, refusal case, or a named app-side or 
   const covered = new Set<string>([...cases.map((c) => c.name), ...refused.map((r) => r[0]), 'jira.sendToWork', 'settings.set', 'proposal.decide', 'chief.discard', 'chief.new', 'ask.dismiss', 'attachment.open', 'connection.disconnect', 'project.inspect'])
   const elsewhere: Record<string, string> = {
     'voice.transcribe': 'handled in src/data/index.ts with the local model, not squad',
+    'voice.download': 'handled in src/data/index.ts, covered by voice-download.test.ts',
+    'voice.cancelDownload': 'handled in src/data/index.ts, covered by voice-download.test.ts',
+    'voice.removeModel': 'handled in src/data/index.ts, covered by voice-download.test.ts',
+    'project.setVisible': 'app-side list of hidden projects, covered by hidden-projects.test.ts',
     'test.setScenario': 'test only, the real source answers missing-squad-command',
     'connection.connect': 'app-side probe and Keychain write, covered by the probes in rest.ts',
     'connection.signin': 'app-side probe in rest.ts',
@@ -403,7 +407,7 @@ for (const key of ['__proto__', 'constructor', 'prototype', 'toString', 'connect
 }
 
 test('settings.set accepts every known key', () => {
-  for (const key of SETTING_KEYS) assert.equal((validateCommand({ name: 'settings.set', args: { key, value: 1 } }) as { name?: string }).name, 'settings.set')
+  for (const key of SETTING_KEYS) assert.equal((validateCommand({ name: 'settings.set', args: { key, value: key === 'voiceLanguage' ? 'auto' : 1 } }) as { name?: string }).name, 'settings.set')
 })
 
 test('a question in a new chief conversation registers that conversation before asking', async () => {

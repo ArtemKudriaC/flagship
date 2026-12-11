@@ -8,6 +8,8 @@ import { Avatar, Button, ConfirmModal, Modal, Segmented, Switch } from '../../ui
 import { BrandIcon, type BrandKind } from './brands'
 import { Chevron, RestHeader } from './common'
 import { JIRA_CONNECT_MODAL, JiraConnectModal } from './JiraConnect'
+import { ProjectsSection } from './SettingsProjects'
+import { VoiceSection } from './SettingsVoice'
 import { checkForUpdates, installUpdate, updateValue, useUpdates, wireUpdates } from './updates'
 
 const KINDS: { kind: BrandKind; name: string; connected: string; none: string }[] = [
@@ -294,6 +296,8 @@ export function SettingsScreen() {
           <TeamSection />
           <ThisMac />
           <Links />
+          <ProjectsSection />
+          <VoiceSection />
         </div>
       </div>
     </Screen>
