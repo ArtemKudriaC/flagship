@@ -1,0 +1,40 @@
+{
+  "id": "ai-core-263",
+  "project": "ai-core",
+  "number": 263,
+  "forge": "github",
+  "title": "Clean up processes a card leaves running",
+  "author": "Maria K.",
+  "branch": "cleanup-processes",
+  "base": "main",
+  "state": "open",
+  "ci": "passed",
+  "review": "none",
+  "description": "Stops the processes a card leaves running when it ends.",
+  "comments": [],
+  "checks": [
+    {
+      "name": "lint",
+      "state": "passed"
+    },
+    {
+      "name": "tests",
+      "state": "passed"
+    }
+  ],
+  "files": [
+    {
+      "path": "bin/end-run",
+      "added": 22,
+      "removed": 3
+    },
+    {
+      "path": "tests/test_end_run.py",
+      "added": 30,
+      "removed": 0
+    }
+  ],
+  "updatedAt": "2026-12-11T09:40:00Z",
+  "label": "approve",
+  "waits": "approve"
+}

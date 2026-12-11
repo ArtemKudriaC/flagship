@@ -1,0 +1,14 @@
+{
+  "key": "KSF-77",
+  "title": "Renew the KSeF test certificate",
+  "status": "In progress",
+  "assignee": "Artem K.",
+  "project": "ksefdesk-backend",
+  "priority": "Medium",
+  "description": "The test certificate expires next week. Renew it and store the new one in the secret store.",
+  "comments": [],
+  "sprint": "Sprint 14, ends Friday",
+  "reporter": "Ivan P.",
+  "rank": 5,
+  "mine": true
+}

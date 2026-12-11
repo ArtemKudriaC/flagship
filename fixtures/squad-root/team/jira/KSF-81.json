@@ -1,0 +1,20 @@
+{
+  "key": "KSF-81",
+  "title": "Store KSeF session tokens per company",
+  "status": "To do",
+  "assignee": "Unassigned",
+  "project": "ksefdesk-backend",
+  "priority": "High",
+  "description": "Each company that signs in to KSeF gets its own session token. Today one token is shared, so a second company logs the first one out. Store tokens per company and refresh them before they expire.",
+  "comments": [
+    {
+      "id": "c1",
+      "author": "Ivan P.",
+      "ts": "Tue 15:20",
+      "text": "Customers with two companies hit this daily. Tokens live 24 hours."
+    }
+  ],
+  "sprint": "Sprint 14, ends Friday",
+  "reporter": "Ivan P.",
+  "rank": 1
+}

@@ -1,10 +1,13 @@
 {
   "key": "KSF-79",
-  "title": "Fix the cut message on narrow screens",
+  "title": "Error page for an expired certificate",
   "status": "To do",
-  "assignee": "Unassigned",
+  "assignee": "Ivan P.",
   "project": "ksefdesk-backend",
   "priority": "Medium",
-  "description": "Fix the cut message on narrow screens",
-  "comments": []
+  "description": "Show a clear page when the KSeF certificate has expired, with the date and what to do next.",
+  "comments": [],
+  "sprint": "Sprint 14, ends Friday",
+  "reporter": "Ivan P.",
+  "rank": 3
 }

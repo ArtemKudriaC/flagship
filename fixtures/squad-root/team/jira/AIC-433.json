@@ -1,0 +1,13 @@
+{
+  "key": "AIC-433",
+  "title": "Nightly bench on three repos",
+  "status": "To do",
+  "assignee": "Maria K.",
+  "project": "ai-core",
+  "priority": "Medium",
+  "description": "Run the nightly bench on three repos and keep the results next to the daily report.",
+  "comments": [],
+  "sprint": "Sprint 14, ends Friday",
+  "reporter": "Maria K.",
+  "rank": 2
+}

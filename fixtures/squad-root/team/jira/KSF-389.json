@@ -1,0 +1,14 @@
+{
+  "key": "KSF-389",
+  "title": "Remove the old token cache",
+  "status": "Done",
+  "assignee": "Artem K.",
+  "project": "ksefdesk-backend",
+  "priority": "Low",
+  "description": "Remove the old token cache.",
+  "comments": [],
+  "sprint": "Sprint 14, ends Friday",
+  "reporter": "Maria K.",
+  "rank": 109,
+  "mine": true
+}

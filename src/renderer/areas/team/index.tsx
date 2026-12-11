@@ -1,12 +1,12 @@
-import { Placeholder } from '../../shell/Placeholder'
 import type { AreaModule } from '../types'
-import './team.css'
+import { JiraScreen } from './JiraScreen'
+import { MrsScreen } from './MrsScreen'
 
 export const area: AreaModule = {
   name: 'team',
   routes: [
-    { path: '/team', render: () => <Placeholder title="Team" boards="TeamJira" /> },
-    { path: '/team/mrs', render: () => <Placeholder title="Team" boards="TeamMRs" /> },
+    { path: '/team', render: () => <JiraScreen /> },
+    { path: '/team/mrs', render: () => <MrsScreen /> },
   ],
   overlays: {},
   modals: {},

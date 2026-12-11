@@ -1,0 +1,14 @@
+{
+  "key": "KSF-387",
+  "title": "Retry the KSeF login once",
+  "status": "Done",
+  "assignee": "Maria K.",
+  "project": "ksefdesk-backend",
+  "priority": "Low",
+  "description": "Retry the KSeF login once.",
+  "comments": [],
+  "sprint": "Sprint 14, ends Friday",
+  "reporter": "Maria K.",
+  "rank": 107,
+  "mine": false
+}

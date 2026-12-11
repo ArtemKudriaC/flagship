@@ -1,0 +1,14 @@
+{
+  "key": "AIC-384",
+  "title": "Drop the unused bench flag",
+  "status": "Done",
+  "assignee": "Maria K.",
+  "project": "ai-core",
+  "priority": "Low",
+  "description": "Drop the unused bench flag.",
+  "comments": [],
+  "sprint": "Sprint 14, ends Friday",
+  "reporter": "Maria K.",
+  "rank": 104,
+  "mine": false
+}

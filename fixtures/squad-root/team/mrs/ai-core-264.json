@@ -1,0 +1,43 @@
+{
+  "id": "ai-core-264",
+  "project": "ai-core",
+  "number": 264,
+  "forge": "github",
+  "title": "Weekly retry chart",
+  "author": "Artem K.",
+  "branch": "weekly-retry-chart",
+  "base": "main",
+  "state": "open",
+  "ci": "running",
+  "review": "changes",
+  "description": "Adds the weekly retry chart.",
+  "comments": [
+    {
+      "id": "c1",
+      "author": "Maria K.",
+      "ts": "Wed 17:40",
+      "text": "The chart needs a legend."
+    }
+  ],
+  "checks": [
+    {
+      "name": "lint",
+      "state": "passed"
+    },
+    {
+      "name": "tests",
+      "state": "running",
+      "detail": "1 minute in"
+    }
+  ],
+  "files": [
+    {
+      "path": "bin/report",
+      "added": 40,
+      "removed": 2
+    }
+  ],
+  "updatedAt": "2026-12-11T08:30:00Z",
+  "label": "lead fixing",
+  "mine": true
+}

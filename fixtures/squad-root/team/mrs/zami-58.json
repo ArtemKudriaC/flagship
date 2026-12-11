@@ -1,0 +1,34 @@
+{
+  "id": "zami-58",
+  "project": "zami",
+  "number": 58,
+  "forge": "gitlab",
+  "title": "Credit notes for Polish invoices",
+  "author": "Maria K.",
+  "branch": "credit-notes",
+  "base": "main",
+  "state": "open",
+  "ci": "passed",
+  "review": "none",
+  "description": "Adds credit notes for Polish invoices.",
+  "comments": [],
+  "checks": [
+    {
+      "name": "lint",
+      "state": "passed"
+    },
+    {
+      "name": "tests",
+      "state": "passed"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/invoices/credit_note.py",
+      "added": 140,
+      "removed": 6
+    }
+  ],
+  "updatedAt": "2026-12-09T15:00:00Z",
+  "label": "in review"
+}
