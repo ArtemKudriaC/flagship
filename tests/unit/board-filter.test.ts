@@ -33,3 +33,15 @@ test('markdown: bare and named web links become links, other schemes stay text',
   assert.equal(isMarkdown('plain words only'), false)
   assert.equal(isMarkdown('go to https://example.com'), true)
 })
+
+test('Waiting on me shows what Overview counts: waiting and failed cards, however old', async () => {
+  const { countCards } = await import('../../src/renderer/areas/cards/model')
+  const mk = (key: string, state: Card['state'], doneAt?: string) => ({ key, project: 'app', title: key, state, doneAt } as unknown as Card)
+  const cards = { a: mk('a', 'waiting'), b: mk('b', 'failed', '2026-01-01T00:00:00Z'), c: mk('c', 'done', '2026-12-11T00:00:00Z'), d: mk('d', 'queued') }
+  const cols = buildBoard(cards, {}, { project: '', q: '', date: '7d', done: false, show: 'waiting' } as never)
+  assert.deepEqual(cols.map((c) => c.id), ['waiting'])
+  assert.deepEqual(cols[0].cards.map((c) => c.key).sort(), ['a', 'b'])
+  assert.equal(countCards(cards).waiting, 2)
+  const all = buildBoard(cards, {}, { project: '', q: '', date: '7d', done: false } as never)
+  assert.deepEqual(all.find((c) => c.id === 'waiting')!.cards.map((c) => c.key), ['a'])
+})

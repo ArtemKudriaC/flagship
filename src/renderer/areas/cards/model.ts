@@ -58,12 +58,13 @@ export function buildBoard(cards: Record<string, Card>, order: Record<string, st
   for (const k of Object.values(order).flat()) pos.set(k, pos.size)
   const by = new Map<ColumnId, Card[]>(COLUMNS.map((c) => [c.id, []]))
   for (const c of all) {
-    const col = COLUMN_OF[c.state]
+    const mine = f.show === 'waiting' && c.state === 'failed'
+    const col = mine ? 'waiting' : COLUMN_OF[c.state]
     if (!col) continue
     if (f.project && c.project !== f.project) continue
     if (q && !c.title.toLowerCase().includes(q) && !c.key.toLowerCase().includes(q)) continue
     const needed = c.state !== 'done' && (!!c.detail?.needsYou || !!c.mr)
-    if (!needed && (col === 'done' || c.state === 'failed' || c.state === 'held') && c.doneAt && newest - (Date.parse(c.doneAt) || 0) >= span) continue
+    if (!needed && !mine && (col === 'done' || c.state === 'failed' || c.state === 'held') && c.doneAt && newest - (Date.parse(c.doneAt) || 0) >= span) continue
     by.get(col)!.push(c)
   }
   by.get('queued')!.sort((a, b) => (pos.get(a.key) ?? 1e9) - (pos.get(b.key) ?? 1e9))
@@ -81,7 +82,7 @@ export function countCards(cards: Record<string, Card>): Counts {
     else {
       n.open++
       n.byProject[c.project] = (n.byProject[c.project] ?? 0) + 1
-      if (c.state === 'waiting') n.waiting++
+      if (c.state === 'waiting' || c.state === 'failed') n.waiting++
     }
   }
   return n
