@@ -1,8 +1,9 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import type { Card, Project } from '../../../shared/contract'
 import { href } from '../../router'
-import { BoardCard } from '../../ui'
+import { BoardCard, Menu } from '../../ui'
+import { contextActions } from './actions'
 import { boardCard, ownerLabel, type BoardColumn } from './model'
 
 const VIRTUAL_FROM = 40
@@ -50,13 +51,40 @@ function VirtualColumn({ items, scrollRef, render }: { items: Card[]; scrollRef:
 export function Board({ columns, projects, query, maxWorkers }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const base = { ...query, menu: null, m: null }
+  const [ctx, setCtx] = useState<{ card: Card; x: number; y: number } | null>(null)
+  useEffect(() => {
+    if (!ctx) return
+    const close = () => setCtx(null)
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        close()
+      }
+    }
+    const el = scrollRef.current
+    document.addEventListener('keydown', key, true)
+    el?.addEventListener('scroll', close, { passive: true })
+    window.addEventListener('blur', close)
+    return () => {
+      document.removeEventListener('keydown', key, true)
+      el?.removeEventListener('scroll', close)
+      window.removeEventListener('blur', close)
+    }
+  }, [ctx])
+  const openCtx = (e: MouseEvent, card: Card) => {
+    e.preventDefault()
+    const rows = contextActions(card, base).length
+    setCtx({ card, x: Math.max(8, Math.min(e.clientX, window.innerWidth - 248)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - rows * 32 - 24)) })
+  }
   const render = (c: Card) => (
+    <div className="cards-ctx" data-ctx={ctx?.card.key === c.key ? 'open' : undefined} onContextMenu={(e) => openCtx(e, c)}>
     <BoardCard
       card={boardCard(c)}
       project={projects[c.project]}
       you={!!c.detail?.needsYou}
       href={href('/cards', { ...base, o: `card:${c.key}` })}
     />
+    </div>
   )
   return (
     <div className="cards-board" ref={scrollRef} data-testid="cards-scroll">
@@ -76,6 +104,7 @@ export function Board({ columns, projects, query, maxWorkers }: Props) {
           </section>
         ))}
       </div>
+      {ctx && <Menu items={contextActions(ctx.card, base)} onClose={() => setCtx(null)} style={{ position: 'fixed', left: ctx.x, top: ctx.y }} testid="card-context-menu" />}
     </div>
   )
 }

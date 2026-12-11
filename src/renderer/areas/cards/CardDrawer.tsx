@@ -1,8 +1,9 @@
 import { Fragment, type ReactNode } from 'react'
 import type { Card, Project } from '../../../shared/contract'
 import { setQuery } from '../../router'
+import { cardActions } from './actions'
 import { dispatch, set, useStore } from '../../store'
-import { Button, Composer, Drawer, Icon, IconButton, JiraMark, Markdown, Menu, ProjectMark, hhmm, type MenuItem } from '../../ui'
+import { Button, Composer, Drawer, Icon, IconButton, JiraMark, Markdown, Menu, ProjectMark, hhmm } from '../../ui'
 import { Anchor, useMenu } from './menus'
 import { badgeText, checkSummary, firstInLine, initials, jiraUrl, riskLabel, STATE_LABEL } from './model'
 import { Shot } from './Shot'
@@ -277,26 +278,7 @@ export function CardDrawer({ cardKey }: { cardKey: string }) {
   const key = card.key
   const first = firstInLine(card, queue, cards)
   const legacy = !['queued', 'held', 'review', 'failed', 'done'].includes(card.state) || (card.state === 'review' && !card.review)
-  const archive = () => {
-    close()
-    void dispatch('card.archive', { key }, () => [set(['cards', key, 'state'], 'archived')])
-  }
-  const items: MenuItem[] = []
-  if (card.state === 'running') {
-    items.push({ id: 'stop', label: 'Ask the lead to stop', icon: 'stop', onSelect: () => void dispatch('card.stop', { key }, () => [set(['cards', key, 'state'], 'held')]) })
-  }
-  if (card.state === 'running' || card.state === 'queued' || card.state === 'held') {
-    items.push({ id: 'send', label: 'Send to another machine…', icon: 'server', onSelect: () => setQuery({ m: `move:${key}` }) })
-  }
-  items.push({ id: 'archive', label: 'Move to archive', icon: 'archive', onSelect: archive })
-  items.push({
-    id: 'delete', label: 'Delete card…', icon: 'trash', danger: true,
-    confirm: { title: `Delete ${key}?`, body: 'The card and its history are removed. This cannot be undone.', confirmLabel: 'Delete card' },
-    onSelect: () => {
-      close()
-      void dispatch('card.delete', { key }, () => [set(['cards', key], undefined)])
-    },
-  })
+  const items = cardActions(card, close)
   const chips = [STATE_LABEL[card.state], riskLabel(card), `${project.name} lead`, card.source, card.detail?.spent ? `Spent ${card.detail.spent}` : undefined].filter((c): c is string => !!c)
   const tell = (text: string) =>
     void dispatch('lead.tell', { project: card.project, text: `${key}: ${text}` }, (snap) => [

@@ -145,3 +145,5 @@
 .cards-drawer__head > * { flex: none; white-space: nowrap; }
 .cards-drawer__head > b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .cards-drawer__head > span:not(.cards-chip) { flex: 0 2 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cards-ctx { display: contents; }
+.cards-ctx[data-ctx='open'] > * { box-shadow: var(--shadow-ring-inset); }
