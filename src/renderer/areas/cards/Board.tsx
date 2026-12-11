@@ -18,14 +18,18 @@ interface Props {
 function VirtualColumn({ items, scrollRef, render }: { items: Card[]; scrollRef: RefObject<HTMLDivElement | null>; render: (c: Card) => ReactNode }) {
   const listRef = useRef<HTMLDivElement>(null)
   const [margin, setMargin] = useState(0)
+  const [scroller, setScroller] = useState<HTMLElement | null>(null)
   useLayoutEffect(() => {
     const list = listRef.current
-    const scroller = scrollRef.current
-    if (list && scroller) setMargin(list.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop)
+    const el = scrollRef.current ?? list?.closest<HTMLElement>('.cards-board') ?? null
+    if (list && el) {
+      setScroller(el)
+      setMargin(list.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop)
+    }
   }, [scrollRef])
   const v = useVirtualizer({
     count: items.length,
-    getScrollElement: () => scrollRef.current,
+    getScrollElement: () => scroller,
     estimateSize: () => 84,
     overscan: 6,
     gap: 8,

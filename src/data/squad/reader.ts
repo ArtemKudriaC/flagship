@@ -324,6 +324,7 @@ export class Reader {
     }
     const { snap, refs } = buildSnapshot(input, this.root)
     this.refs = refs
+    if (refs.marksChanged) this.app.update(() => {})
     return snap
   }
 }
