@@ -27,9 +27,9 @@ export function Row({ children, style, className, testid }: { children: ReactNod
 
 export function CardKey({ card }: { card: Pick<Card, 'key' | 'jira'> }) {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center' }}>
+    <span className="ckey" title={card.key}>
       {card.jira && <JiraMark />}
-      {card.key}
+      <span className="ckey__text">{card.key}</span>
     </span>
   )
 }
@@ -51,7 +51,7 @@ export function BoardCard({ card, project, href, focused, you, onClick }: BoardC
         {card.risk === 'high' && <span style={{ color: 'var(--ink)', fontWeight: 600 }}>High risk</span>}
         <span className="bcard__who">{card.worker}</span>
       </span>
-      <span className="bcard__title">{card.title}</span>
+      <span className="bcard__title" title={card.title}>{card.title}</span>
       {card.progress && (
         <span className={cx('bcard__prog', you && 'bcard__prog--you')}>
           <span>{card.progress.label}</span>

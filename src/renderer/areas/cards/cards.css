@@ -20,7 +20,7 @@
 .cards-col__head { display: flex; align-items: center; gap: 7px; padding: 4px 4px 2px; font-weight: 600; }
 .cards-col--you .cards-col__name { color: var(--blue); }
 .cards-col__count { color: var(--text-3); font-weight: 500; }
-.cards-col__owner { margin-left: auto; font-weight: 500; font-size: var(--fs-small); color: var(--text-2); height: 22px; padding: 0 7px; border-radius: 6px; background: var(--surface); box-shadow: var(--shadow-ring-inset); display: inline-flex; align-items: center; }
+.cards-col__owner { flex: none; white-space: nowrap; margin-left: auto; font-weight: 500; font-size: var(--fs-small); color: var(--text-2); height: 22px; padding: 0 7px; border-radius: 6px; background: var(--surface); box-shadow: var(--shadow-ring-inset); display: inline-flex; align-items: center; }
 .cards-col__list { position: relative; }
 .cards-col__item { position: absolute; top: 0; left: 0; width: 100%; }
 
