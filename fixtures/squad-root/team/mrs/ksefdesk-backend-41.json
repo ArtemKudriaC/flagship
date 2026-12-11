@@ -1,0 +1,47 @@
+{
+  "id": "ksefdesk-backend-41",
+  "project": "ksefdesk-backend",
+  "number": 41,
+  "forge": "gitlab",
+  "title": "Split the KSeF client",
+  "author": "Artem K.",
+  "branch": "split-ksef-client",
+  "base": "main",
+  "state": "open",
+  "ci": "passed",
+  "review": "changes",
+  "description": "Splits the KSeF client into sessions, invoices and the shared HTTP layer.",
+  "comments": [
+    {
+      "id": "c1",
+      "author": "Ivan P.",
+      "ts": "Thu 16:12",
+      "text": "Keep the retry logic in one place."
+    }
+  ],
+  "checks": [
+    {
+      "name": "lint",
+      "state": "passed"
+    },
+    {
+      "name": "tests",
+      "state": "passed"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/ksef/session.ts",
+      "added": 120,
+      "removed": 60
+    },
+    {
+      "path": "src/ksef/invoices.ts",
+      "added": 95,
+      "removed": 50
+    }
+  ],
+  "updatedAt": "2026-12-10T16:20:00Z",
+  "label": "changes asked",
+  "mine": true
+}

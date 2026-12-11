@@ -1,0 +1,14 @@
+{
+  "key": "KSF-383",
+  "title": "Add a retry count to the report",
+  "status": "Done",
+  "assignee": "Artem K.",
+  "project": "ksefdesk-backend",
+  "priority": "Low",
+  "description": "Add a retry count to the report.",
+  "comments": [],
+  "sprint": "Sprint 14, ends Friday",
+  "reporter": "Maria K.",
+  "rank": 103,
+  "mine": true
+}

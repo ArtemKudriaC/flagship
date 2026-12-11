@@ -1,0 +1,36 @@
+{
+  "id": "ksefdesk-backend-43",
+  "project": "ksefdesk-backend",
+  "number": 43,
+  "forge": "gitlab",
+  "title": "Error page for an expired certificate",
+  "author": "Ivan P.",
+  "branch": "expired-certificate-page",
+  "base": "main",
+  "state": "open",
+  "ci": "failed",
+  "review": "none",
+  "description": "Shows a clear page when the KSeF certificate has expired.",
+  "comments": [],
+  "checks": [
+    {
+      "name": "lint",
+      "state": "passed"
+    },
+    {
+      "name": "tests",
+      "state": "failed",
+      "detail": "2 failed",
+      "url": "https://example.invalid/checks/tests"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/pages/expired.tsx",
+      "added": 48,
+      "removed": 0
+    }
+  ],
+  "updatedAt": "2026-12-10T12:00:00Z",
+  "label": "CI failed"
+}

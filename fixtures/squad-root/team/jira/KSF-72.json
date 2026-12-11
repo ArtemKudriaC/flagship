@@ -1,0 +1,14 @@
+{
+  "key": "KSF-72",
+  "title": "Split the KSeF client",
+  "status": "In review",
+  "assignee": "Artem K.",
+  "project": "ksefdesk-backend",
+  "priority": "Medium",
+  "description": "Split the KSeF client into sessions, invoices and the shared HTTP layer.",
+  "comments": [],
+  "sprint": "Sprint 14, ends Friday",
+  "reporter": "Ivan P.",
+  "rank": 8,
+  "mine": true
+}

@@ -1,0 +1,13 @@
+{
+  "key": "AIC-428",
+  "title": "Retry dashboard in Grafana",
+  "status": "In progress",
+  "assignee": "Maria K.",
+  "project": "ai-core",
+  "priority": "Medium",
+  "description": "A Grafana panel with retried runs per day, split by project.",
+  "comments": [],
+  "sprint": "Sprint 14, ends Friday",
+  "reporter": "Maria K.",
+  "rank": 6
+}

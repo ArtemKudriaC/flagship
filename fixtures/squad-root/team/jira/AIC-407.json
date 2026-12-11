@@ -1,0 +1,14 @@
+{
+  "key": "AIC-407",
+  "title": "Weekly retry chart",
+  "status": "In review",
+  "assignee": "Artem K.",
+  "project": "ai-core",
+  "priority": "Medium",
+  "description": "Add the weekly retry chart to the daily report.",
+  "comments": [],
+  "sprint": "Sprint 14, ends Friday",
+  "reporter": "Artem K.",
+  "rank": 7,
+  "mine": true
+}

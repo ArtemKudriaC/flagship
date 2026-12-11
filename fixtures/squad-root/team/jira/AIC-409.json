@@ -1,0 +1,14 @@
+{
+  "key": "AIC-409",
+  "title": "Retry runs that fail after making progress",
+  "status": "In progress",
+  "assignee": "Artem K.",
+  "project": "ai-core",
+  "priority": "High",
+  "description": "A run that made progress before it failed should start again from where it stopped, at most twice.",
+  "comments": [],
+  "sprint": "Sprint 14, ends Friday",
+  "reporter": "Artem K.",
+  "rank": 4,
+  "mine": true
+}

@@ -1,0 +1,13 @@
+{
+  "settings": {
+    "connections": {
+      "jira": {
+        "state": "none",
+        "account": ""
+      }
+    }
+  },
+  "jira": {
+    "$set": {}
+  }
+}

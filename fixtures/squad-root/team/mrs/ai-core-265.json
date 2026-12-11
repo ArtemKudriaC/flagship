@@ -1,0 +1,68 @@
+{
+  "id": "ai-core-265",
+  "project": "ai-core",
+  "number": 265,
+  "forge": "github",
+  "title": "Retry dashboard in Grafana",
+  "author": "Maria K.",
+  "branch": "retry-dashboard",
+  "base": "main",
+  "state": "open",
+  "ci": "running",
+  "review": "none",
+  "description": "Adds a Grafana panel with retried runs per day, split by project.",
+  "comments": [
+    {
+      "id": "c1",
+      "author": "Maria K.",
+      "ts": "11:02",
+      "text": "The panel title should match the report, Retries per day."
+    }
+  ],
+  "checks": [
+    {
+      "name": "lint",
+      "state": "passed"
+    },
+    {
+      "name": "tests",
+      "state": "running",
+      "detail": "3 minutes in",
+      "url": "https://example.invalid/checks/tests"
+    }
+  ],
+  "files": [
+    {
+      "path": "dashboards/retries.json",
+      "added": 64,
+      "removed": 0,
+      "lines": [
+        {
+          "sign": " ",
+          "text": "\"title\": \"Retries\","
+        },
+        {
+          "sign": "+",
+          "text": "\"panels\": [{ \"type\": \"timeseries\","
+        },
+        {
+          "sign": "+",
+          "text": "  \"targets\": [{ \"expr\": \"sum by (project) (retries)\" }]"
+        }
+      ]
+    },
+    {
+      "path": "bin/report",
+      "added": 18,
+      "removed": 4
+    },
+    {
+      "path": "tests/test_report.py",
+      "added": 4,
+      "removed": 0
+    }
+  ],
+  "updatedAt": "2026-12-11T11:10:00Z",
+  "label": "review",
+  "waits": "review"
+}

@@ -1,0 +1,14 @@
+{
+  "key": "AIC-386",
+  "title": "Handle an empty invoice list",
+  "status": "Done",
+  "assignee": "Artem K.",
+  "project": "ai-core",
+  "priority": "Low",
+  "description": "Handle an empty invoice list.",
+  "comments": [],
+  "sprint": "Sprint 14, ends Friday",
+  "reporter": "Maria K.",
+  "rank": 106,
+  "mine": true
+}
