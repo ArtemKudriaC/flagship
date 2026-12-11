@@ -106,6 +106,7 @@ Every squad-side line is also asserted (argument array, input, environment) by `
 | `ask.decide` | `squad decide --request-id <id> <id> <verb> [feedback]` (stuck items: approve is `restart`, reject is `cancel`) | mapped, not exercised (needs a queue item from a forge; owner-only) |
 | `secret.store`, `secret.useSaved` | app-side Keychain (service `squad`), then `squad answer <id> keychain:squad/<p>/<name> --via cockpit` | mapped, not exercised (macOS dialog and Keychain) |
 | `thread.post` | `squad post <p> <thread or -> <text> [--attach f]` (`@<to> ` goes in front for a group chat) | verified on the scratch binary |
+| `thread.post` into a free channel's thread | squad answers `a free channel's thread session is not supported by this binary`; any squad error with `is not supported by this binary` becomes `missing-squad-command` (toast `Squad cannot do this yet (post)`) and the optimistic message is rolled back | not in this squad binary |
 | `thread.read` | `squad read <p> <thread>` for each thread of the chat | verified on the scratch binary |
 | `thread.create` group | `squad channel <name> [--responder <p>] <title>`, then `squad rename <name> <title>` (members are not stored: squad has no member list) | mapped, not exercised (owner-only) |
 | `thread.create` topic | `squad post <p> - <title>` (the title is the first message) | verified on the scratch binary |

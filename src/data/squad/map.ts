@@ -147,6 +147,7 @@ function leadOf(l: Raw, id: string, st: { asks: number; cap: number }, cfg: Raw 
     sources: [...new Set(taskSources.map((t) => label[t.id]))],
     taskSources,
   }
+  if (l.now?.text && l.now?.at) lead.nowAt = String(l.now.at)
   if (l.name) lead.name = String(l.name)
   if (l.since) lead.since = String(l.since)
   if (cfg?.review?.maxRounds) lead.rounds = Number(cfg.review.maxRounds)

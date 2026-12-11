@@ -1,0 +1,168 @@
+import { _electron as electron, expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+
+const repo = path.resolve(import.meta.dirname, '..')
+const shots = path.join(repo, 'out', 'chat-feedback')
+const fake = fs.mkdtempSync(path.join(os.tmpdir(), 'flagship-cf-root-'))
+const file = (rel: string) => path.join(fake, rel)
+
+const row = (n: number, author: string, text: string, ts: string) =>
+  JSON.stringify({ id: `m${n}`, n, ts, author, text, attachments: [], cards: [] }) + '\n'
+
+const minute = (i: number) => new Date(Date.parse('2026-12-11T06:00:00Z') + i * 60000).toISOString()
+
+const longThread = (lead: string, count: number, endOnOwner: boolean) => {
+  let out = ''
+  for (let i = 1; i <= count; i++) {
+    const owner = endOnOwner ? (count - i) % 2 === 0 : (count - i) % 2 === 1
+    out += row(i, owner ? 'owner' : `lead:${lead}`, `Line ${i} of the thread. ${'It carries enough words to wrap onto a second row of text. '.repeat(i % 3)}`, minute(i))
+  }
+  return out
+}
+
+const write = (rel: string, data: unknown) => fs.writeFileSync(file(rel), JSON.stringify(data, null, 2))
+const read = (rel: string) => JSON.parse(fs.readFileSync(file(rel), 'utf8'))
+
+let app: ElectronApplication
+let page: Page
+
+test.describe.configure({ mode: 'serial' })
+
+test.beforeAll(async () => {
+  fs.cpSync(path.join(repo, 'fixtures', 'squad-root'), fake, { recursive: true })
+  fs.mkdirSync(shots, { recursive: true })
+  fs.writeFileSync(file('threads/lead-ai-core/messages.jsonl'), longThread('ai-core', 60, false))
+  fs.mkdirSync(file('threads/lead-habits-ios'), { recursive: true })
+  write('threads/lead-habits-ios/thread.json', { id: 'lead-habits-ios', members: [], archived: false, unread: 0, updatedAt: minute(40), kind: 'lead', project: 'habits-ios', title: 'habits-ios' })
+  fs.writeFileSync(file('threads/lead-habits-ios/messages.jsonl'), longThread('habits-ios', 6, true))
+  fs.writeFileSync(file('threads/lead-zami/messages.jsonl'), longThread('zami', 6, true))
+  write('projects/zami/lead.json', { ...read('projects/zami/lead.json'), state: 'stopped', status: { icon: 'stopped', text: 'Stopped' }, now: '' })
+  app = await electron.launch({
+    args: [repo, `--user-data-dir=${fs.mkdtempSync(path.join(os.tmpdir(), 'flagship-cf-'))}`],
+    env: { ...process.env, FLAGSHIP_E2E: '1', FLAGSHIP_SOURCE: 'fake', FLAGSHIP_FAKE_ROOT: fake },
+  })
+  page = await app.firstWindow()
+  await page.waitForSelector('[data-testid="rail"]')
+  await page.waitForFunction(() => (window as any).__flagship?.store.getState().connected === true)
+})
+
+test.afterAll(async () => {
+  await app.close()
+})
+
+const open = async (route: string) => {
+  await page.evaluate((r) => { location.hash = r }, route)
+  await page.waitForSelector('[data-testid="message-list"], [data-testid="lead-log"]')
+}
+
+const gap = (list: Locator) => list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight)
+
+const incoming = (lead: string, text: string): string => {
+  const rel = `threads/lead-${lead}/messages.jsonl`
+  const n = fs.readFileSync(file(rel), 'utf8').split('\n').filter(Boolean).length + 1
+  fs.appendFileSync(file(rel), row(n, `lead:${lead}`, text, new Date().toISOString()))
+  return `m${n}`
+}
+
+test('jump to latest appears when scrolled up, counts new messages and does not move the list', async () => {
+  await open('#/chat/lead-ai-core')
+  const list = page.locator('[data-testid="message-list"]')
+  const jump = page.locator('[data-testid="jump-to-latest"]')
+  await expect(list.locator('[data-testid="msg-m60"]')).toBeVisible()
+  await page.waitForTimeout(400)
+  await expect(jump).toBeHidden()
+  expect(await gap(list)).toBeLessThan(2)
+  expect(await page.locator('[data-testid="answering-row"]').count()).toBe(0)
+
+  await list.evaluate((el) => (el.scrollTop = 400))
+  await expect(jump).toBeVisible()
+  await expect(jump).toHaveAttribute('aria-label', 'Jump to latest')
+  const box = await jump.boundingBox()
+  expect(box?.width).toBe(32)
+  expect(box?.height).toBe(32)
+  await page.screenshot({ path: path.join(shots, 'jump-visible.png') })
+
+  const before = await list.evaluate((el) => el.scrollTop)
+  const first = incoming('ai-core', 'A new line arrives while you read above.')
+  await expect(page.locator('[data-testid="jump-badge"]')).toHaveText('1')
+  await page.waitForTimeout(300)
+  expect(await list.evaluate((el) => el.scrollTop)).toBe(before)
+  await page.screenshot({ path: path.join(shots, 'jump-badge.png') })
+
+  await jump.click()
+  await expect(jump).toBeHidden()
+  await expect(page.locator('[data-testid="jump-badge"]')).toHaveCount(0)
+  expect(await gap(list)).toBeLessThan(2)
+  await expect(list.locator(`[data-testid="msg-${first}"]`)).toBeVisible()
+})
+
+test('a new message keeps the list pinned while at the bottom, and End jumps from the keyboard', async () => {
+  const list = page.locator('[data-testid="message-list"]')
+  const second = incoming('ai-core', 'Another line while you sit at the bottom.')
+  await expect(list.locator(`[data-testid="msg-${second}"]`)).toBeVisible()
+  expect(await gap(list)).toBeLessThan(2)
+  await expect(page.locator('[data-testid="jump-to-latest"]')).toBeHidden()
+
+  await list.evaluate((el) => (el.scrollTop = 0))
+  await expect(page.locator('[data-testid="jump-to-latest"]')).toBeVisible()
+  await list.focus()
+  await page.keyboard.press('End')
+  await expect(page.locator('[data-testid="jump-to-latest"]')).toBeHidden()
+  expect(await gap(list)).toBeLessThan(2)
+})
+
+test('sending shows the answering row at once and the answer removes it', async () => {
+  const list = page.locator('[data-testid="message-list"]')
+  const rowEl = page.locator('[data-testid="answering-row"]')
+  await list.evaluate((el) => (el.scrollTop = 0))
+  await expect(page.locator('[data-testid="jump-to-latest"]')).toBeVisible()
+  await page.fill('[data-testid="composer-input"]', 'Please look at the retry limit.')
+  await page.press('[data-testid="composer-input"]', 'Enter')
+  await expect(rowEl).toBeVisible({ timeout: 1000 })
+  await expect(rowEl.locator('[data-testid="answering-dots"]')).toBeVisible()
+  await expect(page.locator('[data-testid="jump-to-latest"]')).toBeHidden()
+  expect(await gap(list)).toBeLessThan(2)
+  await expect(rowEl.locator('[data-testid="answering-now"]')).toHaveCount(0)
+  await page.screenshot({ path: path.join(shots, 'answering-dots.png') })
+
+  write('projects/ai-core/lead.json', { ...read('projects/ai-core/lead.json'), now: 'reading the retry limit', nowAt: new Date().toISOString() })
+  await expect(rowEl.locator('[data-testid="answering-now"]')).toHaveText('reading the retry limit')
+  expect(await gap(list)).toBeLessThan(2)
+  await page.screenshot({ path: path.join(shots, 'answering-now.png') })
+
+  incoming('ai-core', 'The retry limit stays at 2.')
+  await expect(rowEl).toHaveCount(0)
+  expect(await gap(list)).toBeLessThan(2)
+})
+
+test('an asleep lead and a stopped lead show one muted line instead of dots', async () => {
+  await open('#/chat/lead-habits-ios')
+  const line = page.locator('[data-testid="answering-line"]')
+  await expect(line).toHaveText('habits-ios lead is asleep, it answers when it wakes')
+  await expect(page.locator('[data-testid="answering-dots"]')).toHaveCount(0)
+  await page.screenshot({ path: path.join(shots, 'asleep.png') })
+
+  await open('#/chat/lead-zami')
+  await expect(line).toHaveText('zami lead is stopped')
+  await expect(page.locator('[data-testid="answering-dots"]')).toHaveCount(0)
+  await page.screenshot({ path: path.join(shots, 'stopped.png') })
+})
+
+test('the lead chat on the Projects screen has the button and the row too', async () => {
+  await open('#/projects/ai-core')
+  const log = page.locator('[data-testid="lead-log"]')
+  const jump = page.locator('[data-testid="lead-panel"] [data-testid="jump-to-latest"]')
+  await expect(page.locator('[data-testid="lead-panel"] [data-testid="msg-m60"]')).toBeVisible()
+  await expect(jump).toBeHidden()
+  await log.evaluate((el) => (el.scrollTop = 0))
+  await expect(jump).toBeVisible()
+  await page.screenshot({ path: path.join(shots, 'projects-jump.png') })
+  await page.fill('[data-testid="lead-composer-input"]', 'And one more thing for the lead.')
+  await page.press('[data-testid="lead-composer-input"]', 'Enter')
+  await expect(page.locator('[data-testid="lead-panel"] [data-testid="answering-dots"]')).toBeVisible({ timeout: 1000 })
+  await expect(jump).toBeHidden()
+  expect(await gap(log)).toBeLessThan(2)
+  await page.screenshot({ path: path.join(shots, 'projects-answering.png') })
+})

@@ -73,6 +73,7 @@ export const DEFAULT_TIMEOUT = 30000
 export const SLOW_TIMEOUT = 240000
 
 const OLD_BINARY = /^usage: squad lease /
+const UNSUPPORTED_HERE = /is not supported by this binary/
 
 export function explain(args: string[], e: unknown): SourceError {
   const f = e as Partial<ExecFailure> & { message?: string }
@@ -81,6 +82,9 @@ export function explain(args: string[], e: unknown): SourceError {
   if (f.timedOut) return new SourceError({ code: 'failed', message: `squad ${args[0]} took too long` })
   if (OLD_BINARY.test(text)) {
     return new SourceError({ code: 'missing-squad-command', message: `this squad is too old for ${args[0]}`, command: args.join(' ') })
+  }
+  if (UNSUPPORTED_HERE.test(text)) {
+    return new SourceError({ code: 'missing-squad-command', message: `this squad cannot ${args[0]} here`, command: args[0] })
   }
   return new SourceError({ code: 'failed', message: text.slice(0, 400) || `squad ${args[0]} failed` })
 }

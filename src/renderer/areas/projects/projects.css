@@ -53,7 +53,8 @@
 .lead { flex: 1; min-width: 320px; border-left: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; }
 .lead__head { height: 56px; flex: none; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; border-bottom: 1px solid var(--line); line-height: 1.35; }
 .lead__dot { display: inline-block; width: 6px; height: 6px; border-radius: 3px; background: var(--ink); margin-right: 6px; vertical-align: 1px; }
-.lead__log { flex: 1; overflow: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+.lead__log { padding: 14px 16px; }
+.lead__msgs { display: flex; flex-direction: column; gap: 14px; }
 .lead__compose { padding: 12px; border-top: 1px solid var(--line); flex: none; }
 
 .slot--wide { width: 100%; font-size: var(--fs-base); }

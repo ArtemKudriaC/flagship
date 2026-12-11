@@ -1,16 +1,13 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo } from 'react'
 import type { Lead, Project } from '../../../shared/contract'
 import { dispatch, set, useStore } from '../../store'
-import { ChatMessage, Composer } from '../../ui'
+import { leadAuthor } from '../../../shared/contract-inbox'
+import { Answering, ChatMessage, ChatScroller, Composer } from '../../ui'
 
 export function LeadPanel({ project, lead }: { project: Project; lead: Lead }) {
   const thread = `lead-${project.id}`
   const messages = useStore((s) => s.snap.messages[thread])
   const list = useMemo(() => Object.values(messages ?? {}).filter(Boolean).sort((a, b) => a.n - b.n), [messages])
-  const log = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (log.current) log.current.scrollTop = log.current.scrollHeight
-  }, [list.length, project.id])
   const stopped = lead.state === 'stopped'
   const name = lead.name ?? `${project.name} lead`
   return (
@@ -26,9 +23,17 @@ export function LeadPanel({ project, lead }: { project: Project; lead: Lead }) {
           </span>
         ) : null}
       </div>
-      <div className="lead__log" ref={log} data-testid="lead-log">
+      <ChatScroller
+        count={list.length}
+        ownLast={list[list.length - 1]?.author === 'owner'}
+        resetKey={project.id}
+        scrollClassName="lead__log"
+        contentClassName="lead__msgs"
+        testid="lead-log"
+        tail={<Answering lead={lead} messages={list} author={leadAuthor(project.id)} name={name} variant="panel" />}
+      >
         {list.map((m) => <ChatMessage key={m.id} msg={m} variant="panel" leadName={name} />)}
-      </div>
+      </ChatScroller>
       <div className="lead__compose">
         <Composer
           compact

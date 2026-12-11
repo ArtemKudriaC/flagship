@@ -37,3 +37,17 @@ export function mergeMessages(messages: Record<string, Message> | undefined): Me
 export const lastN = (messages: Record<string, Message> | undefined): number => Object.values(messages ?? {}).reduce((n, m) => (m ? Math.max(n, m.n) : n), 0)
 
 export const leadName = (project: string): string => `${project} lead`
+
+export const mentionTarget = (text: string, fallback?: string): string | undefined => {
+  const m = text.match(/@(all\b|([\w-]+) lead\b)/)
+  if (!m) return fallback
+  return m[1] === 'all' ? 'all' : m[2]
+}
+
+export function responders(thread: Thread, list: readonly MessageX[]): string[] {
+  if (thread.kind === 'lead' || thread.kind === 'topic') return thread.project ? [thread.project] : []
+  if (thread.kind !== 'group') return []
+  const asked = [...list].reverse().find((m) => m.author === 'owner')
+  const to = mentionTarget(asked?.text ?? '', thread.defaultResponder ?? thread.members[0])
+  return to === 'all' ? thread.members : to ? [to] : []
+}

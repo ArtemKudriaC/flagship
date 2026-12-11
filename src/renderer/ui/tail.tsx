@@ -1,0 +1,209 @@
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
+import type { Lead, Message } from '../../shared/contract'
+import { answeringLine, answeringView, lastOwnerLine, leftToGiveUp, type AnsweringView } from './answering'
+import { Icon } from './icons'
+import { cx } from './util'
+
+const SLACK_PX = 80
+
+interface ScrollerProps {
+  count: number
+  ownLast: boolean
+  resetKey?: string
+  className?: string
+  scrollClassName?: string
+  contentClassName?: string
+  testid?: string
+  scrollRef?: RefObject<HTMLDivElement | null>
+  tail?: ReactNode
+  children: ReactNode
+}
+
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export function ChatScroller({ count, ownLast, resetKey, className, scrollClassName, contentClassName, testid, scrollRef, tail, children }: ScrollerProps) {
+  const own = useRef<HTMLDivElement>(null)
+  const scroll = scrollRef ?? own
+  const content = useRef<HTMLDivElement>(null)
+  const end = useRef<HTMLDivElement>(null)
+  const pinned = useRef(true)
+  const sticking = useRef(false)
+  const seen = useRef(count)
+  const [behind, setBehind] = useState(false)
+  const [unseen, setUnseen] = useState(0)
+
+  useEffect(() => {
+    const el = scroll.current
+    const tailEl = end.current
+    const body = content.current
+    if (!el || !tailEl || !body) return
+    const watch = new IntersectionObserver(
+      ([e]) => {
+        pinned.current = e.isIntersecting
+        setBehind(!e.isIntersecting)
+        if (e.isIntersecting) setUnseen(0)
+      },
+      { root: el, rootMargin: `0px 0px ${SLACK_PX}px 0px` },
+    )
+    watch.observe(tailEl)
+    let touched = -1e9
+    const touch = () => {
+      touched = performance.now()
+    }
+    const onScroll = () => {
+      if (performance.now() - touched < 800) pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight <= SLACK_PX
+    }
+    const hands = ['wheel', 'touchmove', 'pointerdown', 'pointermove', 'keydown'] as const
+    for (const h of hands) el.addEventListener(h, touch, { passive: true })
+    el.addEventListener('scroll', onScroll, { passive: true })
+    const grow = new ResizeObserver(() => {
+      if (pinned.current || sticking.current) el.scrollTop = el.scrollHeight
+    })
+    grow.observe(body)
+    return () => {
+      for (const h of hands) el.removeEventListener(h, touch)
+      el.removeEventListener('scroll', onScroll)
+      watch.disconnect()
+      grow.disconnect()
+    }
+  }, [scroll])
+
+  useLayoutEffect(() => {
+    pinned.current = true
+    seen.current = count
+    setUnseen(0)
+    const el = scroll.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [resetKey])
+
+  useLayoutEffect(() => {
+    const before = seen.current
+    seen.current = count
+    if (count <= before) return
+    const el = scroll.current
+    if (ownLast || pinned.current) {
+      pinned.current = true
+      if (el) el.scrollTop = el.scrollHeight
+    } else setUnseen((n) => n + count - before)
+  }, [count, ownLast, scroll])
+
+  const jump = () => {
+    const el = scroll.current
+    if (!el) return
+    sticking.current = true
+    const finish = () => {
+      el.removeEventListener('scrollend', finish)
+      clearTimeout(limit)
+      el.scrollTop = el.scrollHeight
+      sticking.current = false
+    }
+    const limit = setTimeout(finish, 1200)
+    el.addEventListener('scrollend', finish)
+    el.scrollTo({ top: el.scrollHeight, behavior: calm() ? 'auto' : 'smooth' })
+  }
+
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== 'End' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
+    e.preventDefault()
+    jump()
+  }
+
+  return (
+    <div className={cx('chat-tail', className)} onKeyDown={onKey}>
+      <div ref={scroll} className={cx('chat-tail__scroll', scrollClassName)} tabIndex={-1} data-testid={testid}>
+        <div ref={content} className={contentClassName}>
+          {children}
+          {tail}
+        </div>
+        <div ref={end} className="chat-tail__end" />
+      </div>
+      <button
+        type="button"
+        className={cx('ibtn', 'ibtn--ring', 'chat-tail__jump', behind && 'chat-tail__jump--on')}
+        aria-label="Jump to latest"
+        tabIndex={behind ? 0 : -1}
+        onClick={jump}
+        data-testid="jump-to-latest"
+      >
+        <Icon name="chevron" size={15} style={{ flex: 'none', transform: 'rotate(90deg)' }} />
+        {unseen > 0 && (
+          <span className="chat-tail__badge" data-testid="jump-badge">
+            {unseen > 9 ? '9+' : unseen}
+          </span>
+        )}
+      </button>
+    </div>
+  )
+}
+
+type Line = Pick<Message, 'author' | 'ts' | 'n'>
+
+export function useAnswering(lead: Pick<Lead, 'state' | 'now' | 'nowAt'> | undefined, messages: readonly Line[], author: string): AnsweringView | null {
+  const [, wake] = useState(0)
+  const clock = Date.now()
+  const view = answeringView(lead, messages, author, clock)
+  const left = view?.kind === 'working' ? leftToGiveUp(messages, clock) : undefined
+  const asked = lastOwnerLine(messages)?.ts
+  const waiting = left !== undefined
+  useEffect(() => {
+    if (!waiting) return
+    const timer = setTimeout(() => wake((n) => n + 1), (left ?? 0) + 20)
+    return () => clearTimeout(timer)
+  }, [waiting, asked])
+  return view
+}
+
+interface RowProps {
+  view: AnsweringView
+  name: string
+  avatar?: ReactNode
+  variant?: 'chat' | 'group' | 'panel'
+  style?: CSSProperties
+}
+
+export function AnsweringRow({ view, name, avatar, variant = 'chat', style }: RowProps) {
+  const line = answeringLine(view, name)
+  return (
+    <div className={cx('answer', `answer--${variant}`)} role="status" style={style} data-testid="answering-row" data-kind={view.kind}>
+      {variant !== 'panel' && <span className="answer__mark">{avatar}</span>}
+      <div className="answer__body">
+        {line ? (
+          <div className="answer__head">
+            <span className="answer__muted" data-testid="answering-line">{line}</span>
+          </div>
+        ) : (
+          <div className="answer__head">
+            <b>{name}</b>
+            {view.kind === 'working' ? (
+              <>
+                <span className="answer__dots" role="img" aria-label="Answering" data-testid="answering-dots">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                {view.now && <span className="answer__muted" data-testid="answering-now">{view.now}</span>}
+              </>
+            ) : (
+              <span className="answer__muted" data-testid="answering-line">No answer yet</span>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+interface AnsweringProps {
+  lead: Pick<Lead, 'state' | 'now' | 'nowAt'> | undefined
+  messages: readonly Line[]
+  author: string
+  name: string
+  avatar?: ReactNode
+  variant?: RowProps['variant']
+  style?: CSSProperties
+}
+
+export function Answering({ lead, messages, author, name, avatar, variant, style }: AnsweringProps) {
+  const view = useAnswering(lead, messages, author)
+  return view ? <AnsweringRow view={view} name={name} avatar={avatar} variant={variant} style={style} /> : null
+}
