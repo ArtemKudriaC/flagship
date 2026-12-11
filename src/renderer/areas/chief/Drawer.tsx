@@ -96,6 +96,7 @@ export function ChiefDrawer() {
   }, [leads])
   const [picked, setEffort] = useState<string | undefined>()
   const effort = picked ?? commonEffort
+  const canPick = useStore((s) => s.snap.settings.chief?.canPickModel === true)
   const [history, setHistory] = useState(false)
   const log = useRef<HTMLDivElement>(null)
   const close = () => setQuery({ o: null, c: null, att: null })
@@ -149,9 +150,9 @@ export function ChiefDrawer() {
         testid="chief-composer"
         micTone="ring"
         initialAttachments={preset}
-        pills={{ model: model ?? models[0] ?? '', effort, models, onModel: setModel, onEffort: (v) => setEffort(v.toLowerCase()) }}
+        pills={canPick ? { model: model ?? models[0] ?? '', effort, models, onModel: setModel, onEffort: (v) => setEffort(v.toLowerCase()) } : undefined}
         onSend={(text, files) => {
-          sendToChief(conv?.id, text, { model: model ?? models[0], effort, attachments: files })
+          sendToChief(conv?.id, text, canPick ? { model: model ?? models[0], effort, attachments: files } : { attachments: files })
           if (!conv) return
         }}
       />

@@ -33,4 +33,13 @@ export const boards: BoardSpec[] = [
       { testid: 'chief-composer-send', expect: 'command:chief.send', fill: { testid: 'chief-composer-input', text: 'Who is on the release?' } },
     ],
   },
+  {
+    board: 'AskChat+no-pills',
+    scenario: 'chief-no-pills',
+    route: '#/projects/ai-core?tab=plan&o=chief-chat&c=friday-release',
+    controls: [
+      { testid: 'chief-composer-send', expect: 'state:[data-testid=chief-composer]:not(:has([data-testid=chief-composer-model])):not(:has([data-testid=chief-composer-effort]))', fill: { testid: 'chief-composer-input', text: 'Who is on the release?' } },
+      { testid: 'chief-composer-attach', expect: 'state:[data-testid=chief-composer-file]' },
+    ],
+  },
 ]

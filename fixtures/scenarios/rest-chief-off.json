@@ -1,0 +1,11 @@
+{
+  "settings": {
+    "chief": {
+      "enabled": false,
+      "wakeMinutes": 0,
+      "memory": false,
+      "goals": "",
+      "notes": []
+    }
+  }
+}

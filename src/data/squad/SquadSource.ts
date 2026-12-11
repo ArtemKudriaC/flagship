@@ -163,6 +163,7 @@ export class SquadSource implements Source {
       root: this.root,
       userData: this.userData,
       setFolder: (key, info) => this.setLive(['folders', key], info),
+      setLive: (path, value) => this.setLive(path, value),
       requestId: () => `flagship-${randomUUID()}`,
       now: () => new Date().toISOString(),
     }

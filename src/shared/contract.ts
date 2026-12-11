@@ -200,6 +200,18 @@ export interface SettingsProject {
   hidden: boolean
 }
 
+export const CHIEF_GOALS_MAX = 4000
+
+export interface ChiefSettings {
+  enabled: boolean
+  wakeMinutes: number
+  memory: boolean
+  timeoutSeconds: number
+  goals: string
+  notes: string[]
+  canPickModel: boolean
+}
+
 export const VOICE_LANGUAGES = ['auto', 'en', 'ru', 'uk'] as const
 
 export interface VoiceModel {
@@ -223,6 +235,7 @@ export interface Settings {
   projects?: Record<string, SettingsProject>
   voice?: VoiceModel
   voiceLanguage?: string
+  chief?: ChiefSettings
 }
 
 export interface JiraIssue {
@@ -338,6 +351,11 @@ export const COMMANDS = {
   'chief.confirm': { conversation: 's', draft: 's', text: 's?' },
   'chief.discard': { conversation: 's', draft: 's' },
   'chief.new': { id: 's?' },
+  'chief.loadSettings': {},
+  'chief.setGoals': { text: 's' },
+  'chief.clearGoals': {},
+  'chief.forget': { n: 'n', text: 's' },
+  'chief.clearMemory': {},
   'voice.transcribe': { pcm: 'o', rate: 'n' },
   'voice.download': {},
   'voice.cancelDownload': {},

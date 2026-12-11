@@ -46,6 +46,7 @@ the app's own data layer does it).
   `hiddenProjects`, the project ids the owner hid in this app.
 - Only this Mac: `machine.switch`, `machine.connect` and `card.sendToMachine` fail with code `only-this-mac` and the
   message `Only this Mac for now`.
+- Goals and notes writes are owner-only. Squad answers an agent caller with `an agent may not` on stderr; the app turns it into the plain error `Squad refuses this inside a Claude Code session. Open Flagship from the Dock to change the chief.` (code `failed`) and does nothing else. A chief that is off refuses the writes with `The chief is off in machine.yaml.` before anything is spawned.
 - If the chief is switched off in machine.yaml, `chief.send` and `chief.confirm` show squad's own line
   (`squad: chief: the chief is off in machine.yaml`) as the error. The app never changes a switch.
 
@@ -69,6 +70,7 @@ the app's own data layer does it).
 | `settings.projects` | every live project as `{id, name, mark, state, order, hidden}`, built from the unfiltered snapshot (`src/data/hidden.ts`); `state` is the lead's status text, as the Projects sidebar words it | app-side |
 | `settings.hiddenProjects` | `hiddenProjects` in `app-state.json` | app-side |
 | `settings.voice`, `settings.voiceLanguage` | the speech model on disk (`src/data/voice-model.ts`, see `docs/voice.md`) and the `voiceLanguage` setting in `app-state.json` | app-side |
+| `settings.chief` | `squad chief status --json`, `squad chief goals --json`, `squad chief memory --json` (goals and notes only while the chief is on), read by the data process only when `chief.loadSettings` runs (Settings opens) and after a chief write, never on a snapshot poll; kept as a live value. `canPickModel` is always false on squad (the fake source sets it true so the boards keep drawing the pills). Absent until the first load, and the Chief section stays hidden until then | verified read-only against the owner's real root (status, goals, memory), writes mapped, not exercised (owner-only) |
 | `jira`, `mrs` | Jira REST and forge CLIs (`team.ts`) | app-side |
 | `proposals` | the ai-core failure file; decisions in `app-state.json` | app-side |
 | `folders` | `project.inspect` | app-side |
@@ -119,6 +121,12 @@ Every squad-side line is also asserted (argument array, input, environment) by `
 | `thread.setResponder` | `squad channel <name> --responder <p>` | mapped, not exercised (owner-only) |
 | `attachment.open` | app-side: finds the file of the message attachment and asks the main window to open it or show a save dialog, through one message from the data process to main | app-side, verified up to the window (the test uses a stub window) |
 | `chief.send` | `squad chief ask <text> --json` (240 s limit; model and effort are not passed; attachments answer `missing-squad-command`) | mapped, not exercised (runs a Claude turn and spends tokens) |
+| `chief.loadSettings` | `squad chief status --json`, then `squad chief goals --json` and `squad chief memory --json` when the chief is on. Allowed in read-only mode (it only reads) | verified read-only against the owner's real root |
+| `chief.setGoals {text}` | `squad chief goals <text>` (at most 4000 characters, empty text refused, a leading `--` gets a space), then `squad chief goals --json` | mapped, not exercised (owner-only) |
+| `chief.clearGoals` | `squad chief goals --clear`, then `squad chief goals --json` | mapped, not exercised (owner-only) |
+| `chief.forget {n, text}` | reads `squad chief memory --json` first and refuses when line `n` is not exactly `text` (the list is then refreshed), then `squad chief memory --forget <n>`, then reads the list again. Chief commands run one at a time | mapped, not exercised (owner-only) |
+| `chief.clearMemory` | `squad chief memory --clear`, then `squad chief memory --json` | mapped, not exercised (owner-only) |
+| Chief drawer Model and Effort pills | none: `squad chief ask` takes neither, so `chief.send` drops `model` and `effort`. The drawer shows the pills only when `settings.chief.canPickModel` is true (the fake source) | not in the contract |
 | `chief.confirm` | `squad chief send <draft> --json`; if the owner edited the text: `squad tell <p> --request-id <id> <text>` and the app hides the draft | mapped, not exercised (owner-only) |
 | `chief.discard` | app-side: squad has no discard, the app hides the draft | app-side, verified |
 | `chief.new` | app-side: a mark in `app-state.json` where the next conversation begins | app-side, verified |

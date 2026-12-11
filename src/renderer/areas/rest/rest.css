@@ -115,3 +115,9 @@
 .rsearch:hover:not(:focus-within) { box-shadow: var(--shadow-ring-inset), 0 0 0 1px var(--line-strong); }
 .rtext .rlimit__bar { display: block; width: 100%; margin: 6px 0 4px; }
 .rtext .rlimit__fill { display: block; }
+.rblock { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line-soft); }
+.rarea { border-radius: var(--r-8); box-shadow: var(--shadow-ring-inset); background: var(--surface); padding: 8px 10px; }
+.rarea textarea { display: block; width: 100%; border: 0; outline: none; resize: vertical; min-height: 72px; background: transparent; font: var(--fs-base) / 1.5 var(--font); color: var(--ink); padding: 0; }
+.rarea:has(textarea:disabled) { opacity: 0.5; }
+.rblock__actions { display: flex; align-items: center; gap: 8px; }
+.rblock__actions [data-over=true] { color: var(--ink); font-weight: 600; }

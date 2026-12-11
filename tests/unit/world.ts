@@ -139,6 +139,11 @@ export function stub(reply: (args: string[]) => string = () => '{}'): Stub {
     app: new AppState(dir),
     host: { open: async (file, mode) => void opened.push({ file, mode }) },
     setFolder: (key, info) => void (snap.folders[key] = info),
+    setLive: (p, value) => {
+      let at: any = snap
+      for (const k of p.slice(0, -1)) at = at[k]
+      at[p[p.length - 1]] = value
+    },
     requestId: () => `flagship-test-${++n}`,
     now: () => '2026-12-11T12:00:00.000Z',
   }
