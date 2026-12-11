@@ -43,7 +43,7 @@ export interface Input {
   configs: Map<string, Raw>
   turns: Raw[]
   drafts: Map<string, Raw>
-  app: { discardedDrafts: string[]; editedDrafts: string[]; chiefStarts: { id: string; ts: string }[]; proposals: Record<string, string>; settings: Record<string, unknown> }
+  app: { discardedDrafts: string[]; editedDrafts: string[]; chiefStarts: { id: string; ts: string }[]; proposals: Record<string, string>; settings: Record<string, unknown>; marks?: Record<string, number> }
   now: number
 }
 
@@ -51,6 +51,7 @@ export interface Refs {
   cards: Map<string, { project: string; key: string }>
   threads: Map<string, { project: string; thread: string | null; all: string[]; kind: Thread['kind'] }>
   leadThreads: Map<string, string | null>
+  marksChanged?: boolean
 }
 
 export const COLORS = ['#1084fe', '#ff6700', '#00bca6', '#9159fe', '#e5484d', '#f5a524']
@@ -268,6 +269,18 @@ function activityOf(events: RawEvent[]): Card['activity'] {
     .map((e) => ({ ts: e.ts, who: WHO.find(([re]) => re.test(e.actor))?.[1] ?? e.actor, text: String(e.text ?? e.type) }))
 }
 
+const markOf = (index: number): { color: string; shape: (typeof SHAPES)[number] } => ({ color: COLORS[index % COLORS.length], shape: SHAPES[index % SHAPES.length] })
+
+function assignMarks(marks: Record<string, number>, ids: string[]): boolean {
+  let changed = false
+  for (const id of ids) {
+    if (id in marks) continue
+    marks[id] = Math.max(-1, ...Object.values(marks)) + 1
+    changed = true
+  }
+  return changed
+}
+
 export function buildSnapshot(input: Input, root: string): { snap: Snapshot; refs: Refs } {
   const s = emptySnapshot()
   const refs: Refs = { cards: new Map(), threads: new Map(), leadThreads: new Map() }
@@ -288,11 +301,13 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
   const projectRows: Raw[] = raw.projects ?? []
   const rowOf = new Map(projectRows.map((p) => [String(p.project), p]))
   const projectLeads = rawLeads.filter((l) => l.channel !== 'free').sort((a, b) => String(a.project).localeCompare(String(b.project)))
+  const marks = input.app.marks ?? {}
+  refs.marksChanged = assignMarks(marks, [...projectLeads.map((l) => String(l.project)), ...input.archivedProjects.filter((a) => !a.free).map((a) => a.id)])
   projectLeads.forEach((l, i) => {
     const id = String(l.project)
     const project: Project = {
       id, name: String(l.name ?? id), path: '', archived: false, machine: 'mac', order: i,
-      mark: { color: COLORS[i % COLORS.length], shape: SHAPES[i % SHAPES.length] },
+      mark: markOf(marks[id]),
       plan: { perDay: 0, mainGreen: true },
     }
     s.projects[id] = project
@@ -307,7 +322,7 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
     }
     s.projects[a.id] = {
       id: a.id, name: a.id, path: '', archived: true, machine: 'mac', order: projectLeads.length + i,
-      mark: { color: COLORS[(projectLeads.length + i) % COLORS.length], shape: SHAPES[(projectLeads.length + i) % SHAPES.length] },
+      mark: markOf(marks[a.id]),
       plan: { perDay: 0, mainGreen: true },
       archivedAt: a.at,
     } as Project

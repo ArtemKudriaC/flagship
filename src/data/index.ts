@@ -3,6 +3,7 @@ import path from 'node:path'
 import { validateCommand, isErr, type Op, type Snapshot, type ToData, type ToRenderer } from '../shared/contract'
 import { areas } from './areas'
 import { FakeSource } from './fake/FakeSource'
+import { readOnlyError } from './readonly'
 import { diff } from './snapshot'
 import { transcribe } from './voice'
 import { SourceError, type Source } from './source'
@@ -77,6 +78,8 @@ async function handle(port: Port, m: ToData): Promise<void> {
   if (m.t !== 'cmd') return
   const cmd = validateCommand(m.cmd)
   if (isErr(cmd)) return port.postMessage({ t: 'result', id: m.id, ok: false, error: cmd })
+  const blocked = readOnlyError(cmd, process.env.FLAGSHIP_READONLY === '1')
+  if (blocked) return port.postMessage({ t: 'result', id: m.id, ok: false, error: blocked })
   try {
     if (cmd.name === 'voice.transcribe') {
       const text = await transcribe(cmd.args.pcm, Number(cmd.args.rate), userData)

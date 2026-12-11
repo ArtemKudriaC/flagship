@@ -80,10 +80,10 @@ function Node({ card, label, ring, selected, href: to, left, top }: { card: Card
     <a className="dnode" style={{ boxShadow: ring, left, top }} href={to} aria-current={selected ? 'true' : undefined} data-testid={`dep-node-${card?.key}`}>
       <span className="dnode__top">
         {card?.jira && <JiraMark />}
-        {card?.key}
+        <span className="dnode__key" title={card?.key}>{card?.key}</span>
         <span className="dnode__label">{label}</span>
       </span>
-      <span className="dnode__title">{card?.short ?? card?.title}</span>
+      <span className="dnode__title" title={card?.title}>{card?.short ?? card?.title}</span>
     </a>
   )
 }
@@ -241,7 +241,7 @@ export function DepsView({ project, selected }: { project: Project; selected?: s
                 <div key={file} data-testid={`files-${file}`}>
                   <span className="dfile" style={{ top }}>
                     <Icon name="file" size={11} />
-                    {file}
+                    <span className="dfile__text" title={file}>{file}</span>
                   </span>
                   {boxes.map((c, j) => (
                     <span key={c.key}>
@@ -250,7 +250,9 @@ export function DepsView({ project, selected }: { project: Project; selected?: s
                           <path d="M0 1 H18" stroke="var(--faint)" strokeWidth="1.5" strokeDasharray="3 3" />
                         </svg>
                       )}
-                      <span className="dbox" style={{ left: 160 + j * 114, top, boxShadow: c.state === 'running' ? 'var(--shadow-ring-ink)' : 'var(--shadow-ring)' }}>{c.key}</span>
+                      <span className="dbox" style={{ left: 160 + j * 114, top, boxShadow: c.state === 'running' ? 'var(--shadow-ring-ink)' : 'var(--shadow-ring)' }} title={c.key}>
+                        <span className="dbox__text">{c.key}</span>
+                      </span>
                     </span>
                   ))}
                   {more > 0 && <span className="dchip" style={{ left: 160 + boxes.length * 114, top: top + 4 }}>+{more} more</span>}
@@ -264,7 +266,7 @@ export function DepsView({ project, selected }: { project: Project; selected?: s
       {selCard && (
         <div className="deps__detail" data-testid="deps-detail">
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ color: 'var(--text-3)', fontSize: 'var(--fs-meta)' }}>
+            <span style={{ color: 'var(--text-3)', fontSize: 'var(--fs-meta)', flex: 'none', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={selCard.key}>
               {selCard.jira && <JiraMark />}
               {selCard.key}
             </span>

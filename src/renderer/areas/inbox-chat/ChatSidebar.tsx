@@ -70,7 +70,7 @@ function ThreadRow({ thread, active, sub, menu, held, renaming, onRename }: { th
       ) : (
         <a className="ic-trow__link" href={href(`/chat/${thread.id}`)} data-testid={`thread-link-${thread.id}`}>
           <span style={{ color: 'var(--text-3)' }}>#</span>
-          {thread.title}
+          <span className="ic-trow__title" title={thread.title}>{thread.title}</span>
           {thread.unread > 0 ? <span className="ic-badge">{thread.unread}</span> : sub ? <span className="ic-sub">{sub}</span> : null}
         </a>
       )}
@@ -106,7 +106,7 @@ export function ChatSidebar({ activeId }: { activeId?: string }) {
         <a className="ic-new" href={href(route.path, { ...route.query, m: 'newgroup', menu: null })} aria-label="New chat" data-testid="new-chat">+</a>
       </div>
       {section('Leads', leads, () => undefined)}
-      {section('Groups', groups, (t) => `${t.members.length} leads`)}
+      {section('Groups', groups, (t) => `${t.members.length} ${t.members.length === 1 ? 'lead' : 'leads'}`)}
       {section('Topics', topics, (t) => t.project)}
       <div style={{ flex: 1 }} />
       <a className="srow srow--link ic-archived" href={href('/archive')} data-testid="chat-archived">

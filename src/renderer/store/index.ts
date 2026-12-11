@@ -24,9 +24,11 @@ function setIn(node: unknown, path: string[], i: number, value: unknown): unknow
   return out
 }
 
+const ENTITY_MAPS = new Set(['machines', 'projects', 'leads', 'cards', 'queue', 'asks', 'threads', 'messages', 'jira', 'mrs', 'proposals', 'chief', 'folders'])
+
 export function applyOps(snap: Snapshot, ops: Op[]): Snapshot {
   let cur: unknown = snap
-  for (const op of ops) cur = setIn(cur, op.p, 0, op.v)
+  for (const op of ops) cur = setIn(cur, op.p, 0, op.p.length === 2 && op.v === null && ENTITY_MAPS.has(op.p[0]) ? undefined : op.v)
   return cur as Snapshot
 }
 
