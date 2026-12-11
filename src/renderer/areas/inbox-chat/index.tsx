@@ -1,14 +1,16 @@
-import { Placeholder } from '../../shell/Placeholder'
 import type { AreaModule } from '../types'
+import { ChatScreen } from './ChatScreen'
+import { InboxScreen } from './InboxScreen'
+import { NewGroupModal } from './NewGroupModal'
 import './inbox-chat.css'
 
 export const area: AreaModule = {
   name: 'inbox-chat',
   routes: [
-    { path: '/inbox', render: () => <Placeholder title="Inbox" boards="Inbox, InboxEmpty, InboxQuestion, InboxSecret" /> },
-    { path: '/chat', render: () => <Placeholder title="Chat" boards="Chat, ChatAttach, ChatGroup, NewGroup" /> },
-    { path: '/chat/:id', render: () => <Placeholder title="Chat" boards="Chat, ChatAttach, ChatGroup" /> },
+    { path: '/inbox', render: () => <InboxScreen /> },
+    { path: '/chat', render: () => <ChatScreen /> },
+    { path: '/chat/:id', render: ({ params }) => <ChatScreen id={params.id} /> },
   ],
   overlays: {},
-  modals: {},
+  modals: { newgroup: () => <NewGroupModal /> },
 }
