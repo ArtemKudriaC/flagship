@@ -29,6 +29,7 @@ const paths = await packager({
   dir: root,
   out: outDir,
   name: 'Flagship',
+  icon: path.join(root, 'build', 'icon', 'Flagship.icns'),
   platform: 'darwin',
   arch: 'arm64',
   overwrite: true,
