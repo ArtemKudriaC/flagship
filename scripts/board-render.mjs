@@ -55,12 +55,13 @@ function expand(s, scope) {
   })
 }
 
-export function renderBoard(name, seen = new Set()) {
+export function renderBoard(name, seen = new Set(), overrides = {}) {
   const src = fs.readFileSync(path.join(boardsDir, `${name}.dc.html`), 'utf8')
   const dcScript = (src.match(/<script type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/) ?? [])[1] ?? ''
   const propsAttr = (src.match(/data-props='([^']*)'/) ?? [])[1] ?? '{}'
   const props = {}
   for (const [k, v] of Object.entries(JSON.parse(propsAttr))) if (v && typeof v === 'object' && 'default' in v) props[k] = v.default
+  Object.assign(props, overrides)
   let vals = {}
   if (dcScript) {
     const ctx = vm.createContext({ DCLogic: class { constructor() { this.props = props } } })
@@ -71,7 +72,16 @@ export function renderBoard(name, seen = new Set()) {
   const styles = [...helmet.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n')
   let body = (src.match(/<x-dc>([\s\S]*?)<\/x-dc>/) ?? [])[1] ?? ''
   body = body.replace(/<helmet>[\s\S]*?<\/helmet>/, '')
-  body = body.replace(/<dc-import name="([^"]+)"[^>]*><\/dc-import>/g, (_, n) => (seen.has(n) ? '' : renderBoard(n, new Set([...seen, name])).match(/<body>([\s\S]*)<\/body>/)[1]))
+  body = body.replace(/<dc-import name="([^"]+)"([^>]*)><\/dc-import>/g, (_, n, rest) => {
+    if (seen.has(n)) return ''
+    const passed = {}
+    for (const a of rest.matchAll(/([\w-]+)="([^"]*)"/g)) {
+      if (a[1] === 'hint-size') continue
+      const expr = a[2].match(/^\{\{\s*(.*?)\s*\}\}$/)
+      passed[a[1]] = expr ? evalIn(expr[1], { yes: true, no: false, ...vals }) : a[2]
+    }
+    return renderBoard(n, new Set([...seen, name]), passed).match(/<body>([\s\S]*)<\/body>/)[1]
+  })
   body = expand(body, vals)
   return `<!doctype html><html><head><meta charset="utf-8"><style>${[400, 500, 600, 700].map(FONT).join('')}body{margin:0}${styles}</style></head><body>${body}</body></html>`
 }
