@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { jiraTokenProblem, type Connection, type Proposal } from '../../shared/contract'
+import { jiraTokenProblem, settingKeyProblem, type Connection, type Proposal } from '../../shared/contract'
 import type { ImproveMetric, RestProposal } from '../../shared/contract-rest'
 import { fail, spread, type DataArea, type Entry, type FakeCtx, type RealReadCtx } from '../source'
 import type { Exec } from '../squad/runner'
@@ -243,7 +243,11 @@ export const area: DataArea = {
       const id = host.toLowerCase().replace(/[^a-z0-9]+/g, '-')
       ctx.write(`machines/${id}.json`, { id, name: host, kind: 'server', detail: 'just connected', online: true, current: false })
     },
-    'settings.set': ({ key, value }, ctx) => setting(ctx, key, value),
+    'settings.set': ({ key, value }, ctx) => {
+      const problem = settingKeyProblem(key)
+      if (problem) fail('invalid-command', problem)
+      setting(ctx, key, value)
+    },
     'connection.connect': ({ kind }, ctx) => writeConnection(ctx, kind, { state: 'connected' }),
     'connection.disconnect': ({ kind }, ctx) => writeConnection(ctx, kind, { state: 'none', account: '' }),
     'connection.signin': ({ kind }, ctx) => writeConnection(ctx, kind, { state: 'connected' }),

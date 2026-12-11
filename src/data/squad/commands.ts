@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import type { CommandName, Snapshot } from '../../shared/contract'
+import { settingKeyProblem, type CommandName, type Snapshot } from '../../shared/contract'
 import { folderName, projectSlug, type FolderInfo } from '../../shared/contract-projects'
 import { askId } from '../areas/shared'
 import { fail, type DataArea, type SquadCtx, type SquadHandler } from '../source'
@@ -313,6 +313,8 @@ const handlers: Partial<Record<CommandName, Handler>> = {
   'chief.discard': async ({ draft }, c) => c.app.update((d) => void d.discardedDrafts.push(draft)),
   'chief.new': async ({ id }, c) => c.app.update((d) => void d.chiefStarts.push({ id: id || `chief-${randomUUID().slice(0, 8)}`, ts: c.now() })),
   'settings.set': async ({ key, value }, c) => {
+    const problem = settingKeyProblem(key)
+    if (problem) fail('invalid-command', problem)
     if (key === 'thisMac') nothing('settings.set', 'squad has no command for the workers on this Mac')
     c.app.update((d) => void (d.settings[key] = value))
   },

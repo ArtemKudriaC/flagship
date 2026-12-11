@@ -340,6 +340,11 @@ export function isErr(x: Command | CommandError): x is CommandError {
   return 'code' in x
 }
 
+export const SETTING_KEYS = ['firstRun', 'archiveAfterDays', 'pushToPhone', 'thisMac', 'links'] as const
+
+export const settingKeyProblem = (key: unknown): string | null =>
+  typeof key === 'string' && (SETTING_KEYS as readonly string[]).includes(key) ? null : 'that setting does not exist'
+
 export const JIRA_TOKEN_MAX = 500
 
 export const jiraTokenProblem = (token: unknown): string | null => {
@@ -373,6 +378,10 @@ export function validateCommand(c: unknown): Command | CommandError {
       : kind === 'a' ? Array.isArray(v) && v.length < 5000 && v.every((x) => typeof x === 'string')
       : typeof v === 'object' || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean'
     if (!ok) return bad(`${name}: arg ${k} has the wrong type`)
+  }
+  if (name === 'settings.set') {
+    const problem = settingKeyProblem(a.key)
+    if (problem) return bad(problem)
   }
   if (name === 'connection.connect' && typeof a.token === 'string') {
     const problem = jiraTokenProblem(a.token)

@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { COMMANDS, validateCommand, type CommandName } from '../../src/shared/contract'
+import { COMMANDS, SETTING_KEYS, validateCommand, type CommandName } from '../../src/shared/contract'
 import { SourceError } from '../../src/data/source'
 import { storeJiraToken } from '../../src/data/areas/rest'
 import { inspectFolder } from '../../src/data/squad/commands'
@@ -383,3 +383,18 @@ for (const [name, args] of badIds) {
     assert.deepEqual(s.squad, [])
   })
 }
+
+for (const key of ['__proto__', 'constructor', 'prototype', 'toString', 'connections', 'nope', '']) {
+  test(`settings.set refuses the key ${JSON.stringify(key)} in validation and in the handler`, async () => {
+    const v = validateCommand({ name: 'settings.set', args: { key, value: { polluted: true } } })
+    assert.equal((v as { code?: string }).code, 'invalid-command')
+    const s = stub()
+    await assert.rejects(s.run({ name: 'settings.set', args: { key, value: { polluted: true } } }), (e: unknown) => e instanceof SourceError && e.error.code === 'invalid-command')
+    assert.equal(({} as Record<string, unknown>).polluted, undefined)
+    assert.deepEqual(fs.existsSync(path.join(s.dir, 'app-state.json')), false)
+  })
+}
+
+test('settings.set accepts every known key', () => {
+  for (const key of SETTING_KEYS) assert.equal((validateCommand({ name: 'settings.set', args: { key, value: 1 } }) as { name?: string }).name, 'settings.set')
+})
