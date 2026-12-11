@@ -2,6 +2,7 @@ import type { FolderInfo, MergePolicy, TaskSource } from './contract-projects'
 import type { CardDetail } from './contract-cards'
 import type { ChiefAction, ChiefDraft, ChiefNext } from './contract-chief'
 import type { ImproveSummary } from './contract-rest'
+import { jiraEmailProblem, normaliseJiraSite } from './jira-site'
 
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
 export type Risk = 'low' | 'medium' | 'high'
@@ -183,6 +184,7 @@ export interface Connection {
   state: 'connected' | 'expired' | 'none'
   account: string
   required: boolean
+  email?: string
 }
 
 export interface Member { id: string; name: string; initials: string; role: string }
@@ -312,7 +314,7 @@ export const COMMANDS = {
   'machine.switch': { id: 's' },
   'machine.connect': { host: 's' },
   'settings.set': { key: 's', value: 'o' },
-  'connection.connect': { kind: 's', token: 's?', site: 's?' },
+  'connection.connect': { kind: 's', token: 's?', site: 's?', email: 's?' },
   'connection.disconnect': { kind: 's' },
   'connection.signin': { kind: 's' },
   'jira.take': { key: 's' },
@@ -388,6 +390,9 @@ export function validateCommand(c: unknown): Command | CommandError {
   if (name === 'connection.connect' && typeof a.token === 'string') {
     const problem = jiraTokenProblem(a.token)
     if (problem) return bad(problem)
+    if (normaliseJiraSite(a.site) === null) return bad('the Jira site is not a valid https address')
+    const emailProblem = jiraEmailProblem(a.email)
+    if (emailProblem) return bad(emailProblem)
   }
   return { name: name as CommandName, args: a }
 }
