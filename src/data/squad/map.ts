@@ -232,7 +232,7 @@ const newerThan = (ts: unknown, at: string | undefined): boolean => !!at && type
 function mapFeedAsk(a: Raw): AskX {
   const id = String(a.id)
   const question = String(a.question ?? '')
-  const secret = /key|token|secret|password/i.test(question) ? question.match(SECRET_NAME)?.[0] : undefined
+  const secret = a.kind !== 'permission' && /key|token|secret|password/i.test(question) ? question.match(SECRET_NAME)?.[0] : undefined
   const ask: AskX = {
     id,
     project: String(a.project),
