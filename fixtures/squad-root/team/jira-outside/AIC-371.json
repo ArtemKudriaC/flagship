@@ -1,0 +1,15 @@
+{
+  "key": "AIC-371",
+  "title": "Failed runs start again from zero",
+  "status": "Done",
+  "assignee": "Maria K.",
+  "project": "ai-core",
+  "priority": "Medium",
+  "description": "Invented detail for the board.",
+  "comments": [],
+  "mine": false,
+  "reporter": "Maria K.",
+  "url": "https://jira.invalid/browse/AIC-371",
+  "detail": true,
+  "type": "Bug"
+}

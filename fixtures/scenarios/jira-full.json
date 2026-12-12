@@ -1,0 +1,319 @@
+{
+  "jira": {
+    "AIC-409": {
+      "type": "Task"
+    },
+    "KSF-81": {
+      "type": "Bug"
+    },
+    "AIC-433": {
+      "type": "Story"
+    },
+    "KSF-79": {
+      "type": "Task"
+    },
+    "KSF-77": {
+      "type": "Task"
+    },
+    "AIC-428": {
+      "type": "Bug"
+    },
+    "AIC-407": {
+      "type": "Story"
+    },
+    "KSF-72": {
+      "type": "Task"
+    },
+    "AIC-501": {
+      "key": "AIC-501",
+      "title": "Resume a failed run from its last good step",
+      "status": "In progress",
+      "assignee": "Artem K.",
+      "project": "ai-core",
+      "priority": "High",
+      "description": "A run that fails after it made progress is retried from zero, so the work done before the failure is lost.\n\n## What to change\n\n- Keep the last good step in the run log\n  - Write it after every step\n  - Read it when the run starts again\n- Start the retry from that step\n- Stop after two retries\n\nUse the `resume` flag for the first try, see the [run guide](https://example.invalid/run-guide):\n\n```text\nrun --resume --max-retries 2\n```\n\n| Case | Retries | Result |\n| --- | --- | --- |\n| Fails before the first step | 0 | Stops |\n| Fails after progress | 2 | Resumes |\n\n> Keep the old behaviour behind a flag until the next release.\n\n---\n\nNotes from **Maria K.**, *not final*, ~~first idea dropped~~.",
+      "comments": [
+        {
+          "id": "c501-1",
+          "author": "Maria K.",
+          "ts": "2026-12-10T09:20:00.000Z",
+          "text": "I reproduced it twice. The second run starts from step one.\n\n![retry-log.png](attachment:90001)\n\nStep 4 was already done before the failure."
+        },
+        {
+          "id": "c501-2",
+          "author": "Ivan P.",
+          "ts": "2026-12-10T11:02:00.000Z",
+          "text": "Fine by me, but keep `max-retries` configurable."
+        }
+      ],
+      "mine": true,
+      "reporter": "Maria K.",
+      "sprint": "Sprint 14, ends Friday",
+      "url": "https://jira.invalid/browse/AIC-501",
+      "detail": true,
+      "rank": 0,
+      "type": "Bug",
+      "labels": [
+        "retry",
+        "run-log",
+        "ready-for-review"
+      ],
+      "components": [
+        "Runner",
+        "Run log"
+      ],
+      "versions": [
+        "0.4.0"
+      ],
+      "parent": {
+        "key": "AIC-480",
+        "title": "Rework the retry policy",
+        "status": "In progress",
+        "type": "Epic"
+      },
+      "subtasks": [
+        {
+          "key": "AIC-502",
+          "title": "Write the resume test",
+          "status": "To do",
+          "type": "Sub-task"
+        },
+        {
+          "key": "AIC-503",
+          "title": "Record the last good step",
+          "status": "Done",
+          "type": "Sub-task",
+          "done": true
+        }
+      ],
+      "links": [
+        {
+          "relation": "blocks",
+          "issues": [
+            {
+              "key": "KSF-82",
+              "title": "Show the retry count on the card",
+              "status": "To do",
+              "type": "Story"
+            }
+          ]
+        },
+        {
+          "relation": "is blocked by",
+          "issues": [
+            {
+              "key": "AIC-433",
+              "title": "Nightly bench on three repos",
+              "status": "To do",
+              "type": "Story"
+            }
+          ]
+        },
+        {
+          "relation": "relates to",
+          "issues": [
+            {
+              "key": "KSF-77",
+              "title": "Renew the KSeF test certificate",
+              "status": "In progress",
+              "type": "Task"
+            }
+          ]
+        },
+        {
+          "relation": "duplicates",
+          "issues": [
+            {
+              "key": "AIC-371",
+              "title": "Failed runs start again from zero",
+              "status": "Done",
+              "type": "Bug",
+              "done": true
+            }
+          ]
+        }
+      ],
+      "blockedBy": [
+        "AIC-433"
+      ],
+      "estimate": "5 points",
+      "due": "2026-12-18",
+      "created": "2026-12-03T10:12:00.000Z",
+      "updated": "2026-12-11T14:05:00.000Z",
+      "files": [
+        {
+          "id": "90001",
+          "name": "retry-log.png",
+          "mime": "image/png",
+          "size": 48210
+        },
+        {
+          "id": "90002",
+          "name": "retry-plan.pdf",
+          "mime": "application/pdf",
+          "size": 182400
+        },
+        {
+          "id": "90003",
+          "name": "full-screen-capture.png",
+          "mime": "image/png",
+          "size": 14680064
+        }
+      ]
+    },
+    "AIC-504": {
+      "key": "AIC-504",
+      "title": "Show the retry count on the card",
+      "status": "In progress",
+      "assignee": "Artem K.",
+      "project": "ai-core",
+      "priority": "High",
+      "description": "The card shows how many times its run was retried.",
+      "comments": [],
+      "mine": true,
+      "reporter": "Maria K.",
+      "sprint": "Sprint 14, ends Friday",
+      "url": "https://jira.invalid/browse/AIC-504",
+      "detail": true,
+      "rank": 1,
+      "type": "Story",
+      "labels": [
+        "cards"
+      ],
+      "parent": {
+        "key": "AIC-480",
+        "title": "Rework the retry policy",
+        "status": "In progress",
+        "type": "Epic"
+      },
+      "subtasks": [
+        {
+          "key": "AIC-505",
+          "title": "Add the count to the card model",
+          "status": "In progress",
+          "type": "Sub-task"
+        },
+        {
+          "key": "AIC-506",
+          "title": "Draw the count in the card header",
+          "status": "To do",
+          "type": "Sub-task"
+        }
+      ],
+      "links": [
+        {
+          "relation": "blocks",
+          "issues": [
+            {
+              "key": "AIC-501",
+              "title": "Resume a failed run from its last good step",
+              "status": "In progress",
+              "type": "Bug"
+            },
+            {
+              "key": "KSF-82",
+              "title": "Show the retry count in the report",
+              "status": "To do",
+              "type": "Story"
+            }
+          ]
+        },
+        {
+          "relation": "is blocked by",
+          "issues": [
+            {
+              "key": "KSF-83",
+              "title": "Agree the wording of the count",
+              "status": "To do",
+              "type": "Task"
+            }
+          ]
+        },
+        {
+          "relation": "relates to",
+          "issues": [
+            {
+              "key": "KSF-77",
+              "title": "Renew the KSeF test certificate",
+              "status": "In progress",
+              "type": "Task"
+            }
+          ]
+        }
+      ],
+      "blockedBy": [
+        "KSF-83"
+      ],
+      "estimate": "3 points"
+    },
+    "AIC-507": {
+      "key": "AIC-507",
+      "title": "Explain a failed run in the card",
+      "status": "In progress",
+      "assignee": "Artem K.",
+      "project": "ai-core",
+      "priority": "High",
+      "description": "The card should say why the run failed, in one line.\n\n![retry-log.png](attachment:90001)",
+      "comments": [
+        {
+          "id": "c507-1",
+          "author": "Maria K.",
+          "ts": "2026-12-11T08:40:00.000Z",
+          "text": "This is what the owner sees today.\n\n![retry-log.png](attachment:90001)"
+        }
+      ],
+      "mine": true,
+      "reporter": "Maria K.",
+      "sprint": "Sprint 14, ends Friday",
+      "url": "https://jira.invalid/browse/AIC-507",
+      "detail": true,
+      "rank": 2,
+      "type": "Task",
+      "files": [
+        {
+          "id": "90001",
+          "name": "retry-log.png",
+          "mime": "image/png",
+          "size": 48210
+        },
+        {
+          "id": "90002",
+          "name": "retry-plan.pdf",
+          "mime": "application/pdf",
+          "size": 182400
+        }
+      ]
+    },
+    "AIC-480": {
+      "key": "AIC-480",
+      "title": "Rework the retry policy",
+      "status": "In progress",
+      "assignee": "Artem K.",
+      "project": "ai-core",
+      "priority": "High",
+      "description": "Retries should resume work and stop after two tries.",
+      "comments": [],
+      "mine": true,
+      "reporter": "Maria K.",
+      "sprint": "Sprint 14, ends Friday",
+      "url": "https://jira.invalid/browse/AIC-480",
+      "detail": true,
+      "rank": 3,
+      "type": "Epic",
+      "subtasks": [
+        {
+          "key": "AIC-501",
+          "title": "Resume a failed run from its last good step",
+          "status": "In progress",
+          "type": "Bug"
+        },
+        {
+          "key": "AIC-504",
+          "title": "Show the retry count on the card",
+          "status": "In progress",
+          "type": "Story"
+        }
+      ]
+    }
+  }
+}

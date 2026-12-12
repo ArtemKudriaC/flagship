@@ -6,14 +6,21 @@ import { fail, type LiveApi } from '../../source'
 import { discoverRoot } from '../../squad/SquadSource'
 import { listMrs, resolveRepo, writeMr, type MrWrite, type Repo } from './forge'
 import { JiraAuthError, JiraClient, readJiraSettings, readJiraToken } from './jira'
+import { AttachmentError, type AttachmentData } from './jira-attachment'
 
 const EVERY = 60000
+const KEEP_OPEN = 12
 
 const subsequence = (needle: string, hay: string): boolean => {
   let i = 0
   for (const ch of hay) if (ch === needle[i]) i++
   return i === needle.length
 }
+
+const detailOf = (i: TeamIssue): Partial<TeamIssue> => ({
+  description: i.description, comments: i.comments, components: i.components, versions: i.versions, parent: i.parent, subtasks: i.subtasks,
+  links: i.links, files: i.files, estimate: i.estimate, created: i.created, detail: true,
+})
 
 class TeamService {
   private api?: LiveApi
@@ -23,6 +30,7 @@ class TeamService {
   private mrs = new Map<string, TeamMr>()
   private jira = new Map<string, TeamIssue>()
   private client: JiraClient | null = null
+  private opened = new Map<string, TeamIssue>()
   private cacheFile = process.env.FLAGSHIP_USER_DATA ? path.join(process.env.FLAGSHIP_USER_DATA, 'team-cache.json') : ''
 
   start(api: LiveApi): () => void {
@@ -77,6 +85,7 @@ class TeamService {
 
   jiraDisconnected(): void {
     this.client = null
+    this.opened = new Map()
     this.jira = new Map()
     this.publish('jira', this.jira)
     this.setConnection('none', '', '')
@@ -145,8 +154,21 @@ class TeamService {
     if (!client) return
     try {
       const cfg = readJiraSettings()
-      const list = await client.list((prefix) => this.projectOf(prefix, cfg.projects))
-      this.jira = new Map(list.map((i) => [i.key, i]))
+      const projectOf = (prefix: string) => this.projectOf(prefix, cfg.projects)
+      const list = await client.list(projectOf)
+      const fresh = new Map(list.map((i) => [i.key, i]))
+      await Promise.all(
+        [...this.opened].map(async ([key, seen]) => {
+          const now = fresh.get(key)
+          if (!now || now.updated === seen.updated) return
+          try {
+            this.opened.set(key, await client.issue(key, projectOf))
+          } catch (e) {
+            if (e instanceof JiraAuthError) throw e
+          }
+        }),
+      )
+      this.jira = this.withOpened(fresh)
       this.publish('jira', this.jira)
       this.setConnection('connected', cfg.site)
     } catch (e) {
@@ -154,6 +176,52 @@ class TeamService {
         this.client = null
         this.setConnection('expired', readJiraSettings().site)
       }
+    }
+  }
+
+  private withOpened(list: Map<string, TeamIssue>): Map<string, TeamIssue> {
+    const out = new Map(list)
+    for (const [key, full] of this.opened) {
+      const base = out.get(key)
+      out.set(key, base ? { ...base, ...detailOf(full), rank: base.rank } : full)
+    }
+    return out
+  }
+
+  async openIssue(key: string): Promise<TeamIssue | null> {
+    const client = await this.connect()
+    if (!client) return null
+    const cfg = readJiraSettings()
+    try {
+      const full = await client.issue(key, (prefix) => this.projectOf(prefix, cfg.projects))
+      this.opened.delete(key)
+      this.opened.set(key, full)
+      while (this.opened.size > KEEP_OPEN) this.opened.delete(this.opened.keys().next().value as string)
+      this.jira = this.withOpened(this.jira)
+      this.publish('jira', this.jira)
+      return full
+    } catch (e) {
+      if (e instanceof JiraAuthError) {
+        this.client = null
+        this.setConnection('expired', cfg.site)
+      }
+      return fail('failed', e instanceof JiraAuthError ? 'Jira rejected the sign-in' : `Jira could not load ${key}`)
+    }
+  }
+
+  async descriptionOf(key: string, known: string): Promise<string> {
+    if (known) return known
+    const full = await this.openIssue(key).catch(() => null)
+    return full?.description ?? known
+  }
+
+  async attachment(id: string, thumb: boolean): Promise<AttachmentData> {
+    const client = await this.connect()
+    if (!client) return fail('failed', 'Jira is not connected')
+    try {
+      return await client.attachment(id, thumb)
+    } catch (e) {
+      return fail('failed', e instanceof AttachmentError ? e.message : 'Jira did not return this attachment')
     }
   }
 

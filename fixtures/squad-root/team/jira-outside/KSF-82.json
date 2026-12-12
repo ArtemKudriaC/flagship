@@ -1,0 +1,35 @@
+{
+  "key": "KSF-82",
+  "title": "Show the retry count on the card",
+  "status": "In progress",
+  "assignee": "Ivan P.",
+  "project": "ksefdesk-backend",
+  "priority": "Medium",
+  "description": "Once a run is retried, the card shows how often.",
+  "comments": [],
+  "mine": false,
+  "reporter": "Maria K.",
+  "sprint": "Sprint 14, ends Friday",
+  "url": "https://jira.invalid/browse/KSF-82",
+  "detail": true,
+  "rank": 9,
+  "type": "Story",
+  "links": [
+    {
+      "relation": "is blocked by",
+      "issues": [
+        {
+          "key": "AIC-501",
+          "title": "Resume a failed run from its last good step",
+          "status": "In progress",
+          "type": "Bug"
+        }
+      ]
+    }
+  ],
+  "blockedBy": [
+    "AIC-501"
+  ],
+  "created": "2026-12-04T09:00:00.000Z",
+  "updated": "2026-12-09T16:30:00.000Z"
+}

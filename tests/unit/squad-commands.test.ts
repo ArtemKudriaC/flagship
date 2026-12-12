@@ -296,6 +296,8 @@ test('every Command is covered: argv case, refusal case, or a named app-side or 
     'jira.transition': 'app-side Jira REST',
     'jira.assign': 'app-side Jira REST',
     'jira.priority': 'app-side Jira REST',
+    'jira.open': 'app-side Jira REST, team.ts, covered by jira-detail.test.ts',
+    'jira.attachment': 'handled in src/data/index.ts with the Jira client, covered by jira-attachment.test.ts',
     'mr.approve': 'app-side forge CLI, team.ts',
     'mr.requestChanges': 'app-side forge CLI',
     'mr.merge': 'app-side forge CLI',

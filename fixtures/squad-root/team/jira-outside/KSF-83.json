@@ -1,0 +1,15 @@
+{
+  "key": "KSF-83",
+  "title": "Agree the wording of the count",
+  "status": "To do",
+  "assignee": "Maria K.",
+  "project": "ksefdesk-backend",
+  "priority": "Medium",
+  "description": "Invented detail for the board.",
+  "comments": [],
+  "mine": false,
+  "reporter": "Maria K.",
+  "url": "https://jira.invalid/browse/KSF-83",
+  "detail": true,
+  "type": "Task"
+}

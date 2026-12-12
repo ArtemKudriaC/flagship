@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { settingKeyProblem, type CommandName, type Snapshot } from '../../shared/contract'
 import { folderName, projectSlug, type FolderInfo } from '../../shared/contract-projects'
+import type { TeamIssue } from '../../shared/contract-team'
 import { askId } from '../areas/shared'
 import { fail, SourceError, type DataArea, type SquadCtx, type SquadHandler } from '../source'
 import type { AppState } from './appstate'
@@ -386,7 +387,7 @@ const handlers: Partial<Record<CommandName, Handler>> = {
     const p = project ?? (c.snap.projects[issue.project] ? issue.project : live.length === 1 ? live[0].id : '')
     if (!p) return fail('invalid-command', 'Pick the project this issue goes to')
     if (!JIRA_KEY.test(key)) fail('invalid-command', 'jira is an issue key such as ABC-123')
-    await c.squad(['card', 'new', slug(p, 'project'), '--title', issue.title, '--key', key.toLowerCase(), '--jira', key, '--body-file', '-', '--json'], { input: issue.description })
+    await c.squad(['card', 'new', slug(p, 'project'), '--title', issue.title, '--key', key.toLowerCase(), '--jira', key, '--body-file', '-', '--json'], { input: (issue as TeamIssue).detail ? issue.description : await (await import('../areas/team/service')).team.descriptionOf(key, issue.description) })
   },
 }
 

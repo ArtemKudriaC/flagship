@@ -1,0 +1,15 @@
+{
+  "key": "AIC-505",
+  "title": "Add the count to the card model",
+  "status": "In progress",
+  "assignee": "Maria K.",
+  "project": "ai-core",
+  "priority": "Medium",
+  "description": "Invented detail for the board.",
+  "comments": [],
+  "mine": false,
+  "reporter": "Maria K.",
+  "url": "https://jira.invalid/browse/AIC-505",
+  "detail": true,
+  "type": "Sub-task"
+}

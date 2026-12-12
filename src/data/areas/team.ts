@@ -46,6 +46,12 @@ export const area: DataArea = {
     'jira.sendToWork': ({ key, project }, ctx) => sendToWork(ctx, key, project),
     'jira.comment': ({ key, text }, ctx) => saveIssue(ctx, key, { comments: [...issue(ctx, key).comments, note(ctx, text)] }),
     'jira.transition': ({ key, status }, ctx) => saveIssue(ctx, key, { status }),
+    'jira.open': ({ key }, ctx) => {
+      if (ctx.snap.jira[key]) return
+      const outside = ctx.read(`team/jira-outside/${key}.json`)
+      if (!outside) need(undefined, `issue ${key}`)
+      ctx.write(`team/jira/${key}.json`, outside)
+    },
     'mr.approve': act('approve'),
     'mr.requestChanges': act('requestChanges'),
     'mr.merge': act('merge'),
@@ -57,6 +63,7 @@ export const area: DataArea = {
     'jira.priority': ({ key, priority }) => team.jiraDo((c) => c.priority(key, priority)),
     'jira.comment': ({ key, text }) => team.jiraDo((c) => c.comment(key, text)),
     'jira.transition': ({ key, status }) => team.jiraDo((c) => c.transition(key, status)),
+    'jira.open': async ({ key }) => void (await team.openIssue(key)),
     'mr.approve': ({ id }) => team.mrDo(id, 'approve'),
     'mr.requestChanges': ({ id, text }) => team.mrDo(id, 'requestChanges', text),
     'mr.merge': ({ id }) => team.mrDo(id, 'merge'),
