@@ -89,6 +89,7 @@ export class Reader {
   private marks = new Map<string, string>()
   private seen = ''
   private leadStates = new Map<string, Lead['state']>()
+  private leadChats = new Map<string, string | null>()
   refs: Refs = { cards: new Map(), threads: new Map(), leadThreads: new Map() }
 
   constructor(private squad: Squad, private root: string, private app: AppState) {}
@@ -98,6 +99,7 @@ export class Reader {
     this.remote = on
     this.seen = ''
     this.leadStates.clear()
+    this.leadChats.clear()
     this.tells.clear()
     this.models.clear()
     this.cardEvents.clear()
@@ -140,6 +142,10 @@ export class Reader {
     if (!this.legacy) {
       await this.squad(['card', 'list', p, '--all', '--json']).then((o) => this.cardLists.set(p, JSON.parse(o).cards ?? []), () => undefined)
       if (!free) await this.squad(['show', p, '--json']).then((o) => this.configs.set(p, JSON.parse(o)), () => undefined)
+      if (!free && !this.leadChats.has(p) && process.env.FLAGSHIP_READONLY !== '1') {
+        this.leadChats.set(p, null)
+        await this.squad(['lead-chat', p, '--json']).then((o) => this.leadChats.set(p, String(JSON.parse(o).thread ?? '') || null), () => undefined)
+      }
       else await this.squad(['channel', p, '--json']).then((o) => this.channels.set(p, JSON.parse(o)), () => undefined)
     }
     if (this.remote) return
@@ -402,6 +408,7 @@ export class Reader {
       cardEvents,
       threadEvents: events,
       tellLines: this.tells,
+      leadChats: this.leadChats,
       channels: this.channels,
       models: this.models,
       configs: this.configs,

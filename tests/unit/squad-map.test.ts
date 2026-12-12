@@ -132,3 +132,10 @@ test('a lead_thread squad names is the lead chat, and a tell squad already put t
   assert.equal(s.threads['app~t1'].kind, 'topic')
   assert.deepEqual(Object.values(s.messages['lead-app']).map((m) => m.text), ['keep going now'])
 })
+
+test('the thread squad lead-chat returned wins over the snapshot guess', () => {
+  const inp = input()
+  inp.leadChats = new Map([['app', 't2']])
+  const { refs: r } = buildSnapshot(inp, '/root')
+  assert.equal(r.leadThreads.get('app'), 't2')
+})

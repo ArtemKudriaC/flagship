@@ -133,3 +133,26 @@ test('remote: the server going away during history marks the app offline and kee
   assert.ok(Object.keys(first.cards).length > 0)
   source.stop()
 })
+
+test('squad lead-chat is asked once per project and names the lead chat; read-only mode never asks', async () => {
+  const w = world()
+  const base = w.exec
+  w.exec = async (file, args, opts) => (args[0] === 'lead-chat' ? (w.calls.push(args), { stdout: JSON.stringify({ project: args[1], thread: 't2', created: false }), stderr: '' }) : base(file, args, opts))
+  const source = open(w, 10)
+  await source.start(() => {})
+  const polls = named(w, 'snapshot').length
+  await until(() => named(w, 'snapshot').length >= polls + 3)
+  assert.deepEqual(named(w, 'lead-chat').map((a) => a.slice(1)), [['app', '--json'], ['web', '--json']])
+  assert.equal(source.snapshot().threads['app~t1']?.kind, 'topic')
+  source.stop()
+  process.env.FLAGSHIP_READONLY = '1'
+  try {
+    const r = world()
+    const ro = open(r)
+    await ro.start(() => {})
+    assert.equal(named(r, 'lead-chat').length, 0)
+    ro.stop()
+  } finally {
+    delete process.env.FLAGSHIP_READONLY
+  }
+})
