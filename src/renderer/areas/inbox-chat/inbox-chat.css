@@ -82,15 +82,15 @@
 .ic-lead__mark { display: flex; justify-content: center; padding-top: 2px; }
 .ic-lead__head { display: flex; gap: 7px; align-items: center; }
 .ic-lead__head--group { gap: 6px; align-items: baseline; }
-.ic-lead__p { margin: 2px 0 0; font-size: var(--fs-prose); line-height: 1.55; }
-.ic-lead__plain { margin-top: 2px; font-size: var(--fs-prose); }
+.ic-lead__p { margin: 2px 0 0; font-size: var(--fs-chat); line-height: 1.55; }
+.ic-lead__plain { margin-top: 2px; font-size: var(--fs-chat); }
 .ic-mini { margin-top: 6px; border-radius: var(--r-10); box-shadow: var(--shadow-ring-inset); background: var(--surface); padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; max-width: 440px; text-decoration: none; color: var(--ink); }
 .ic-mini:hover { color: var(--ink); }
 .ic-lead__p + .ic-mini { margin-top: 8px; }
 .ic-mini__key { color: var(--text-3); font-size: var(--fs-small); }
 .ic-mini__state { color: var(--text-2); font-size: var(--fs-meta); }
 .ic-qblock { margin-top: 6px; border-radius: var(--r-12); background: var(--blue-tint); padding: 12px 14px; max-width: 540px; }
-.ic-qblock p { margin: 0 0 10px; font-size: var(--fs-prose); line-height: 1.55; }
+.ic-qblock p { margin: 0 0 10px; font-size: var(--fs-chat); line-height: 1.55; }
 .ic-qblock p:last-child { margin-bottom: 0; }
 .ic-qblock__actions { display: flex; gap: 8px; }
 
@@ -108,7 +108,7 @@
 .ic-att__tfoot { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: var(--fs-meta); }
 
 .ic-composer { width: min(780px, calc(100% - 56px)); margin: 0 auto 18px; border-radius: var(--r-14); box-shadow: var(--shadow-ring-inset), var(--shadow-chip); background: var(--surface); padding: 10px 10px 10px 16px; flex: none; }
-.ic-composer__input { display: block; width: 100%; min-height: 34px; max-height: 120px; border: 0; outline: none; resize: none; font: var(--fs-prose) var(--font); line-height: 1.45; color: var(--ink); background: transparent; padding: 7px 0; field-sizing: content; }
+.ic-composer__input { display: block; width: 100%; min-height: 34px; max-height: 120px; border: 0; outline: none; resize: none; font: var(--fs-chat) var(--font); line-height: 1.45; color: var(--ink); background: transparent; padding: 7px 0; field-sizing: content; }
 .ic-composer__input::placeholder, .ic-ginput::placeholder { color: var(--text-3); }
 .ic-composer__bar { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: var(--fs-meta); }
 .ic-sendhint { border: 0; background: none; padding: 0; color: var(--text-2); font: var(--fs-meta) var(--font); }
@@ -120,7 +120,7 @@
 .ic-chip__x { margin-left: 4px; color: var(--text-3); border: 0; background: none; padding: 0; font: inherit; }
 .ic-gcomposer { position: relative; width: 100%; max-width: 836px; margin: 0 auto; padding: 0 28px 18px; flex: none; }
 .ic-grow { display: flex; align-items: center; gap: 8px; min-height: 52px; border-radius: var(--r-12); background: var(--surface); box-shadow: var(--shadow-ring-inset); padding: 0 8px 0 14px; }
-.ic-ginput { flex: 1; min-width: 0; border: 0; outline: none; resize: none; background: transparent; font: var(--fs-prose) var(--font); line-height: 1.45; color: var(--ink); padding: 0; field-sizing: content; max-height: 120px; }
+.ic-ginput { flex: 1; min-width: 0; border: 0; outline: none; resize: none; background: transparent; font: var(--fs-chat) var(--font); line-height: 1.45; color: var(--ink); padding: 0; field-sizing: content; max-height: 120px; }
 .ic-gsend { width: 32px; height: 32px; flex: none; border: 0; border-radius: var(--r-8); background: var(--ink); color: var(--on-ink); display: flex; align-items: center; justify-content: center; }
 .ic-mlist { position: absolute; left: 22px; bottom: 82px; width: 260px; padding: 4px; background: var(--surface); border-radius: var(--r-10); box-shadow: var(--shadow-menu); z-index: 3; }
 .ic-mopt { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: 6px; }
@@ -186,4 +186,4 @@
 .ic-gsend--round { border-radius: 50%; }
 .ic-composer:focus-within { box-shadow: var(--shadow-ring-inset), 0 0 0 1px var(--line-strong), var(--shadow-chip); }
 .ic-leadmark { display: inline-flex; width: 15px; flex: none; }
-.ic-lead__md { margin-top: 2px; font-size: var(--fs-prose); line-height: 1.55; }
+.ic-lead__md { margin-top: 2px; font-size: var(--fs-chat); line-height: 1.55; }

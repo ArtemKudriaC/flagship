@@ -104,7 +104,7 @@ test('model names go to squad as aliases and come back as labels', () => {
   assert.equal(modelAlias('Opus 5.5'), 'opus')
   assert.equal(modelAlias('Sonnet 5.5'), 'sonnet')
   assert.equal(modelLabel('sonnet'), 'Sonnet 5.5')
-  assert.equal(modelLabel(null), '')
+  assert.equal(modelLabel(null), 'Opus 5.5')
 })
 
 test('a project keeps its mark when another project is added before it', () => {

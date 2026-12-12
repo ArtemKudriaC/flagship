@@ -160,11 +160,11 @@
 
 .msg-owner { align-self: flex-end; max-width: 72%; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 .msg-time { color: var(--text-3); font-size: var(--fs-small); }
-.msg-bubble { padding: 8px 12px; border-radius: var(--r-bubble-owner); background: var(--line-soft); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg-bubble { font-size: var(--fs-chat); padding: 8px 12px; border-radius: var(--r-bubble-owner); background: var(--line-soft); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .msg-lead { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; max-width: 780px; }
 .msg-lead--plain { display: block; }
 .msg-head { display: flex; gap: 6px; align-items: baseline; }
-.msg-text { margin: 2px 0 0; font-size: var(--fs-prose); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg-text { margin: 2px 0 0; font-size: var(--fs-chat); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .msg-question { background: var(--blue-tint); border-radius: var(--r-12); padding: 10px 12px; }
 .mini { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 10px; border-radius: var(--r-10); box-shadow: var(--shadow-ring-inset); text-decoration: none; color: var(--ink); font-size: var(--fs-row); transition: background-color var(--t-hover); }
 .mini:hover { background: var(--fill); color: var(--ink); }
@@ -183,7 +183,7 @@
 
 .md > * { margin: 0 0 8px; }
 .md > *:last-child { margin-bottom: 0; }
-.md__h { font-size: var(--fs-base); font-weight: 600; color: var(--ink); line-height: 1.4; }
+.md__h { font-size: 1.05em; font-weight: 600; color: var(--ink); line-height: 1.4; }
 .md ul, .md ol { padding-left: 20px; }
 .md li { margin: 2px 0; }
 .md code { font-family: var(--mono); font-size: 0.92em; padding: 1px 4px; border-radius: 4px; background: var(--fill); overflow-wrap: anywhere; }
