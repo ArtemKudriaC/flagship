@@ -20,7 +20,9 @@ const loaded = (over: Partial<ChiefSettings> = {}): ChiefSettings => ({
   enabled: true, wakeMinutes: 30, memory: true, timeoutSeconds: 300, goals: 'old goals', notes: [...NOTES], canPickModel: false, ...over,
 })
 
-interface Squad { goals: string; notes: string[]; status: object }
+interface Squad { goals: string; notes: string[]; status: object; ids?: boolean; onRead?: () => void }
+
+const idOf = (t: string): string => Buffer.from(t).toString('hex').slice(-16).padStart(16, '0')
 
 const fakeSquad = (state: Squad) => (args: string[]): string => {
   const [chief, sub, ...rest] = args
@@ -33,8 +35,13 @@ const fakeSquad = (state: Squad) => (args: string[]): string => {
   }
   if (sub === 'memory') {
     if (rest[0] === '--forget') state.notes.splice(Number(rest[1]) - 1, 1)
-    else if (rest[0] === '--clear') state.notes = []
-    return JSON.stringify({ memory: state.notes })
+    else if (rest[0] === '--forget-id') {
+      const at = state.notes.findIndex((t) => idOf(t) === rest[1])
+      if (at < 0) throw new SourceError({ code: 'failed', message: `squad: chief: no memory note with id ${rest[1]}` })
+      state.notes.splice(at, 1)
+    } else if (rest[0] === '--clear') state.notes = []
+    state.onRead?.()
+    return JSON.stringify(state.ids ? { memory: state.notes, notes: state.notes.map((t) => ({ id: idOf(t), text: t })) } : { memory: state.notes })
   }
   return '{}'
 }
@@ -144,6 +151,45 @@ test('chief.forget refuses a stale number: the text at n changed, nothing is for
   assert.deepEqual(s.ctx.snap.settings.chief?.notes, squad.notes)
   await rejectsWith(s.run({ name: 'chief.forget', args: { n: 3, text: NOTES[2] } }), 'failed', /changed in the meantime/)
   assert.equal(argv(s).some((a) => a.includes('--forget')), false)
+})
+
+test('chief.forget uses the note id when squad gives ids, even when the lines moved', async () => {
+  const squad = state({ ids: true, notes: ['- 2026-12-04 t4 newer', ...NOTES] })
+  const s = stub(fakeSquad(squad))
+  s.ctx.snap.settings.chief = loaded()
+  await s.run({ name: 'chief.forget', args: { n: 2, text: NOTES[1] } })
+  assert.deepEqual(argv(s)[1], ['chief', 'memory', '--forget-id', idOf(NOTES[1])])
+  assert.deepEqual(squad.notes, ['- 2026-12-04 t4 newer', NOTES[0], NOTES[2]])
+  assert.deepEqual(s.ctx.snap.settings.chief?.notes, squad.notes)
+})
+
+test('chief.forget by id: a note written between the read and the forget does not move the target', async () => {
+  const squad = state({ ids: true })
+  let reads = 0
+  squad.onRead = () => {
+    if (++reads === 1) squad.notes.unshift('- 2026-12-05 t5 written meanwhile')
+  }
+  const s = stub(fakeSquad(squad))
+  s.ctx.snap.settings.chief = loaded()
+  await s.run({ name: 'chief.forget', args: { n: 2, text: NOTES[1] } })
+  assert.deepEqual(squad.notes, ['- 2026-12-05 t5 written meanwhile', NOTES[0], NOTES[2]])
+})
+
+test('chief.forget by id: a note that is gone refreshes the list and forgets nothing', async () => {
+  const squad = state({ ids: true, notes: [NOTES[0], NOTES[2]] })
+  const s = stub(fakeSquad(squad))
+  s.ctx.snap.settings.chief = loaded()
+  await rejectsWith(s.run({ name: 'chief.forget', args: { n: 2, text: NOTES[1] } }), 'failed', /changed in the meantime/)
+  assert.equal(argv(s).some((a) => a.includes('--forget-id') || a.includes('--forget')), false)
+  const gone = state({ ids: true })
+  let reads = 0
+  gone.onRead = () => {
+    if (++reads === 1) gone.notes.splice(1, 1)
+  }
+  const t = stub(fakeSquad(gone))
+  t.ctx.snap.settings.chief = loaded()
+  await rejectsWith(t.run({ name: 'chief.forget', args: { n: 2, text: NOTES[1] } }), 'failed', /changed in the meantime/)
+  assert.deepEqual(t.ctx.snap.settings.chief?.notes, [NOTES[0], NOTES[2]])
 })
 
 test('chief.forget takes a whole number from 1', async () => {

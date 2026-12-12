@@ -33,10 +33,21 @@ async function readGoals(c: RealCtx): Promise<string> {
   return typeof goals === 'string' ? goals : ''
 }
 
-async function readNotes(c: RealCtx): Promise<string[]> {
-  const memory = parse(await c.squad(['chief', 'memory', '--json']), 'memory').memory
-  return Array.isArray(memory) ? memory.filter((l): l is string => typeof l === 'string') : []
+const NO_NOTE = /no memory note with id/
+
+interface Memory {
+  notes: string[]
+  ids: { id: string; text: string }[] | null
 }
+
+async function readMemory(c: RealCtx): Promise<Memory> {
+  const m = parse(await c.squad(['chief', 'memory', '--json']), 'memory')
+  const notes = Array.isArray(m.memory) ? m.memory.filter((l): l is string => typeof l === 'string') : []
+  const ids = Array.isArray(m.notes) ? m.notes.filter((x): x is { id: string; text: string } => Boolean(x) && typeof x.id === 'string' && typeof x.text === 'string') : null
+  return { notes, ids }
+}
+
+const readNotes = async (c: RealCtx): Promise<string[]> => (await readMemory(c)).notes
 
 async function readAll(c: RealCtx): Promise<ChiefSettings> {
   const status = parse(await c.squad(['chief', 'status', '--json']), 'status')
@@ -102,12 +113,19 @@ const forget: SquadHandler = ({ n, text }, ctx) =>
     const c = ctx as RealCtx
     if (!Number.isInteger(n) || n < 1) fail('invalid-command', 'The note number is a whole number from 1')
     const now = await current(c)
-    const notes = await readNotes(c)
-    if (notes[n - 1] !== text) {
+    const { notes, ids } = await readMemory(c)
+    const id = ids?.find((x) => x.text === text)?.id
+    if (ids ? !id : notes[n - 1] !== text) {
       publish(c, { ...now, notes })
       fail('failed', STALE_TEXT)
     }
-    await owner(c, ['chief', 'memory', '--forget', String(n)])
+    try {
+      await owner(c, ['chief', 'memory', ...(id ? ['--forget-id', id] : ['--forget', String(n)])])
+    } catch (e) {
+      if (!(e instanceof SourceError) || !NO_NOTE.test(e.error.message)) throw e
+      publish(c, { ...now, notes: await readNotes(c) })
+      fail('failed', STALE_TEXT)
+    }
     publish(c, { ...now, notes: await readNotes(c) })
   })
 
