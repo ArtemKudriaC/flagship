@@ -154,6 +154,31 @@ const MessageRow = memo(function MessageRow({ m, variant, thread }: { m: Message
   )
 })
 
+function OpenAsks({ project, pad }: { project: string; pad: { x: number; y: number } }) {
+  const all = useStore((s) => s.snap.asks)
+  const asks = useMemo(() => Object.values(all).filter((a) => a.project === project && a.status === 'open' && a.kind === 'question' && a.options.length > 0 && !a.id.startsWith('thread:')).sort((a, b) => a.createdAt.localeCompare(b.createdAt)), [all, project])
+  if (!asks.length) return null
+  return (
+    <>
+      {asks.map((a) => {
+        const pick = a.options.find((o) => o === a.default) ?? a.options.find((o) => !!a.default && o.startsWith(a.default))
+        return (
+          <div key={a.id} className="ic-ask" style={{ margin: `0 ${pad.x}px ${pad.y}px` }} data-testid={`chat-ask-${a.id}`}>
+            <div className="ic-ask__q">{a.title}</div>
+            <div className="ic-ask__opts">
+              {a.options.map((o, i) => (
+                <Button key={o} size="s" variant={o === pick ? 'primary' : 'ghost'} onClick={() => void dispatch('ask.answer', { id: a.id, text: o }, () => [set(['asks', a.id, 'status'], 'answered')])} data-testid={`chat-ask-${a.id}-${i}`}>
+                  {o}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
 function ThreadAnswer({ project, list, variant, pad }: { project: string; list: MessageX[]; variant: Variant; pad: { x: number; y: number } }) {
   const lead = useStore((s) => s.snap.leads[project])
   const mark = useStore((s) => s.snap.projects[project]?.mark)
@@ -181,7 +206,12 @@ export function MessageList({ thread, variant }: { thread: Thread; variant: Vari
   })
   const count = list.length
   const who = useMemo(() => responders(thread, list), [thread, list])
-  const tail = who.map((p) => <ThreadAnswer key={p} project={p} list={list} variant={variant} pad={{ x: padX, y: padY }} />)
+  const tail = (
+    <>
+      {thread.kind === 'lead' && thread.project && <OpenAsks project={thread.project} pad={{ x: padX, y: padY }} />}
+      {who.map((p) => <ThreadAnswer key={p} project={p} list={list} variant={variant} pad={{ x: padX, y: padY }} />)}
+    </>
+  )
   return (
     <ChatScroller
       count={count}

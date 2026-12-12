@@ -9,12 +9,14 @@ export interface Repo {
   forge: 'github' | 'gitlab'
 }
 
+export const hostOf = (url: string): string => url.match(/^(?:[a-z+]+:\/\/)?(?:[^@/]+@)?([^/:]+)[:/]/i)?.[1] ?? ''
+
 export async function resolveRepo(project: string, projectPath: string, workspace: string): Promise<Repo | null> {
   const dir = projectPath && fs.existsSync(projectPath) ? projectPath : path.join(workspace, project)
   if (!fs.existsSync(dir)) return null
   try {
     const url = (await run('git', ['-C', dir, 'remote', 'get-url', 'origin'], { timeout: 5000 })).trim()
-    const host = url.match(/(?:@|\/\/)([^/:]+)[:/]/)?.[1] ?? ''
+    const host = hostOf(url)
     if (host === 'github.com') return { project, dir, forge: 'github' }
     if (/gitlab/.test(host)) return { project, dir, forge: 'gitlab' }
   } catch {
