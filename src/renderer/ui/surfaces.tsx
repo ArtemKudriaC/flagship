@@ -25,11 +25,16 @@ export function Row({ children, style, className, testid }: { children: ReactNod
   )
 }
 
+export const shortRef = (s: string): string => {
+  const m = s.match(/^https?:\/\/.*\/(merge_requests|pull)\/(\d+)/)
+  return m ? (m[1] === 'pull' ? `PR #${m[2]}` : `MR !${m[2]}`) : s
+}
+
 export function CardKey({ card }: { card: Pick<Card, 'key' | 'jira'> }) {
   return (
     <span className="ckey" title={card.key}>
       {card.jira && <JiraMark />}
-      <span className="ckey__text">{card.key}</span>
+      <span className="ckey__text">{shortRef(card.key)}</span>
     </span>
   )
 }

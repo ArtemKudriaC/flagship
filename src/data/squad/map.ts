@@ -424,7 +424,8 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
         ],
         activity: activityOf(events),
       }
-      if (fields.jira) {
+      if (fields.jira && /^https?:\/\//.test(String(fields.jira))) card.mr = String(fields.jira)
+      else if (fields.jira) {
         card.jira = String(fields.jira)
         card.source = 'Jira'
       }
