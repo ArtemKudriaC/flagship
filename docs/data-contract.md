@@ -72,6 +72,9 @@ local `squad` and needs no transport of its own.
   thread whose snapshot row changed, 24 threads a round, newest first, the rest on the next polls. A squad without these
   commands leaves them empty, and the app never calls `inbox` there (without `--json` support it would mark tells read).
   Archived project names stay empty; sending still works. `projects[].path` and `leads[].tests` stay empty.
+- Lead chat: the source asks `lead-chat <p> --json` (returns `{project, thread, created}`) once per project, local or
+  remote, never in read-only mode, and that thread is the lead chat. Fallbacks: `lead_thread` on the snapshot row, then the
+  oldest unresolved non-card thread. A thread event carrying `tell: <inbox file>` replaces that tell in the chat.
 - Offline: an unreachable read keeps the last good snapshot and sets `settings.remote.offline`; the next successful read clears
   it. The Projects screens show it with the existing banner. If the server is unreachable at start, the saved
   `last-snapshot.json` is the first snapshot, marked offline.

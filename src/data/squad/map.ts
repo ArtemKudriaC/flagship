@@ -38,6 +38,7 @@ export interface Input {
   cardEvents: Map<string, RawEvent[]>
   threadEvents: Map<string, RawEvent[]>
   tellLines: Map<string, { id: string; ts: string; text: string }[]>
+  leadChats?: Map<string, string | null>
   channels: Map<string, { responder: string | null; members: string[] }>
   models: Map<string, Raw>
   configs: Map<string, Raw>
@@ -458,7 +459,7 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
     if (s.projects[id].archived) continue
     const rows: Raw[] = ((rowOf.get(id)?.threads ?? rowOf.get(id)?.status?.threads ?? []) as Raw[]).filter((t) => !t.card).sort((a, b) => String(a.created).localeCompare(String(b.created)) || String(a.id ?? a.thread).localeCompare(String(b.id ?? b.thread)))
     const idOf = (t: Raw) => String(t.id ?? t.thread)
-    const named = String(rowOf.get(id)?.lead_thread ?? rowOf.get(id)?.status?.lead_thread ?? '')
+    const named = String(input.leadChats?.get(id) ?? rowOf.get(id)?.lead_thread ?? rowOf.get(id)?.status?.lead_thread ?? '')
     const lead = (named && rows.find((t) => idOf(t) === named)) || rows.find((t) => !t.resolved)
     refs.leadThreads.set(id, lead ? idOf(lead) : null)
     const leadEvents = input.threadEvents.get(`${id}/${lead ? idOf(lead) : ''}`) ?? []
