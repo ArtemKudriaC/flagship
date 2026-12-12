@@ -54,7 +54,7 @@ test.afterAll(async () => {
 
 const open = async (route: string) => {
   await page.evaluate((r) => { location.hash = r }, route)
-  await page.waitForSelector('[data-testid="message-list"], [data-testid="lead-log"]')
+  await page.waitForSelector('[data-testid="message-list"], [data-testid="lead-log"], [data-testid="chief-log"]')
 }
 
 const wheelUp = async (list: Locator, by: number) => {
@@ -172,7 +172,7 @@ test('the lead chat on the Projects screen has the button and the row too', asyn
   await open('#/projects/ai-core')
   const log = page.locator('[data-testid="lead-log"]')
   const jump = page.locator('[data-testid="lead-panel"] [data-testid="jump-to-latest"]')
-  await expect(page.locator('[data-testid="lead-panel"] [data-testid="msg-m60"]')).toBeVisible()
+  await expect(page.locator('[data-testid="lead-panel"]').getByText('The retry limit stays at 2.')).toBeVisible()
   await expect(jump).toBeHidden()
   await wheelUp(log, 20000)
   await expect(jump).toBeVisible()
@@ -201,4 +201,37 @@ test('a chat left open stays read when new messages arrive in it', async () => {
   await bump(2)
   await expect(badge).toHaveText('2')
   await expect(badge).toHaveCount(0, { timeout: 6000 })
+})
+
+test('a Chief history of weeks renders only the rows on screen and opens at the newest', async () => {
+  await page.evaluate(() => {
+    const store = (window as any).__flagship.store
+    const s = store.getState()
+    const messages: Record<string, unknown> = {}
+    const start = Date.parse('2026-11-01T08:00:00Z')
+    for (let i = 1; i <= 3000; i++) {
+      const id = `w${i}`
+      messages[id] = { id, n: i, ts: new Date(start + i * 60000).toISOString(), author: i % 2 ? 'owner' : 'chief', text: `Week line ${i}`, steps: [], actions: [] }
+    }
+    store.setState({ snap: { ...s.snap, chief: { ...s.snap.chief, weeks: { id: 'weeks', title: 'weeks', updatedAt: '2026-12-31T00:00:00Z', messages } } } })
+  })
+  await open('#/chief')
+  await expect(page.locator('[data-testid="chief-msg-w3000"]')).toBeVisible()
+  const rows = await page.locator('[data-testid="chief-log"] [data-testid^="chief-msg-"]').count()
+  expect(rows).toBeLessThan(80)
+})
+
+test('the lead chat on the Projects screen renders only the rows on screen for a long history', async () => {
+  await page.evaluate(() => {
+    const store = (window as any).__flagship.store
+    const s = store.getState()
+    const messages: Record<string, unknown> = {}
+    const start = Date.parse('2026-11-01T08:00:00Z')
+    for (let i = 1; i <= 3000; i++) messages[`p${i}`] = { id: `p${i}`, n: i, ts: new Date(start + i * 60000).toISOString(), author: i % 2 ? 'owner' : 'lead:ai-core', text: `Panel line ${i}`, attachments: [], cards: [] }
+    store.setState({ snap: { ...s.snap, messages: { ...s.snap.messages, 'lead-ai-core': messages } } })
+  })
+  await open('#/projects/ai-core')
+  const log = page.locator('[data-testid="lead-log"]')
+  await expect(log.getByText('Panel line 3000')).toBeVisible()
+  expect(await log.getByText(/^Panel line \d+$/).count()).toBeLessThan(80)
 })

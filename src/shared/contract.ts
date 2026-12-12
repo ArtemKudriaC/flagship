@@ -482,3 +482,5 @@ export function toLive(raw: unknown): LeadLive {
   const steps = Array.isArray(r.steps) ? r.steps.slice(-50).map((x) => ({ ts: String((x as Record<string, unknown>)?.ts ?? ''), text: String((x as Record<string, unknown>)?.text ?? '') })).filter((x) => x.text) : []
   return { steps, text: String(r.text ?? '').slice(0, 8000), done: r.done !== false, turn: r.turn == null ? undefined : String(r.turn) }
 }
+
+export const liveSteps = (steps: LeadLive['steps']): LeadLive['steps'] => steps.filter((st, i) => st.text !== steps[i - 1]?.text).slice(-3)
