@@ -258,7 +258,7 @@ function mapReview(r: Raw, queueItem: Raw | undefined): ReviewData {
   const comments: Raw[] = r.comments ?? []
   const ci = queueItem?.ci?.status
   return {
-    reviewer: String(comments[0]?.author ?? 'reviewer'),
+    reviewer: String(comments[0]?.author ?? ''),
     round: Number(r.rounds ?? 0),
     maxRounds: Number(r.max_rounds ?? 0),
     mr: {

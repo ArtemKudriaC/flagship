@@ -1,10 +1,10 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { Fragment, memo, useMemo, useRef, type ReactNode } from 'react'
+import { memo, useMemo, useRef, type ReactNode } from 'react'
 import type { Card, Thread } from '../../../shared/contract'
 import { authorProject, leadAuthor, type MessageX } from '../../../shared/contract-inbox'
 import { href, useRoute } from '../../router'
 import { dispatch, set, useStore } from '../../store'
-import { Answering, Button, ChatScroller, JiraMark, Markdown } from '../../ui'
+import { Answering, Button, ChatScroller, JiraMark, Markdown, withMentions } from '../../ui'
 import { isMarkdown } from '../../ui/mdparse'
 import { hhmm } from '../../ui/util'
 import { AttachmentView, eyeFor, LeadMark } from './parts'
@@ -79,15 +79,6 @@ function QuestionBlock({ m }: { m: MessageX }) {
   )
 }
 
-function Mentions({ text }: { text: string }) {
-  const parts = text.split(/(@all\b|@[\w-]+ lead\b)/)
-  return (
-    <>
-      {parts.map((p, i) => (i % 2 ? <span key={i} className="ic-mention">{p}</span> : <Fragment key={i}>{p}</Fragment>))}
-    </>
-  )
-}
-
 const MessageRow = memo(function MessageRow({ m, variant, thread }: { m: MessageX; variant: Variant; thread: Thread }) {
   const project = authorProject(m.author)
   const mark = useStore((s) => (project ? s.snap.projects[project]?.mark : undefined))
@@ -98,7 +89,7 @@ const MessageRow = memo(function MessageRow({ m, variant, thread }: { m: Message
         {m.attachments.map((a) => (
           <AttachmentView key={a.id} a={a} thread={thread.id} />
         ))}
-        {m.text && <div className="msg-bubble">{variant === 'group' ? <Mentions text={m.text} /> : m.text}</div>}
+        {m.text && <div className="msg-bubble">{withMentions(m.text)}</div>}
       </div>
     )
   }
@@ -114,7 +105,7 @@ const MessageRow = memo(function MessageRow({ m, variant, thread }: { m: Message
             <b>{name}</b>
             <span className="msg-time">{hhmm(m.ts)}</span>
           </div>
-          {isMarkdown(m.text) ? <Markdown text={m.text} className="ic-lead__md" /> : <div className="ic-lead__plain">{m.text}</div>}
+          {isMarkdown(m.text) ? <Markdown text={m.text} className="ic-lead__md" /> : <div className="ic-lead__plain">{withMentions(m.text)}</div>}
         </div>
       </div>
     )
@@ -136,7 +127,7 @@ const MessageRow = memo(function MessageRow({ m, variant, thread }: { m: Message
               <Markdown text={m.text} className="ic-lead__md" />
             ) : (
               paragraphs.map((p, i) => (
-                <p key={i} className="ic-lead__p">{p}</p>
+                <p key={i} className="ic-lead__p">{withMentions(p)}</p>
               ))
             )}
             {m.cards.map((k) => (

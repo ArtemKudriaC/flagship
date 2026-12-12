@@ -100,3 +100,22 @@ test('a merge request with a web address has a link that opens it', async () => 
   expect(await link.getAttribute('href')).toBe('https://forge.example.test/ai-core/263')
   expect(await link.getAttribute('target')).toBe('_blank')
 })
+
+test('a merge request with no screenshots, reviewer or rounds shows no placeholders', async () => {
+  await go('#/cards')
+  await page.waitForFunction(() => Object.keys((window as any).__flagship.store.getState().snap.cards).length > 0)
+  const key: string = await page.evaluate(() => {
+    const store = (window as any).__flagship.store
+    const s = store.getState()
+    const c = Object.values(s.snap.cards)[0] as any
+    const review = { reviewer: '', round: 0, maxRounds: 0, comments: [], mr: { id: '16', url: 'https://gitlab.com/g/r/-/merge_requests/16', ci: 'passed', description: 'Adds the cover.' } }
+    store.setState({ snap: { ...s.snap, cards: { ...s.snap.cards, [c.key]: { ...c, state: 'review', review } } } })
+    return c.key
+  })
+  await go(`#/cards?o=card:${encodeURIComponent(key)}`)
+  await expect(page.locator('[data-testid="card-mr-panel"]')).toBeVisible()
+  await expect(page.locator('[data-testid="shot-before"]')).toHaveCount(0)
+  await expect(page.locator('[data-testid="card-mr-panel"]')).not.toContainText('Reviewer')
+  await expect(page.locator('.cards-rounds')).toHaveCount(0)
+  await page.screenshot({ path: path.join(repo, 'out', 'chat-feedback', 'mr-no-placeholders.png') })
+})

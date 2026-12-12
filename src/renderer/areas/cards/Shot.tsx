@@ -5,7 +5,10 @@ import { Modal } from '../../ui'
 const BARS_BEFORE = [[18, 62, 30], [40, 48, 44], [62, 70, 22], [84, 40, 52], [106, 54, 38], [128, 66, 26], [150, 44, 48], [172, 58, 34]]
 const BARS_AFTER = [[18, 40, 52, 'var(--faint)'], [40, 52, 40, 'var(--faint)'], [62, 64, 28, 'var(--ink)']]
 
+export const hasShot = (id?: string): boolean => !!id && (/^https?:\/\//.test(id) || id === 'retry-chart-before' || id === 'retry-chart-after')
+
 export function Shot({ id, label }: { id: string; label: string }) {
+  if (/^https?:\/\//.test(id)) return <img src={id} alt={`${label} screenshot`} style={{ display: 'block', width: '100%', borderRadius: 6 }} />
   const known = id === 'retry-chart-before' || id === 'retry-chart-after'
   const before = id === 'retry-chart-before'
   return (
