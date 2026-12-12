@@ -458,10 +458,13 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
     if (s.projects[id].archived) continue
     const rows: Raw[] = ((rowOf.get(id)?.threads ?? rowOf.get(id)?.status?.threads ?? []) as Raw[]).filter((t) => !t.card).sort((a, b) => String(a.created).localeCompare(String(b.created)) || String(a.id ?? a.thread).localeCompare(String(b.id ?? b.thread)))
     const idOf = (t: Raw) => String(t.id ?? t.thread)
-    const lead = rows.find((t) => !t.resolved)
+    const named = String(rowOf.get(id)?.lead_thread ?? rowOf.get(id)?.status?.lead_thread ?? '')
+    const lead = (named && rows.find((t) => idOf(t) === named)) || rows.find((t) => !t.resolved)
     refs.leadThreads.set(id, lead ? idOf(lead) : null)
-    const posted = new Set((input.threadEvents.get(`${id}/${lead ? idOf(lead) : ''}`) ?? []).filter((e) => e.type === 'message' && humanAuthor(e.actor, id) === 'owner').map((e) => String(e.text ?? '').trim()))
-    const tells = (input.tellLines.get(id) ?? []).filter((t) => !posted.has(t.text)).map((t): MessageX => ({ id: `tell:${t.id}`, n: 0, ts: t.ts, author: 'owner', text: t.text, attachments: [], cards: [] }))
+    const leadEvents = input.threadEvents.get(`${id}/${lead ? idOf(lead) : ''}`) ?? []
+    const posted = new Set(leadEvents.filter((e) => e.type === 'message' && humanAuthor(e.actor, id) === 'owner').map((e) => String(e.text ?? '').trim()))
+    const told = new Set(leadEvents.map((e) => String(e.tell ?? '')).filter(Boolean))
+    const tells = (input.tellLines.get(id) ?? []).filter((t) => !posted.has(t.text) && !told.has(t.id)).map((t): MessageX => ({ id: `tell:${t.id}`, n: 0, ts: t.ts, author: 'owner', text: t.text, attachments: [], cards: [] }))
     const leadMsgs = lead ? mapMessages(input.threadEvents.get(`${id}/${idOf(lead)}`) ?? [], id, root, keysOf(id)) : []
     const merged = [...leadMsgs, ...tells].sort((a, b) => a.ts.localeCompare(b.ts)).map((m, i) => ({ ...m, n: i + 1 }))
     const leadId = `lead-${id}`

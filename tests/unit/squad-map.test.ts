@@ -121,3 +121,14 @@ test('a project keeps its mark when another project is added before it', () => {
   assert.deepEqual(b.snap.projects.web.mark, before)
   assert.notDeepEqual(b.snap.projects.aaa.mark, before)
 })
+
+test('a lead_thread squad names is the lead chat, and a tell squad already put there shows once', () => {
+  const inp = input()
+  const rows = (inp.snapshot as unknown as { projects: { project: string; lead_thread?: string }[] }).projects
+  rows.find((r) => r.project === 'app')!.lead_thread = 't2'
+  inp.threadEvents.set('app/t2', [{ n: 1, ts: '2026-12-10T09:30:00Z', actor: 'owner', type: 'message', thread: 't2', text: 'keep going now', tell: '20261211T100000-1.md' }])
+  const { snap: s, refs: r } = buildSnapshot(inp, '/root')
+  assert.equal(r.leadThreads.get('app'), 't2')
+  assert.equal(s.threads['app~t1'].kind, 'topic')
+  assert.deepEqual(Object.values(s.messages['lead-app']).map((m) => m.text), ['keep going now'])
+})
