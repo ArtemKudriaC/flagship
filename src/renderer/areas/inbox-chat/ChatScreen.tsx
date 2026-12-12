@@ -113,14 +113,15 @@ function ThreadView({ thread }: { thread: Thread }) {
   const group = thread.kind === 'group'
   const readFor = useRef<string | null>(null)
   useEffect(() => {
-    if (thread.unread <= 0 || readFor.current === thread.id) return
+    const mark = `${thread.id}@${thread.updatedAt}`
+    if (thread.unread <= 0 || readFor.current === mark) return
     const timer = setTimeout(() => {
-      readFor.current = thread.id
+      readFor.current = mark
       useStore.setState((s) => ({ snap: applyOps(s.snap, [set(['threads', thread.id, 'unread'], 0)]) }))
       void send({ name: 'thread.read', args: { id: thread.id } })
     }, 2500)
     return () => clearTimeout(timer)
-  }, [thread.id, thread.unread])
+  }, [thread.id, thread.unread, thread.updatedAt])
 
   const post = (text: string, files: AttachmentX[]) => {
     const pid = `pending-${Date.now()}`

@@ -48,7 +48,7 @@ function Draft({ conv, msg }: { conv: string; msg: ChiefMessage }) {
   )
 }
 
-function ChiefLine({ conv, msg }: { conv: string; msg: ChiefMessage }) {
+export function ChiefLine({ conv, msg }: { conv: string; msg: ChiefMessage }) {
   if (msg.author === 'owner') {
     return (
       <div className="chief__owner" data-testid={`chief-msg-${msg.id}`}>
@@ -78,15 +78,26 @@ function ChiefLine({ conv, msg }: { conv: string; msg: ChiefMessage }) {
   )
 }
 
-export function ChiefDrawer() {
+export function newConversation(): string {
+  const id = `chief-${Date.now().toString(36)}`
+  const now = new Date().toISOString()
+  void dispatch('chief.new', { id }, () => [set(['chief', id], { id, title: 'New conversation', updatedAt: now, messages: {} })])
+  return id
+}
+
+export function useConversation() {
   const route = useRoute()
   const chief = useStore((s) => s.snap.chief)
-  const leads = useStore((s) => s.snap.leads)
   const conv = useMemo(() => {
     const given = route.query.c ? chief[route.query.c] : undefined
     return given ?? Object.values(chief).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
   }, [chief, route.query.c])
   const messages = useMemo(() => sortedMessages(conv?.messages), [conv])
+  return { route, chief, conv, messages }
+}
+
+export function ChiefComposer({ conv, preset }: { conv?: string; preset: Attachment[] }) {
+  const leads = useStore((s) => s.snap.leads)
   const models = useMemo(() => [...new Set(Object.values(leads).map((l) => l.model).filter(Boolean))], [leads])
   const [model, setModel] = useState<string | undefined>()
   const commonEffort = useMemo(() => {
@@ -97,16 +108,46 @@ export function ChiefDrawer() {
   const [picked, setEffort] = useState<string | undefined>()
   const effort = picked ?? commonEffort
   const canPick = useStore((s) => s.snap.settings.chief?.canPickModel === true)
+  return (
+    <Composer
+      key={`${conv}-${preset[0]?.name ?? ''}`}
+      placeholder="Ask the chief, or tell a lead"
+      testid="chief-composer"
+      micTone="ring"
+      initialAttachments={preset}
+      pills={canPick ? { model: model ?? models[0] ?? '', effort, models, onModel: setModel, onEffort: (v) => setEffort(v.toLowerCase()) } : undefined}
+      onSend={(text, files) => sendToChief(conv, text, canPick ? { model: model ?? models[0], effort, attachments: files } : { attachments: files })}
+    />
+  )
+}
+
+export function ChiefLog({ conv, messages, className }: { conv?: string; messages: ChiefMessage[]; className?: string }) {
+  return (
+    <ChatScroller
+      count={messages.length}
+      ownLast={messages[messages.length - 1]?.author === 'owner'}
+      resetKey={conv}
+      className={className}
+      contentClassName={className ? 'chief__log ic-col chief__log--wide' : 'chief__log'}
+      testid="chief-log"
+      tail={
+        messages.length > 0 && messages[messages.length - 1].author === 'owner' ? (
+          <div className="chief__thinking" data-testid="chief-thinking"><span className="chief__pending"><Spinner />Thinking</span></div>
+        ) : null
+      }
+    >
+      {messages.map((m) => (
+        <ChiefLine key={m.id} conv={conv!} msg={m} />
+      ))}
+    </ChatScroller>
+  )
+}
+
+export function ChiefDrawer() {
+  const { route, chief, conv, messages } = useConversation()
   const [history, setHistory] = useState(false)
   const close = () => setQuery({ o: null, c: null, att: null })
   const preset: Attachment[] = route.query.att ? [{ id: 'preset', name: route.query.att, kind: 'image', size: '1 KB' }] : []
-
-  const newConversation = () => {
-    const id = `chief-${Date.now().toString(36)}`
-    const now = new Date().toISOString()
-    void dispatch('chief.new', { id }, () => [set(['chief', id], { id, title: 'New conversation', updatedAt: now, messages: {} })])
-    setQuery({ c: id })
-  }
 
   return (
     <Drawer label="Chief" width={460} onClose={close}>
@@ -128,37 +169,11 @@ export function ChiefDrawer() {
             />
           )}
         </span>
-        <Button size="s" onClick={newConversation} data-testid="chief-new">New</Button>
+        <Button size="s" onClick={() => setQuery({ c: newConversation() })} data-testid="chief-new">New</Button>
         <a className="chief__x" href={href(route.path, { ...route.query, o: null, c: null, att: null })} aria-label="Close" data-testid="chief-close">✕</a>
       </header>
-      <ChatScroller
-        count={messages.length}
-        ownLast={messages[messages.length - 1]?.author === 'owner'}
-        resetKey={conv?.id}
-        contentClassName="chief__log"
-        testid="chief-log"
-        tail={
-          messages.length > 0 && messages[messages.length - 1].author === 'owner' ? (
-            <div className="chief__thinking" data-testid="chief-thinking"><span className="chief__pending"><Spinner />Thinking</span></div>
-          ) : null
-        }
-      >
-        {messages.map((m) => (
-          <ChiefLine key={m.id} conv={conv!.id} msg={m} />
-        ))}
-      </ChatScroller>
-      <Composer
-        key={`${conv?.id}-${route.query.att ?? ''}`}
-        placeholder="Ask the chief, or tell a lead"
-        testid="chief-composer"
-        micTone="ring"
-        initialAttachments={preset}
-        pills={canPick ? { model: model ?? models[0] ?? '', effort, models, onModel: setModel, onEffort: (v) => setEffort(v.toLowerCase()) } : undefined}
-        onSend={(text, files) => {
-          sendToChief(conv?.id, text, canPick ? { model: model ?? models[0], effort, attachments: files } : { attachments: files })
-          if (!conv) return
-        }}
-      />
+      <ChiefLog conv={conv?.id} messages={messages} />
+      <ChiefComposer conv={conv?.id} preset={preset} />
     </Drawer>
   )
 }

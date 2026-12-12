@@ -3,7 +3,7 @@ import type { BoardSpec } from '../types'
 const addProjectOpen = 'state:[aria-label="Add a project"]'
 
 const planControls = [
-  { testid: 'rail-chief', expect: 'overlay:chief' },
+  { testid: 'rail-chief', expect: 'route:/chief' },
   { testid: 'rail-machine', expect: 'overlay:machines' },
   { testid: 'rail-inbox', expect: 'route:/inbox' },
   { testid: 'rail-cards', expect: 'route:/cards' },
