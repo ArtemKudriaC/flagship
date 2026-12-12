@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { validateCommand, isErr, type Op, type Snapshot, type ToData, type ToRenderer, type VoiceModel } from '../shared/contract'
+import { IDLE_LIVE, validateCommand, isErr, type Op, type Snapshot, type ToData, type ToRenderer, type VoiceModel } from '../shared/contract'
 import { areas } from './areas'
 import { FakeSource } from './fake/FakeSource'
 import { readOnlyError } from './readonly'
@@ -98,6 +98,11 @@ async function handle(port: Port, m: ToData): Promise<void> {
     if (cmd.name === 'voice.transcribe') {
       const text = await transcribe(cmd.args.pcm, Number(cmd.args.rate), userData, source.snapshot().settings.voiceLanguage)
       return port.postMessage({ t: 'result', id: m.id, ok: true, data: { text } })
+    }
+    if (cmd.name === 'lead.live') {
+      const p = String(cmd.args.project)
+      const data = source instanceof SquadSource ? await source.liveTurn(p) : source instanceof FakeSource ? source.liveTurn(p) : IDLE_LIVE
+      return port.postMessage({ t: 'result', id: m.id, ok: true, data })
     }
     if (cmd.name === 'attachment.preview') {
       if (!(source instanceof SquadSource)) return port.postMessage({ t: 'result', id: m.id, ok: false, error: { code: 'not-found', message: 'no preview' } })

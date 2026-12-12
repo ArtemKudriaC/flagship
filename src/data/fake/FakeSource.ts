@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { emptySnapshot, type Command, type Op, type Snapshot } from '../../shared/contract'
+import { emptySnapshot, IDLE_LIVE, toLive, type Command, type LeadLive, type Op, type Snapshot } from '../../shared/contract'
 import { hideProjects, settingsProjects } from '../hidden'
 import { diff, mergePatch, writeOps } from '../snapshot'
 import { fail, SourceError, type DataArea, type FakeCtx, type FakeHandler, type FileRule, type Source } from '../source'
@@ -72,6 +72,15 @@ export class FakeSource implements Source {
       clearTimeout(this.timer)
       this.timer = setTimeout(() => this.drain(), 8)
     })
+  }
+
+  liveTurn(project: string): LeadLive {
+    if (!/^[\w.-]+$/.test(project)) return IDLE_LIVE
+    try {
+      return toLive(JSON.parse(fs.readFileSync(path.join(this.root, 'lead-live', `${project}.json`), 'utf8')))
+    } catch {
+      return IDLE_LIVE
+    }
   }
 
   snapshot(): Snapshot {

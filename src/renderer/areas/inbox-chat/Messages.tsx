@@ -159,7 +159,7 @@ function ThreadAnswer({ project, list, variant, pad }: { project: string; list: 
   const mark = useStore((s) => s.snap.projects[project]?.mark)
   const group = variant === 'group'
   const avatar = mark ? <LeadMark shape={mark.shape} size={group ? 28 : 30} fill={group ? 'var(--fill-avatar)' : mark.color} eye={group ? { w: 2, h: 9, gap: 4 } : eyeFor('dots', 30)} /> : null
-  return <Answering lead={lead} messages={list} author={leadAuthor(project)} name={leadName(project)} avatar={avatar} variant={variant} style={{ margin: `0 ${pad.x}px ${pad.y}px` }} />
+  return <Answering project={project} lead={lead} messages={list} author={leadAuthor(project)} name={leadName(project)} avatar={avatar} variant={variant} style={{ margin: `0 ${pad.x}px ${pad.y}px` }} />
 }
 
 export function MessageList({ thread, variant }: { thread: Thread; variant: Variant }) {

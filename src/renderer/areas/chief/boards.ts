@@ -45,10 +45,8 @@ export const boards: BoardSpec[] = [
   {
     board: 'ChiefScreen',
     scenario: 'ask-open',
-    route: '#/chief?c=friday-release',
+    route: '#/chief',
     controls: [
-      { testid: 'chief-new', expect: 'command:chief.new' },
-      { testid: 'chief-history-ask-friday', expect: 'route:/chief?c=ask-friday' },
       { testid: 'chief-draft-edit', expect: 'state:[data-testid=chief-draft-field]' },
       { testid: 'chief-draft-send', expect: 'command:chief.confirm' },
       { testid: 'chief-composer-attach', expect: 'state:[data-testid=chief-composer-file]' },

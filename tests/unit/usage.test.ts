@@ -67,10 +67,10 @@ test('rows match the board, the battery follows the week, a low window names its
   assert.equal(used.percentLeft, 90)
 })
 
-test('only the week window left still fills the battery', () => {
+test('an account with only the week window shows only that window and still fills the battery', () => {
   const l = buildLimits(parseUsage(answer({ five_hour: null, seven_day: win(78) })), new Date(2026, 11, 11))
   assert.equal(l.percentLeft, 22)
-  assert.deepEqual(l.windows.map((w) => [w.label, w.percentLeft, w.resets]), [['Claude Code, 5 hours', 100, ''], ['Claude Code, this week', 22, l.windows[1].resets]])
+  assert.deepEqual(l.windows.map((w) => [w.label, w.percentLeft, w.resets]), [['Claude Code, this week', 22, l.windows[0].resets]])
 })
 
 test('no answer builds the unknown state, never 100', () => {
@@ -172,4 +172,10 @@ test('the poller starts unknown, fills on the first answer, keeps the last good 
   assert.equal(reads, 2)
   assert.equal(seen.length, 2)
   stop()
+})
+
+test('the refill caption never repeats the word', async () => {
+  const { refillTime } = await import('../../src/renderer/areas/rest/format')
+  assert.equal(refillTime('Refills Wednesday 15:00'), 'Wednesday 15:00')
+  assert.equal(refillTime('refills at 16:40'), '16:40')
 })

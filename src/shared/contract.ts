@@ -350,6 +350,7 @@ export const COMMANDS = {
   'thread.setResponder': { id: 's', project: 's' },
   'attachment.open': { thread: 's', id: 's', save: 'b?' },
   'attachment.preview': { path: 's' },
+  'lead.live': { project: 's' },
   'secret.store': { id: 's' },
   'secret.useSaved': { id: 's' },
   'thread.rename': { id: 's', title: 's' },
@@ -472,3 +473,12 @@ export type ToRenderer =
   | { t: 'patch'; patch: Patch }
   | { t: 'result'; id: number; ok: true; data?: unknown }
   | { t: 'result'; id: number; ok: false; error: CommandError }
+
+export interface LeadLive { steps: { ts: string; text: string }[]; text: string; done: boolean; turn?: string }
+export const IDLE_LIVE: LeadLive = { steps: [], text: '', done: true }
+
+export function toLive(raw: unknown): LeadLive {
+  const r = (raw ?? {}) as Record<string, unknown>
+  const steps = Array.isArray(r.steps) ? r.steps.slice(-50).map((x) => ({ ts: String((x as Record<string, unknown>)?.ts ?? ''), text: String((x as Record<string, unknown>)?.text ?? '') })).filter((x) => x.text) : []
+  return { steps, text: String(r.text ?? '').slice(0, 8000), done: r.done !== false, turn: r.turn == null ? undefined : String(r.turn) }
+}

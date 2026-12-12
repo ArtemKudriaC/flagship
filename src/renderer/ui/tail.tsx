@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
-import type { Lead, Message } from '../../shared/contract'
+import { IDLE_LIVE, toLive, type Lead, type LeadLive, type Message } from '../../shared/contract'
+import { send } from '../store'
 import { answeringLine, answeringView, lastOwnerLine, leftToGiveUp, type AnsweringView } from './answering'
 import { Icon } from './icons'
 import { cx } from './util'
@@ -174,8 +175,9 @@ interface RowProps {
   style?: CSSProperties
 }
 
-export function AnsweringRow({ view, name, avatar, variant = 'chat', style }: RowProps) {
+export function AnsweringRow({ view, name, avatar, variant = 'chat', style, live = IDLE_LIVE }: RowProps & { live?: LeadLive }) {
   const line = answeringLine(view, name)
+  const showLive = !line && view.kind === 'working' && !live.done && (live.steps.length > 0 || !!live.text)
   return (
     <div className={cx('answer', `answer--${variant}`)} role="status" style={style} data-testid="answering-row" data-kind={view.kind}>
       {variant !== 'panel' && <span className="answer__mark">{avatar}</span>}
@@ -200,13 +202,23 @@ export function AnsweringRow({ view, name, avatar, variant = 'chat', style }: Ro
             )}
           </div>
         )}
-        {!line && view.kind === 'working' && view.now && <div className="answer__now" data-testid="answering-now">{view.now}</div>}
+        {showLive ? (
+          <div className="answer__live" data-testid="answering-live">
+            {live.steps.slice(-4).map((st, i) => (
+              <div key={`${st.ts}-${i}`} className="answer__step" data-testid="answering-step">{st.text}</div>
+            ))}
+            {live.text && <div className="answer__now answer__text" data-testid="answering-text">{live.text}</div>}
+          </div>
+        ) : (
+          !line && view.kind === 'working' && view.now && <div className="answer__now" data-testid="answering-now">{view.now}</div>
+        )}
       </div>
     </div>
   )
 }
 
 interface AnsweringProps {
+  project?: string
   lead: Pick<Lead, 'state' | 'now' | 'nowAt'> | undefined
   messages: readonly Line[]
   author: string
@@ -216,7 +228,32 @@ interface AnsweringProps {
   style?: CSSProperties
 }
 
-export function Answering({ lead, messages, author, name, avatar, variant, style }: AnsweringProps) {
+export function useLeadLive(project: string | undefined, on: boolean): LeadLive {
+  const [live, setLive] = useState<LeadLive>(IDLE_LIVE)
+  useEffect(() => {
+    if (!project || !on) {
+      setLive(IDLE_LIVE)
+      return
+    }
+    let stop = false
+    let timer: ReturnType<typeof setTimeout>
+    const tick = async () => {
+      const r = await send({ name: 'lead.live', args: { project } })
+      if (stop) return
+      setLive(r.ok ? toLive(r.data) : IDLE_LIVE)
+      timer = setTimeout(tick, 1500)
+    }
+    void tick()
+    return () => {
+      stop = true
+      clearTimeout(timer)
+    }
+  }, [project, on])
+  return live
+}
+
+export function Answering({ project, lead, messages, author, name, avatar, variant, style }: AnsweringProps) {
   const view = useAnswering(lead, messages, author)
-  return view ? <AnsweringRow view={view} name={name} avatar={avatar} variant={variant} style={style} /> : null
+  const live = useLeadLive(project, view?.kind === 'working')
+  return view ? <AnsweringRow view={view} name={name} avatar={avatar} variant={variant} style={style} live={live} /> : null
 }

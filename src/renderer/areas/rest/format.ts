@@ -7,4 +7,4 @@ export function day(iso?: string): string {
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`
 }
 
-export const refillTime = (refill: string): string => refill.replace(/^refills at\s+/i, '').trim()
+export const refillTime = (refill: string): string => refill.replace(/^refills(\s+at)?\s+/i, '').trim()

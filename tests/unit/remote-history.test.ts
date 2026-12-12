@@ -156,3 +156,16 @@ test('squad lead-chat is asked once per project and names the lead chat; read-on
     delete process.env.FLAGSHIP_READONLY
   }
 })
+
+test('lead.live asks squad lead-live for that project and falls back to idle on an old squad', async () => {
+  const w = world()
+  const base = w.exec
+  w.exec = async (file, args, opts) => (args[0] === 'lead-live' && args[1] === 'app' ? (w.calls.push(args), { stdout: JSON.stringify({ project: 'app', steps: [{ ts: 't', text: 'Running squad status' }], text: 'so far', done: false }), stderr: '' }) : base(file, args, opts))
+  const source = open(w)
+  await source.start(() => {})
+  assert.deepEqual(await source.liveTurn('app'), { steps: [{ ts: 't', text: 'Running squad status' }], text: 'so far', done: false, turn: undefined })
+  assert.deepEqual(named(w, 'lead-live').pop(), ['lead-live', 'app', '--json'])
+  assert.equal((await source.liveTurn('web')).done, true)
+  assert.equal((await source.liveTurn('../x')).done, true)
+  source.stop()
+})
