@@ -63,7 +63,7 @@ const EFFORTS: Effort[] = ['low', 'medium', 'high', 'xhigh', 'max']
 const RISKS: Risk[] = ['low', 'medium', 'high']
 
 export const modelLabel = (alias: unknown): string => {
-  if (typeof alias !== 'string' || !alias) return ''
+  if (typeof alias !== 'string' || !alias) return MODELS[0]
   return MODELS.find((m) => m.toLowerCase().startsWith(alias.toLowerCase())) ?? alias
 }
 

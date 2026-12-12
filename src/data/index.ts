@@ -37,7 +37,7 @@ const source: Source =
 
 let cached: Snapshot | null = null
 try {
-  if (cacheFile) cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'))
+  if (cacheFile) cached = { ...JSON.parse(fs.readFileSync(cacheFile, 'utf8')), mrs: {}, jira: {} }
 } catch {
   cached = null
 }

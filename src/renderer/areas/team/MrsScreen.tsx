@@ -49,11 +49,11 @@ function MrDetail({ mr }: { mr: TeamMr }) {
       <div className="tdetail__in">
         <div className="tcrumb">
           <ForgeIcon forge={mr.forge} />
-          {word(mr)}
+          <span>{word(mr)}</span>
           <span>·</span>
-          {mr.project}
+          <span>{mr.project}</span>
           <span>·</span>
-          {mr.author} wants to merge {mr.branch} into {mr.base}
+          <span className="tcrumb__what" title={`${mr.author} wants to merge ${mr.branch} into ${mr.base}`}>{mr.author} wants to merge {mr.branch} into {mr.base}</span>
           {mr.url && <a className="tlog tcrumb__open" href={mr.url} target="_blank" rel="noreferrer" data-testid="open-mr">Open in {forgeName}</a>}
         </div>
         <h2 className="ttitle">{mr.title}</h2>

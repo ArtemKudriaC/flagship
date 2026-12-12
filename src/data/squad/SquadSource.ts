@@ -117,7 +117,7 @@ export class SquadSource implements Source {
   private async lastGood(): Promise<Snapshot> {
     try {
       const saved = JSON.parse(fs.readFileSync(path.join(this.userData, 'last-snapshot.json'), 'utf8')) as Snapshot
-      return { ...saved, settings: { ...saved.settings, remote: this.view() } }
+      return { ...saved, mrs: {}, jira: {}, settings: { ...saved.settings, remote: this.view() } }
     } catch {
       return this.compose()
     }
