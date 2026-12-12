@@ -74,7 +74,7 @@
 .ic-archived__n { margin-left: auto; font-size: var(--fs-meta); }
 
 .ic-msgs { flex: 1; min-height: 0; }
-.ic-msgs--group { max-width: 944px; }
+.ic-col { width: 100%; max-width: 836px; margin: 0 auto; }
 .ic-vrow { position: absolute; top: 0; left: 0; width: 100%; display: flex; flex-direction: column; }
 .msg-owner--att { gap: 4px; }
 .ic-lead { display: grid; grid-template-columns: 30px 1fr; gap: 10px; max-width: 780px; }
@@ -118,7 +118,7 @@
 .ic-chip__thumb { width: 34px; height: 34px; border-radius: 6px; background: var(--fill); display: flex; align-items: center; justify-content: center; }
 .ic-chip__page { width: 18px; height: 22px; border-radius: 2px; background: var(--surface); box-shadow: 0 0 0 1px var(--fill-avatar); }
 .ic-chip__x { margin-left: 4px; color: var(--text-3); border: 0; background: none; padding: 0; font: inherit; }
-.ic-gcomposer { position: relative; padding: 0 22px 18px; flex: none; }
+.ic-gcomposer { position: relative; width: 100%; max-width: 836px; margin: 0 auto; padding: 0 28px 18px; flex: none; }
 .ic-grow { display: flex; align-items: center; gap: 8px; min-height: 52px; border-radius: var(--r-12); background: var(--surface); box-shadow: var(--shadow-ring-inset); padding: 0 8px 0 14px; }
 .ic-ginput { flex: 1; min-width: 0; border: 0; outline: none; resize: none; background: transparent; font: var(--fs-prose) var(--font); line-height: 1.45; color: var(--ink); padding: 0; field-sizing: content; max-height: 120px; }
 .ic-gsend { width: 32px; height: 32px; flex: none; border: 0; border-radius: var(--r-8); background: var(--ink); color: var(--on-ink); display: flex; align-items: center; justify-content: center; }

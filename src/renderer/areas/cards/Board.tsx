@@ -4,7 +4,7 @@ import type { Card, Project } from '../../../shared/contract'
 import { href } from '../../router'
 import { BoardCard, Menu } from '../../ui'
 import { contextActions } from './actions'
-import { boardCard, ownerLabel, type BoardColumn } from './model'
+import { waitReason, boardCard, ownerLabel, type BoardColumn } from './model'
 
 const VIRTUAL_FROM = 40
 
@@ -82,6 +82,7 @@ export function Board({ columns, projects, query, maxWorkers }: Props) {
       card={boardCard(c)}
       project={projects[c.project]}
       you={!!c.detail?.needsYou}
+      reason={waitReason(c)}
       href={href('/cards', { ...base, o: `card:${c.key}` })}
     />
     </div>

@@ -6,7 +6,7 @@ import { buildBoard } from '../../src/renderer/areas/cards/model'
 
 const card = (key: string, patch: Partial<Card>): Card => ({ key, project: 'app', title: key, state: 'queued', blocker: 'ready', risk: 'low', effort: 'medium', deps: [], sharedFiles: [], body: '', checks: [], activity: [], ...patch }) as Card
 
-test('the date filter hides old failed and held cards, but never one the owner is needed on', () => {
+test('the date filter hides old held cards, but never a failed one or one the owner is needed on: the counts include them', () => {
   const cards = {
     fresh: card('fresh', { state: 'done', doneAt: '2026-12-11T10:00:00Z' }),
     oldFail: card('oldFail', { state: 'failed', doneAt: '2026-11-20T10:00:00Z' }),
@@ -17,7 +17,7 @@ test('the date filter hides old failed and held cards, but never one the owner i
     queued: card('queued', {}),
   }
   const shown = buildBoard(cards, {}, { project: '', date: '7d', q: '', show: '', done: false } as never).flatMap((c) => c.cards.map((x) => x.key)).sort()
-  assert.deepEqual(shown, ['newFail', 'oldFailAsk', 'oldFailMr', 'queued'])
+  assert.deepEqual(shown, ['newFail', 'oldFail', 'oldFailAsk', 'oldFailMr', 'queued'])
 })
 
 test('settings.set accepts the remembered Jira filter', () => {
@@ -44,4 +44,14 @@ test('Waiting on me shows what Overview counts: waiting and failed cards, howeve
   assert.equal(countCards(cards).waiting, 2)
   const all = buildBoard(cards, {}, { project: '', q: '', date: '7d', done: false } as never)
   assert.deepEqual(all.find((c) => c.id === 'waiting')!.cards.map((c) => c.key), ['a'])
+})
+
+test('a card that waits for the owner says why in plain words', async () => {
+  const { waitReason } = await import('../../src/renderer/areas/cards/model')
+  assert.equal(waitReason(card('a', { state: 'failed', note: 'verdict unmet: change' })), 'Not done: the worker changed no file. Open the card, then retry or delete it')
+  assert.equal(waitReason(card('a2', { state: 'failed', note: 'verdict unmet: verify, adversarial, gate:x' })), 'Not done: the app check failed; the review found a problem; gate:x. Open the card, then retry or delete it')
+  assert.equal(waitReason(card('b', { state: 'failed' })), 'The run failed. Retry it or delete the card')
+  assert.equal(waitReason(card('c', { state: 'failed', note: 'owner cancelled it' })), 'owner cancelled it')
+  assert.equal(waitReason(card('d', { state: 'waiting', detail: { needsYou: true, held: { kind: 'question', id: 'q1' } } })), 'The lead asked you something')
+  assert.equal(waitReason(card('e', { state: 'running', note: 'verdict unmet: change' })), null)
 })
