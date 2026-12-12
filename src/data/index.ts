@@ -10,6 +10,8 @@ import { FakeVoiceModels, VoiceModels, type VoiceModelApi } from './voice-model'
 import { SourceError, type Source } from './source'
 import { makeHost } from './squad/host'
 import { SquadSource } from './squad/SquadSource'
+import { team } from './areas/team/service'
+import { fakeAttachment } from './fake/attachment'
 
 interface Port {
   postMessage(m: ToRenderer): void
@@ -96,6 +98,12 @@ async function handle(port: Port, m: ToData): Promise<void> {
     if (cmd.name === 'voice.transcribe') {
       const text = await transcribe(cmd.args.pcm, Number(cmd.args.rate), userData, source.snapshot().settings.voiceLanguage)
       return port.postMessage({ t: 'result', id: m.id, ok: true, data: { text } })
+    }
+    if (cmd.name === 'jira.attachment') {
+      const id = String(cmd.args.id)
+      const thumb = cmd.args.thumb === true
+      const data = process.env.FLAGSHIP_SOURCE === 'squad' ? await team.attachment(id, thumb) : fakeAttachment(path.join(root, 'fixtures', 'jira-media'), id)
+      return port.postMessage({ t: 'result', id: m.id, ok: true, data })
     }
     if (cmd.name === 'voice.download' || cmd.name === 'voice.cancelDownload' || cmd.name === 'voice.removeModel') {
       if (cmd.name === 'voice.download') await voice.download()

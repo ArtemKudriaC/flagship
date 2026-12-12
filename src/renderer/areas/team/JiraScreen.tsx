@@ -1,11 +1,13 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Attachment } from '../../../shared/contract'
 import { initials, JIRA_PRIORITIES, JIRA_STATUSES, UNASSIGNED, type TeamIssue } from '../../../shared/contract-team'
+import { Chips, fmtDate, JiraAttachment, mediaFor, RefRow, TypeMark } from './JiraParts'
 import { href, setQuery, useRoute } from '../../router'
 import { Screen } from '../../shell/Screen'
 import { useSearchKey } from '../../shell/keys'
-import { dispatch, set, useStore } from '../../store'
-import { Button, Composer, FilterButton, Icon, Menu, Segmented, JiraMark } from '../../ui'
+import { dispatch, send, set, useStore } from '../../store'
+import { Button, Composer, FilterButton, Icon, Markdown, Menu, Segmented, Spinner, JiraMark } from '../../ui'
+import { isRich } from '../../ui/mdparse'
 import { Comments, Dropdown, EmptyState, Field, GreyMark, SearchBox, Section, TeamAvatar, TeamList, TeamTabs, type Entry } from './parts'
 import { isMine, prefixOf, useIssues, useOwner, type Filter } from './teamData'
 import './team.css'
@@ -20,11 +22,12 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 
 function IssueRow({ issue, selected, owner }: { issue: TeamIssue; selected: boolean; owner: string }) {
   return (
-    <a className="trow" href={href('/team', { issue: issue.key })} aria-current={selected ? 'true' : undefined} data-testid={`issue-${issue.key}`}>
+    <a className={issue.blockedBy?.length ? 'trow trow--waits' : 'trow'} href={href('/team', { issue: issue.key })} aria-current={selected ? 'true' : undefined} data-testid={`issue-${issue.key}`}>
       <span className="trow__key trow__key--jira">
         <JiraMark />
         {issue.key}
       </span>
+      {issue.type && <TypeMark type={issue.type} />}
       <span className="trow__title">{issue.title}</span>
       <TeamAvatar name={issue.assignee} me={isMine(issue, owner)} />
     </a>
@@ -43,6 +46,16 @@ function IssueDetail({ issue }: { issue: TeamIssue }) {
   const target = projects[targetId]
   const leads = useMemo(() => Object.values(projects).filter((p) => !p.archived).sort((a, b) => a.order - b.order), [projects])
   const people = useMemo(() => [UNASSIGNED, ...new Set([...Object.values(team).map((m) => m.name), issue.assignee])].filter((n, i, a) => a.indexOf(n) === i), [team, issue.assignee])
+  const [pending, setPending] = useState(!issue.detail)
+  useEffect(() => {
+    if (issue.detail) return
+    let live = true
+    void send({ name: 'jira.open', args: { key } }).then(() => live && setPending(false))
+    return () => {
+      live = false
+    }
+  }, [key, issue.detail])
+  const media = useMemo(() => mediaFor(issue.files, issue.url), [issue.files, issue.url])
   const taken = isMine(issue, owner)
   const sent = !!issue.sentToWork || hasCard
 
@@ -74,6 +87,9 @@ function IssueDetail({ issue }: { issue: TeamIssue }) {
           <Icon name="jira" size={12} style={{ color: 'var(--text-2)' }} />
           {key}
           <span>·</span>project {prefixOf(key)}
+          {issue.url && (
+            <a className="tlog tcrumb__open" href={issue.url} target="_blank" rel="noreferrer" data-testid="open-in-jira">Open in Jira</a>
+          )}
         </div>
         <h2 className="ttitle">{issue.title}</h2>
         <div className="tbar">
@@ -143,6 +159,14 @@ function IssueDetail({ issue }: { issue: TeamIssue }) {
               }))}
             />
           </Field>
+          {issue.type && (
+            <Field label="Type">
+              <span className="ttypeval" data-testid="issue-type">
+                <TypeMark type={issue.type} />
+                {issue.type}
+              </span>
+            </Field>
+          )}
           {issue.sprint && <Field label="Sprint">{issue.sprint}</Field>}
           {issue.reporter && (
             <Field label="Reporter">
@@ -152,12 +176,59 @@ function IssueDetail({ issue }: { issue: TeamIssue }) {
               </span>
             </Field>
           )}
+          {!!issue.labels?.length && <Field label="Labels"><Chips items={issue.labels} testid="issue-labels" /></Field>}
+          {!!issue.components?.length && <Field label="Components"><Chips items={issue.components} testid="issue-components" /></Field>}
+          {!!issue.versions?.length && <Field label="Fix versions"><Chips items={issue.versions} testid="issue-versions" /></Field>}
+          {issue.parent && <Field label="Parent"><span className="trefs"><RefRow r={issue.parent} /></span></Field>}
+          {issue.estimate && <Field label="Estimate">{issue.estimate}</Field>}
+          {issue.due && <Field label="Due">{fmtDate(issue.due)}</Field>}
+          {issue.created && <Field label="Created">{fmtDate(issue.created, true)}</Field>}
+          {issue.updated && <Field label="Updated">{fmtDate(issue.updated, true)}</Field>}
         </div>
         <Section title="Description">
-          <p className="tprose">{issue.description}</p>
+          {pending && !issue.description ? (
+            <span className="tloading" data-testid="jira-loading"><Spinner size={14} /></span>
+          ) : isRich(issue.description) ? (
+            <Markdown text={issue.description} rich media={media} className="tprose" />
+          ) : (
+            <p className="tprose">{issue.description}</p>
+          )}
         </Section>
+        {!!issue.files?.length && (
+          <Section title="Attachments" count={issue.files.length}>
+            <div className="tattach" data-testid="issue-attachments">
+              {issue.files.map((f) => (
+                <JiraAttachment key={f.id} f={f} issueUrl={issue.url} thumb />
+              ))}
+            </div>
+          </Section>
+        )}
+        {!!issue.subtasks?.length && (
+          <Section title="Sub-tasks" count={issue.subtasks.length}>
+            <div className="trefs" data-testid="issue-subtasks">
+              {issue.subtasks.map((r) => (
+                <RefRow key={r.key} r={r} />
+              ))}
+            </div>
+          </Section>
+        )}
+        {!!issue.links?.length && (
+          <Section title="Linked issues" count={issue.links.reduce((n, g) => n + g.issues.length, 0)}>
+            <div className="tfields tfields--top" data-testid="issue-links">
+              {issue.links.map((g) => (
+                <Field key={g.relation} label={g.relation}>
+                  <span className="trefs">
+                    {g.issues.map((r) => (
+                      <RefRow key={r.key} r={r} />
+                    ))}
+                  </span>
+                </Field>
+              ))}
+            </div>
+          </Section>
+        )}
         <Section title="Comments" count={issue.comments.length}>
-          <Comments comments={issue.comments} owner={owner} />
+          <Comments comments={issue.comments} owner={owner} rich media={media} />
         </Section>
         <div className="tcomposer">
           <Composer line placeholder="Comment, it goes to Jira" onSend={comment} testid="jira-comment" />

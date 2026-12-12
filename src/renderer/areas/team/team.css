@@ -78,3 +78,23 @@
 .trow:hover .tstat:not(.tstat--blue) { color: var(--ink-strong-2); }
 .tfield:hover .tfield__caret { color: var(--text-2); }
 .tlist-empty { border-right: 1px solid var(--line); display: flex; align-items: center; justify-content: center; text-align: center; }
+
+.trow--waits .trow__title { color: var(--text-2); }
+.tcrumb__open { margin-left: auto; }
+.ttype { flex: none; width: 16px; height: 16px; border-radius: var(--r-7); background: var(--fill-avatar); color: var(--ink-strong-2); font-size: 8.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+.ttypeval { display: inline-flex; align-items: center; gap: 6px; }
+.tchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tchips .chip { padding: 0 8px; }
+.tfields--top { align-items: start; margin-top: 0; }
+.tfields--top > .tmuted { padding-top: 8px; }
+.trefs { display: flex; flex-direction: column; gap: 6px; }
+.trefs .mini { margin-top: 0; }
+.tref .tstat { flex: none; margin-left: auto; }
+.tref--done .mini__title { color: var(--text-2); }
+.tloading { display: inline-flex; padding: 4px 0; }
+.tattach { display: flex; flex-wrap: wrap; gap: 10px; }
+.tmedia { margin: 4px 0 8px; }
+.tatt { text-decoration: none; color: var(--ink); box-sizing: border-box; }
+.tatt__img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.md.tcomment__text { white-space: normal; }
+.md a.tatt, .md a.tatt:hover { color: var(--ink); text-decoration: none; }

@@ -384,6 +384,8 @@ export const COMMANDS = {
   'jira.transition': { key: 's', status: 's' },
   'jira.assign': { key: 's', assignee: 's' },
   'jira.priority': { key: 's', priority: 's' },
+  'jira.open': { key: 's' },
+  'jira.attachment': { id: 's', thumb: 'b?' },
   'mr.approve': { id: 's' },
   'mr.requestChanges': { id: 's', text: 's?' },
   'mr.merge': { id: 's' },
@@ -449,6 +451,8 @@ export function validateCommand(c: unknown): Command | CommandError {
     if (problem) return bad(problem)
     if (a.key === 'voiceLanguage' && !(VOICE_LANGUAGES as readonly unknown[]).includes(a.value)) return bad('the voice language is auto, en, ru or uk')
   }
+  if (name === 'jira.open' && !/^[A-Z][A-Z0-9_]{0,30}-\d{1,9}$/.test(String(a.key))) return bad('jira.open: the key is an issue key such as ABC-123')
+  if (name === 'jira.attachment' && !/^\d{1,18}$/.test(String(a.id))) return bad('jira.attachment: the id is a number')
   if (name === 'connection.connect' && typeof a.token === 'string') {
     const problem = jiraTokenProblem(a.token)
     if (problem) return bad(problem)

@@ -4,12 +4,60 @@ export const JIRA_STATUSES = ['To do', 'In progress', 'In review', 'Done'] as co
 export const JIRA_PRIORITIES = ['Highest', 'High', 'Medium', 'Low', 'Lowest'] as const
 export const UNASSIGNED = 'Unassigned'
 
+export interface JiraRef {
+  key: string
+  title: string
+  status: string
+  type?: string
+  done?: boolean
+}
+
+export interface JiraLinkGroup {
+  relation: string
+  issues: JiraRef[]
+}
+
+export interface JiraFile {
+  id: string
+  name: string
+  mime: string
+  size: number
+}
+
 export interface TeamIssue extends JiraIssue {
   rank?: number
   sprint?: string
   reporter?: string
   mine?: boolean
   url?: string
+  type?: string
+  labels?: string[]
+  components?: string[]
+  versions?: string[]
+  parent?: JiraRef
+  subtasks?: JiraRef[]
+  links?: JiraLinkGroup[]
+  blockedBy?: string[]
+  estimate?: string
+  due?: string
+  created?: string
+  updated?: string
+  files?: JiraFile[]
+  detail?: boolean
+}
+
+export const JIRA_KEY = /^[A-Z][A-Z0-9_]{0,30}-\d{1,9}$/
+export const JIRA_FILE_ID = /^\d{1,18}$/
+
+export function typeMark(type: string): string {
+  if (/sub-?task/i.test(type)) return 'ST'
+  return (type.trim()[0] ?? '?').toUpperCase()
+}
+
+export function fileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
 export interface MrCheck {

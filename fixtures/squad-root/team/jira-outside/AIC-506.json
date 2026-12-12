@@ -1,0 +1,15 @@
+{
+  "key": "AIC-506",
+  "title": "Draw the count in the card header",
+  "status": "To do",
+  "assignee": "Maria K.",
+  "project": "ai-core",
+  "priority": "Medium",
+  "description": "Invented detail for the board.",
+  "comments": [],
+  "mine": false,
+  "reporter": "Maria K.",
+  "url": "https://jira.invalid/browse/AIC-506",
+  "detail": true,
+  "type": "Sub-task"
+}

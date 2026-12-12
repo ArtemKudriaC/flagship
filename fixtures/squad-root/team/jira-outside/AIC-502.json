@@ -1,0 +1,21 @@
+{
+  "key": "AIC-502",
+  "title": "Write the resume test",
+  "status": "To do",
+  "assignee": "Maria K.",
+  "project": "ai-core",
+  "priority": "Medium",
+  "description": "Invented detail for the board.",
+  "comments": [],
+  "mine": false,
+  "reporter": "Maria K.",
+  "url": "https://jira.invalid/browse/AIC-502",
+  "detail": true,
+  "type": "Sub-task",
+  "parent": {
+    "key": "AIC-501",
+    "title": "Resume a failed run from its last good step",
+    "status": "In progress",
+    "type": "Bug"
+  }
+}
