@@ -54,6 +54,7 @@ function MrDetail({ mr }: { mr: TeamMr }) {
           {mr.project}
           <span>·</span>
           {mr.author} wants to merge {mr.branch} into {mr.base}
+          {mr.url && <a className="tlog tcrumb__open" href={mr.url} target="_blank" rel="noreferrer" data-testid="open-mr">Open in {forgeName}</a>}
         </div>
         <h2 className="ttitle">{mr.title}</h2>
         <div className="tbar">

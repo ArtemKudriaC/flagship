@@ -13,7 +13,7 @@
     "test:boards": "playwright test tests/boards.spec.ts",
     "build:asr": "cd native/asr && PATH=/opt/homebrew/bin:$PATH cargo build --release",
     "test:voice": "playwright test tests/voice.spec.ts",
-    "test:context": "playwright test tests/context-menu.spec.ts tests/limits-hover.spec.ts tests/chat-feedback.spec.ts tests/chat-tails.spec.ts",
+    "test:context": "playwright test tests/context-menu.spec.ts tests/limits-hover.spec.ts tests/chat-feedback.spec.ts tests/chat-tails.spec.ts tests/attachments.spec.ts",
     "timing": "node scripts/timing.mjs",
     "shots:real": "node scripts/real-shots.mjs",
     "compare": "node scripts/side-by-side.mjs",

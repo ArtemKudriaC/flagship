@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import type { Shape } from '../../../shared/contract'
 import type { AttachmentX, EyeLook } from '../../../shared/contract-inbox'
 import { dispatch, REMOTE_REASON, useRemoteOn } from '../../store'
-import { Icon } from '../../ui'
+import { usePreview, Icon } from '../../ui'
 
 const RADIUS: Record<Shape, string> = {
   circle: '50%',
@@ -69,19 +69,20 @@ const PDF_LINES = [100, 100, 80, 100, 60]
 
 export function AttachmentView({ a, thread }: { a: AttachmentX; thread: string }) {
   const remote = useRemoteOn()
+  const src = usePreview(a)
   const lock = { disabled: remote, title: remote ? REMOTE_REASON : undefined }
   const open = (save?: boolean) => void dispatch('attachment.open', save ? { thread, id: a.id, save } : { thread, id: a.id })
   if (a.kind === 'image') {
     return (
       <button type="button" className="ic-att ic-att--image" aria-label={`Open ${a.name}`} {...lock} onClick={() => open()} data-testid={`attachment-${a.id}`}>
         <span className="ic-att__ground">
-          <span className="ic-att__page">
+          {src ? <img className="att-img" src={src} alt={a.name} data-testid="attachment-image" /> : <span className="ic-att__page">
             <span className="skeleton" style={{ height: 8, width: '60%', background: 'var(--ink-strong-2)' }} />
             <span className="skeleton" style={{ height: 6, width: '100%' }} />
             <span className="skeleton" style={{ height: 6, width: '85%' }} />
             {a.snippet && <span className="ic-att__snippet">{a.snippet}</span>}
             <span className="skeleton" style={{ height: 14, width: '40%', background: 'var(--ink)' }} />
-          </span>
+          </span>}
         </span>
         <span className="ic-att__foot">
           <span style={{ flex: 1 }}>{a.name}</span>

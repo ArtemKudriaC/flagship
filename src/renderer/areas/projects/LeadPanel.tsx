@@ -2,12 +2,13 @@ import { useMemo } from 'react'
 import type { Lead, Project } from '../../../shared/contract'
 import { dispatch, set, useStore } from '../../store'
 import { leadAuthor } from '../../../shared/contract-inbox'
+import { mergeMessages } from '../inbox-chat/threads'
 import { Answering, ChatMessage, ChatScroller, Composer } from '../../ui'
 
 export function LeadPanel({ project, lead }: { project: Project; lead: Lead }) {
   const thread = `lead-${project.id}`
   const messages = useStore((s) => s.snap.messages[thread])
-  const list = useMemo(() => Object.values(messages ?? {}).filter(Boolean).sort((a, b) => a.n - b.n), [messages])
+  const list = useMemo(() => mergeMessages(messages), [messages])
   const stopped = lead.state === 'stopped'
   const name = lead.name ?? `${project.name} lead`
   return (

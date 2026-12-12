@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { AttachmentX } from '../../../shared/contract-inbox'
 import { useRoute } from '../../router'
 import { useRemoteOn } from '../../store'
-import { Icon, IconButton, useVoice, VoiceMic } from '../../ui'
+import { Icon, IconButton, pastedFiles, pickFiles, useVoice, VoiceMic } from '../../ui'
 import { LeadMark, SendArrow } from './parts'
 import type { Shape } from '../../../shared/contract'
 
@@ -13,19 +13,13 @@ function useDraft(seedText: string, seedFiles: AttachmentX[]) {
   const [files, setFiles] = useState<AttachmentX[]>(seedFiles)
   const input = useRef<HTMLInputElement>(null)
   const voice = useVoice((t) => setText((cur) => (cur ? `${cur} ${t}` : t)))
-  const pick = (list: FileList | null) => {
-    if (!list) return
-    const added = [...list].map((f, i): AttachmentX => {
-      const path = (f as File & { path?: string }).path
-      return {
-        id: `${Date.now()}-${i}`,
-        name: f.name,
-        kind: f.type.startsWith('image/') ? 'image' : f.name.endsWith('.pdf') ? 'pdf' : 'table',
-        size: `${Math.max(1, Math.round(f.size / 1024))} KB`,
-        ...(path ? { path } : {}),
-      }
-    })
-    setFiles((cur) => [...cur, ...added])
+  const pick = (list: Iterable<File> | null) => void pickFiles(list).then((added) => setFiles((cur) => [...cur, ...(added as AttachmentX[])]))
+  const remote = useRemoteOn()
+  const paste = (e: { clipboardData: DataTransfer | null; preventDefault: () => void }) => {
+    const pasted = pastedFiles(e)
+    if (!pasted.length || remote) return
+    e.preventDefault()
+    pick(pasted)
   }
   const take = (): { text: string; files: AttachmentX[] } | null => {
     const t = text.trim()
@@ -35,7 +29,7 @@ function useDraft(seedText: string, seedFiles: AttachmentX[]) {
     setFiles([])
     return out
   }
-  return { text, setText, files, setFiles, input, pick, take, voice }
+  return { text, setText, files, setFiles, input, pick, paste, take, voice }
 }
 
 function Tools({ draft }: { draft: ReturnType<typeof useDraft> }) {
@@ -89,6 +83,7 @@ export function ChatComposer({ label, placeholder, seedFiles, onSend }: { label:
         aria-label={label}
         data-testid="composer-input"
         onChange={(e) => draft.setText(e.target.value)}
+        onPaste={(e) => draft.paste(e)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault()
@@ -164,6 +159,7 @@ export function GroupComposer({ seed, options, onSend }: { seed: string; options
             setDismissed(false)
             setIndex(0)
           }}
+          onPaste={(e) => draft.paste(e)}
           onKeyDown={(e) => {
             if (shown.length > 0) {
               if (e.key === 'ArrowDown') {

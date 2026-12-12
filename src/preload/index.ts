@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { UpdateState } from '../shared/updates'
 
 ipcRenderer.on('flagship-port', (e) => {
@@ -11,6 +11,7 @@ ipcRenderer.on('flagship-data-down', () => {
 
 contextBridge.exposeInMainWorld('flagship', {
   ready: () => ipcRenderer.send('flagship-ready'),
+  pathOf: (file: File): string => webUtils.getPathForFile(file),
   chooseFolder: (): Promise<string | null> => ipcRenderer.invoke('flagship-choose-folder'),
   updates: {
     state: (): Promise<UpdateState> => ipcRenderer.invoke('flagship-updates-state'),

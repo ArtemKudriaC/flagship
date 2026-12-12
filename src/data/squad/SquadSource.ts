@@ -12,6 +12,7 @@ import { realHandlers, type Host, type RealCtx } from './commands'
 import { projectFolder } from './folders'
 import { Machines, ownerMachineFile } from './machine'
 import { Reader } from './reader'
+import { readPreview } from './attach'
 import { detectRemote, isUnreachable, REMOTE_OFF, unreachableText } from './remote'
 import { makeSquad, nodeExec, type Exec, type Squad } from './runner'
 
@@ -222,6 +223,11 @@ export class SquadSource implements Source {
 
   private view(): RemoteSettings {
     return { on: this.remote.on, host: this.remote.host, user: this.remote.user, paired: this.remote.paired, offline: this.offline }
+  }
+
+  preview(file: string): { mime: string; data: string } {
+    if (this.remote.on) fail('not-served-remotely', 'The file is on the server', 'attachment.preview')
+    return readPreview(file, { root: this.root, userData: this.userData })
   }
 
   snapshot(): Snapshot {
