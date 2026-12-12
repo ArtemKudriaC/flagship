@@ -10,6 +10,7 @@ import { JiraMark, ProjectMark } from './marks'
 import { cap, cx, EFFORTS, hhmm } from './util'
 import { useVoice } from './voice'
 import { VoiceMic } from './voice-mic'
+import { pastedFiles, pickFiles, usePreview } from './files'
 
 interface ComposerProps {
   placeholder: string
@@ -35,16 +36,7 @@ export function Composer({ placeholder, onSend, line, compact, pills, testid = '
     setText('')
     setFiles([])
   }
-  const pick = (list: FileList | null) => {
-    if (!list) return
-    const added: Attachment[] = [...list].map((f, i) => ({
-      id: `${Date.now()}-${i}`,
-      name: f.name,
-      kind: f.type.startsWith('image/') ? 'image' : f.name.endsWith('.pdf') ? 'pdf' : 'table',
-      size: `${Math.max(1, Math.round(f.size / 1024))} KB`,
-    }))
-    setFiles((cur) => [...cur, ...added])
-  }
+  const pick = (list: Iterable<File> | null) => void pickFiles(list).then((added) => setFiles((cur) => [...cur, ...added]))
   const tools = (
     <>
       <input ref={input} type="file" multiple hidden onChange={(e) => pick(e.target.files)} data-testid={`${testid}-file`} />
@@ -65,6 +57,12 @@ export function Composer({ placeholder, onSend, line, compact, pills, testid = '
       data-testid={`${testid}-input`}
       style={{ fieldSizing: 'content', maxHeight: 120 } as React.CSSProperties}
       onChange={(e) => setText(e.target.value)}
+      onPaste={(e) => {
+        const pasted = pastedFiles(e)
+        if (!pasted.length || remote) return
+        e.preventDefault()
+        pick(pasted)
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
           e.preventDefault()
@@ -112,6 +110,20 @@ export function Composer({ placeholder, onSend, line, compact, pills, testid = '
 }
 
 export function AttachmentPreview({ a }: { a: Attachment }) {
+  const src = usePreview(a)
+  if (a.kind === 'image' && src) {
+    return (
+      <span aria-label={a.name} style={{ display: 'block', width: 340, borderRadius: 'var(--r-12)', overflow: 'hidden', boxShadow: 'var(--shadow-ring-inset)', background: 'var(--surface)', color: 'var(--ink)' }} data-testid="attachment-image">
+        <span style={{ height: 130, background: 'var(--fill)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <img className="att-img" src={src} alt={a.name} />
+        </span>
+        <span style={{ display: 'flex', gap: 8, padding: '8px 12px', fontSize: 12 }}>
+          <span style={{ flex: 1 }}>{a.name}</span>
+          <span style={{ color: 'var(--text-3)' }}>{a.size}</span>
+        </span>
+      </span>
+    )
+  }
   if (a.kind === 'image') {
     return (
       <a href="#" aria-label={`Open ${a.name}`} style={{ display: 'block', width: 340, borderRadius: 'var(--r-12)', overflow: 'hidden', boxShadow: 'var(--shadow-ring-inset)', background: 'var(--surface)', textDecoration: 'none', color: 'var(--ink)' }}>
@@ -196,6 +208,7 @@ export function ChatMessage({ msg, project, leadName, variant }: { msg: Message;
         </div>
         <div style={{ marginTop: 2, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{msg.text}</div>
         {msg.cards.map((k) => <MiniCard key={k} cardKey={k} />)}
+        {msg.attachments.map((a) => <AttachmentPreview key={a.id} a={a} />)}
       </div>
     )
   }

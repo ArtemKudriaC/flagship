@@ -349,6 +349,7 @@ export const COMMANDS = {
   'thread.addLead': { id: 's', project: 's' },
   'thread.setResponder': { id: 's', project: 's' },
   'attachment.open': { thread: 's', id: 's', save: 'b?' },
+  'attachment.preview': { path: 's' },
   'secret.store': { id: 's' },
   'secret.useSaved': { id: 's' },
   'thread.rename': { id: 's', title: 's' },

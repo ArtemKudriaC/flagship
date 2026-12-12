@@ -8,7 +8,7 @@ import type { TeamIssue } from '../../shared/contract-team'
 import { askId } from '../areas/shared'
 import { fail, SourceError, type DataArea, type SquadCtx, type SquadHandler } from '../source'
 import type { AppState } from './appstate'
-import { planOpen, type OpenMode } from './attach'
+import { planOpen, savePasted, type OpenMode } from './attach'
 import { checkServer, type Machines } from './machine'
 import { modelAlias, type Refs } from './map'
 import { NOT_SERVED_TEXT, pairThisMac } from './remote'
@@ -114,7 +114,10 @@ const post = (ref: { project: string; thread: string | null }, text: string, att
   checkedRef(ref)
   const args = ['post', ref.project, ref.thread ?? '-', optionProof(text)]
   if (Array.isArray(attachments)) {
-    for (const a of attachments as { path?: unknown }[]) if (typeof a?.path === 'string') args.push('--attach', a.path)
+    for (const a of attachments as { path?: unknown }[]) {
+      if (typeof a?.path !== 'string' || !a.path) return fail('invalid-command', 'An attached file has no path. Attach it again.')
+      args.push('--attach', a.path)
+    }
   }
   return args
 }
@@ -179,7 +182,7 @@ const handlers: Partial<Record<CommandName, Handler>> = {
     const p = slug(project, 'project')
     if (thread || (Array.isArray(attachments) && attachments.length)) {
       const ref = c.refs.threads.get(thread ?? `lead-${p}`) ?? { project: p, thread: null }
-      await c.squad(post(ref, text, attachments))
+      await c.squad(post(ref, text, savePasted(attachments, c.userData)))
       return
     }
     const id = c.requestId()
@@ -286,7 +289,7 @@ const handlers: Partial<Record<CommandName, Handler>> = {
   'thread.post': async ({ thread, text, attachments, to }, c) => {
     const ref = threadRef(c, thread)
     const said = to && !text.includes(`@${to}`) ? `@${to} ${text}` : text
-    await c.squad(post(ref, said, attachments))
+    await c.squad(post(ref, said, savePasted(attachments, c.userData)))
   },
   'thread.create': async ({ title, kind, defaultResponder, project, id }, c) => {
     if (kind === 'group') {
@@ -343,11 +346,12 @@ const handlers: Partial<Record<CommandName, Handler>> = {
     await c.host.open(plan.file, plan.mode)
   },
   'chief.send': async ({ conversation, text, attachments }, c) => {
-    if (Array.isArray(attachments) && attachments.length) nothing('chief.send', 'the chief takes text only')
+    const files = savePasted(attachments, c.userData).flatMap((a) => (a.path ? [a.path] : []))
+    const said = files.length ? `${text}\n\nAttached files on this Mac:\n${files.map((f) => `- ${f}`).join('\n')}`.trim() : text
     if (typeof conversation === 'string' && conversation && conversation !== 'chief' && !c.app.value.chiefStarts.some((s) => s.id === conversation)) {
       c.app.update((d) => void d.chiefStarts.push({ id: conversation, ts: c.now() }))
     }
-    await c.squad(['chief', 'ask', optionProof(text), '--json'], { timeout: SLOW_TIMEOUT })
+    await c.squad(['chief', 'ask', optionProof(said), '--json'], { timeout: SLOW_TIMEOUT })
   },
   'chief.confirm': async ({ conversation, draft, text }, c) => {
     const msg = Object.values(c.snap.chief[conversation]?.messages ?? {}).find((m) => m.draft?.id === draft)

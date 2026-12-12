@@ -27,10 +27,12 @@ export function useThreadGroups(): ThreadGroups {
   }, [threads, projects])
 }
 
+const PENDING_SLACK_MS = 5000
+
 export function mergeMessages(messages: Record<string, Message> | undefined): MessageX[] {
   const all = (Object.values(messages ?? {}) as (MessageX | null)[]).filter((m): m is MessageX => !!m)
   const real = all.filter((m) => !m.id.startsWith('pending-'))
-  const pending = all.filter((m) => m.id.startsWith('pending-') && !real.some((r) => r.author === 'owner' && r.text === m.text && r.ts >= m.ts))
+  const pending = all.filter((m) => m.id.startsWith('pending-') && !real.some((r) => r.author === 'owner' && r.text === m.text && Date.parse(r.ts) >= Date.parse(m.ts) - PENDING_SLACK_MS))
   return [...real, ...pending].sort((a, b) => a.n - b.n || a.ts.localeCompare(b.ts))
 }
 

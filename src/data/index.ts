@@ -99,6 +99,10 @@ async function handle(port: Port, m: ToData): Promise<void> {
       const text = await transcribe(cmd.args.pcm, Number(cmd.args.rate), userData, source.snapshot().settings.voiceLanguage)
       return port.postMessage({ t: 'result', id: m.id, ok: true, data: { text } })
     }
+    if (cmd.name === 'attachment.preview') {
+      if (!(source instanceof SquadSource)) return port.postMessage({ t: 'result', id: m.id, ok: false, error: { code: 'not-found', message: 'no preview' } })
+      return port.postMessage({ t: 'result', id: m.id, ok: true, data: source.preview(String(cmd.args.path)) })
+    }
     if (cmd.name === 'jira.attachment') {
       const id = String(cmd.args.id)
       const thumb = cmd.args.thumb === true
