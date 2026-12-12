@@ -441,6 +441,21 @@ test('deleting a card whose stopped run squad still holds ends that run first, t
   assert.deepEqual(s.squad.map((c) => c.args.slice(0, 4)), [['card', 'rm', 'app', 'z'], ['end', 'app', 'z', 'cancel'], ['card', 'rm', 'app', 'z']])
 })
 
+for (const status of ['unmet', 'interrupted']) {
+  test(`a card whose run is ${status} is cancelled first, then deleted`, async () => {
+    let refused = false
+    const s = stub((args) => {
+      if (args[0] === 'card' && args[1] === 'rm' && !refused) {
+        refused = true
+        throw Object.assign(new Error('exit 1'), { code: 1, stdout: '', stderr: `squad: card rm: app/z has a worker that is ${status}, which can still move; end it first (squad end app z ...)` })
+      }
+      return '{}'
+    })
+    await s.run({ name: 'card.delete', args: { key: 'z' } })
+    assert.deepEqual(s.squad.map((c) => c.args.slice(0, 4)), [['card', 'rm', 'app', 'z'], ['end', 'app', 'z', 'cancel'], ['card', 'rm', 'app', 'z']])
+  })
+}
+
 test('a running card is not ended behind the owner: the refusal is shown', async () => {
   const s = stub(() => {
     throw Object.assign(new Error('exit 1'), { code: 1, stdout: '', stderr: 'squad: card rm: app/z has a worker that is running, which can still move; end it first (squad end app z ...)' })

@@ -82,7 +82,7 @@ const threadRef = (ctx: RealCtx, id: string): { project: string; thread: string 
   return checkedRef({ project: id, thread: null, all: [], kind: t.kind })
 }
 
-const STOPPED_WORKER = /has a worker that is (stopped|orphaned|failed|held)\b.*end it first/
+const STOPPED_WORKER = /has a worker that is (stopped|orphaned|failed|held|unmet|interrupted)\b.*end it first/
 
 async function endedFirst(c: RealCtx, ref: { project: string; key: string }, argv: string[]): Promise<void> {
   try {
