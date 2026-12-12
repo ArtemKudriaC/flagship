@@ -167,9 +167,9 @@ export function MessageList({ thread, variant }: { thread: Thread; variant: Vari
   const list = useMemo(() => mergeMessages(messages), [messages])
   const parent = useRef<HTMLDivElement>(null)
   const group = variant === 'group'
-  const padX = group ? 22 : 28
-  const padY = group ? 18 : 20
-  const gap = group ? 16 : 18
+  const padX = 28
+  const padY = group ? 24 : 28
+  const gap = group ? 24 : 28
   const v = useVirtualizer({
     count: list.length,
     getScrollElement: () => parent.current,
@@ -187,7 +187,8 @@ export function MessageList({ thread, variant }: { thread: Thread; variant: Vari
       count={count}
       ownLast={list[count - 1]?.author === 'owner'}
       resetKey={thread.id}
-      className={group ? 'ic-msgs ic-msgs--group' : 'ic-msgs'}
+      className="ic-msgs"
+      contentClassName="ic-col"
       testid="message-list"
       scrollRef={parent}
       tail={tail}

@@ -35,6 +35,7 @@ export function CardKey({ card }: { card: Pick<Card, 'key' | 'jira'> }) {
 }
 
 interface BoardCardProps {
+  reason?: string | null
   card: Card
   project?: Project
   href?: string
@@ -43,7 +44,7 @@ interface BoardCardProps {
   onClick?: () => void
 }
 
-export function BoardCard({ card, project, href, focused, you, onClick }: BoardCardProps) {
+export function BoardCard({ card, project, href, focused, you, onClick, reason }: BoardCardProps) {
   const body = (
     <>
       <span className="bcard__top">
@@ -52,6 +53,7 @@ export function BoardCard({ card, project, href, focused, you, onClick }: BoardC
         <span className="bcard__who">{card.worker}</span>
       </span>
       <span className="bcard__title" title={card.title}>{card.title}</span>
+      {reason && <span className="bcard__why" data-testid={`board-card-why-${card.key}`}>{reason}</span>}
       {card.progress && (
         <span className={cx('bcard__prog', you && 'bcard__prog--you')}>
           <span>{card.progress.label}</span>

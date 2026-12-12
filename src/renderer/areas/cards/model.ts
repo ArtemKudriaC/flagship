@@ -63,8 +63,8 @@ export function buildBoard(cards: Record<string, Card>, order: Record<string, st
     if (!col) continue
     if (f.project && c.project !== f.project) continue
     if (q && !c.title.toLowerCase().includes(q) && !c.key.toLowerCase().includes(q)) continue
-    const needed = c.state !== 'done' && (!!c.detail?.needsYou || !!c.mr)
-    if (!needed && !mine && (col === 'done' || c.state === 'failed' || c.state === 'held') && c.doneAt && newest - (Date.parse(c.doneAt) || 0) >= span) continue
+    const needed = c.state !== 'done' && (!!c.detail?.needsYou || !!c.mr || c.state === 'failed')
+    if (!needed && !mine && (col === 'done' || c.state === 'held') && c.doneAt && newest - (Date.parse(c.doneAt) || 0) >= span) continue
     by.get(col)!.push(c)
   }
   by.get('queued')!.sort((a, b) => (pos.get(a.key) ?? 1e9) - (pos.get(b.key) ?? 1e9))
@@ -130,4 +130,26 @@ export const riskLabel = (c: Card): string => `${cap(c.risk)} risk`
 
 export function jiraUrl(account: string | undefined, key: string): string {
   return `https://${account ?? 'jira.invalid'}/browse/${key}`
+}
+
+const UNMET: Record<string, string> = {
+  change: 'the worker changed no file',
+  test: 'the tests failed',
+  verify: 'the app check failed',
+  adversarial: 'the review found a problem',
+  'gate:check': 'a required check failed',
+  'gate:diff': 'the change weakened a check',
+}
+
+export function waitReason(c: Card): string | null {
+  if (c.state !== 'failed' && !c.detail?.needsYou) return null
+  const note = c.note?.trim()
+  if (c.detail?.held?.kind === 'question') return 'The lead asked you something'
+  if (!note) return c.state === 'failed' ? 'The run failed. Retry it or delete the card' : null
+  const unmet = note.match(/^verdict unmet:\s*(.+)$/i)
+  if (unmet) {
+    const why = unmet[1].split(/,\s*/).map((n) => UNMET[n.trim()] ?? n.trim()).join('; ')
+    return `Not done: ${why}. Open the card, then retry or delete it`
+  }
+  return note
 }

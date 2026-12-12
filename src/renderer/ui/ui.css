@@ -224,3 +224,4 @@
 .md a { color: var(--blue); text-decoration: none; overflow-wrap: anywhere; }
 .md a:hover { text-decoration: underline; }
 .att-img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.bcard__why { font-size: var(--fs-small); color: var(--text-2); line-height: 1.4; overflow-wrap: anywhere; }
