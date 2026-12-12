@@ -1,6 +1,11 @@
 import { Fragment, type ReactNode } from 'react'
 import { isMarkdown, isRich, parseMarkdown, type Block, type Inline } from './mdparse'
 
+const MENTION = /(@all\b|@[\w-]+ lead\b|(?<![\w.@])@[A-Za-z][\w-]*)/
+
+export const withMentions = (text: string): ReactNode =>
+  MENTION.test(text) ? text.split(MENTION).map((p, i) => (i % 2 ? <span key={i} className="ic-mention">{p}</span> : <Fragment key={i}>{p}</Fragment>)) : text
+
 const inline = (parts: Inline[]): ReactNode =>
   parts.map((p, i) =>
     p.kind === 'link' ? <a key={i} href={p.url} target="_blank" rel="noreferrer">{p.text}</a>
@@ -8,7 +13,7 @@ const inline = (parts: Inline[]): ReactNode =>
     : p.kind === 'bold' ? <b key={i}>{p.text}</b>
     : p.kind === 'italic' ? <i key={i}>{p.text}</i>
     : p.kind === 'strike' ? <s key={i}>{p.text}</s>
-    : <Fragment key={i}>{p.text}</Fragment>,
+    : <Fragment key={i}>{withMentions(p.text)}</Fragment>,
   )
 
 type Media = (src: string, alt: string) => ReactNode
@@ -39,7 +44,7 @@ function blocksOf(list: Block[], media?: Media): ReactNode {
 }
 
 export function Markdown({ text, className, rich, media }: { text: string; className?: string; rich?: boolean; media?: Media }) {
-  if (!(rich ? isRich(text) : isMarkdown(text))) return <p className={className}>{text}</p>
+  if (!(rich ? isRich(text) : isMarkdown(text))) return <p className={className}>{withMentions(text)}</p>
   return (
     <div className={className ? `md ${className}` : 'md'} data-testid="markdown">
       {blocksOf(parseMarkdown(text, rich), media)}

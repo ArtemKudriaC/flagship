@@ -107,7 +107,7 @@ test('a new message keeps the list pinned while at the bottom, and End jumps fro
   const list = page.locator('[data-testid="message-list"]')
   const second = incoming('ai-core', 'Another line while you sit at the bottom.')
   await expect(list.locator(`[data-testid="msg-${second}"]`)).toBeVisible()
-  expect(await gap(list)).toBeLessThan(2)
+  await expect.poll(() => gap(list), { timeout: 2000 }).toBeLessThan(2)
   await expect(page.locator('[data-testid="jump-to-latest"]')).toBeHidden()
 
   await wheelUp(list, 20000)
@@ -296,4 +296,14 @@ test('a pasted image shows as a square thumbnail in the composer', async () => {
   expect(Math.round(box.width)).toBe(140)
   expect(Math.round(box.height)).toBe(140)
   await page.screenshot({ path: path.join(shots, 'composer-thumb.png') })
+})
+
+test('a tag of another lead is highlighted in a lead message, an email is not', async () => {
+  await open('#/chat/lead-zami')
+  fs.appendFileSync(file('threads/lead-zami/messages.jsonl'), row(98, 'lead:zami', 'Noted.\n@lead-ai-core: please make it a rule. Mail a@b.com', new Date().toISOString()))
+  const msg = page.locator('[data-testid="msg-m98"]')
+  await expect(msg.locator('.ic-mention')).toHaveText('@lead-ai-core', { timeout: 8000 })
+  await expect(msg.locator('.ic-mention')).toHaveCount(1)
+  await msg.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: path.join(shots, 'mention.png') })
 })

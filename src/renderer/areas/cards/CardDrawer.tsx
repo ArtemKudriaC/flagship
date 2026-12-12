@@ -6,7 +6,7 @@ import { dispatch, set, useStore } from '../../store'
 import { Answering, Button, ChatScroller, Composer, Drawer, Icon, IconButton, JiraMark, Markdown, Menu, ProjectMark, hhmm } from '../../ui'
 import { Anchor, useMenu } from './menus'
 import { badgeText, checkSummary, firstInLine, initials, jiraUrl, riskLabel, STATE_LABEL } from './model'
-import { Shot } from './Shot'
+import { hasShot, Shot } from './Shot'
 
 const GITLAB =
   'm23.6004 9.5927-.0337-.0862L20.3.9814a.851.851 0 0 0-.3362-.405.8748.8748 0 0 0-.9997.0539.8748.8748 0 0 0-.29.4399l-2.2055 6.748H7.5375l-2.2057-6.748a.8573.8573 0 0 0-.29-.4412.8748.8748 0 0 0-.9997-.0537.8585.8585 0 0 0-.3362.4049L.4332 9.5015l-.0325.0862a6.0657 6.0657 0 0 0 2.0119 7.0105l.0113.0087.03.0213 4.976 3.7264 2.462 1.8633 1.4995 1.1321a1.0085 1.0085 0 0 0 1.2197 0l1.4995-1.1321 2.4619-1.8633 5.006-3.7489.0125-.01a6.0682 6.0682 0 0 0 2.0094-7.003z'
@@ -127,9 +127,13 @@ function ReviewSections({ card, project }: { card: Card; project: Project }) {
           <Icon name="link" size={14} />
         )}
         <a className="cards-panel__link" style={{ marginLeft: 0, whiteSpace: 'nowrap', fontWeight: 600 }} href={review.mr.url} target="_blank" rel="noreferrer" data-testid="card-mr-link">{review.mr.id} ↗</a>
-        <span className="cards-mute">Reviewer</span>
-        <span className="cards-act-ico">{initials(review.reviewer)}</span>
-        <b style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>{review.reviewer}</b>
+        {review.reviewer && (
+          <>
+            <span className="cards-mute">Reviewer</span>
+            <span className="cards-act-ico">{initials(review.reviewer)}</span>
+            <b style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>{review.reviewer}</b>
+          </>
+        )}
         {review.mergeNote && <span className="cards-mute" style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>{review.mergeNote}</span>}
       </div>
       <h2 className="cards-h2">
@@ -137,7 +141,7 @@ function ReviewSections({ card, project }: { card: Card; project: Project }) {
         <a className="cards-h2__right" href={review.mr.url} target="_blank" rel="noreferrer" data-testid="card-description-link">Full description ↗</a>
       </h2>
       <Markdown text={review.mr.description} className="cards-mrdesc" />
-      <div className="cards-shots">
+      {(hasShot(review.mr.before) || hasShot(review.mr.after)) && <div className="cards-shots">
         {(['before', 'after'] as const).map((side) => (
           <figure key={side}>
             <button type="button" className="cards-shot" onClick={() => setQuery({ m: `shot:${card.key}:${side}` })} data-testid={`shot-${side}`}>
@@ -146,13 +150,13 @@ function ReviewSections({ card, project }: { card: Card; project: Project }) {
             <figcaption>{side === 'before' ? 'Before' : 'After'}</figcaption>
           </figure>
         ))}
-      </div>
+      </div>}
       <h2 className="cards-h2">
         Review comments<span className="cards-h2__meta">{review.comments.length}</span>
-        <span className="cards-rounds">
+        {review.maxRounds > 0 && <span className="cards-rounds">
           {Array.from({ length: review.maxRounds }, (_, i) => <span key={i} className={i < review.round ? undefined : 'cards-rounds__off'} />)}
           <span>Round {review.round} of {review.maxRounds}</span>
-        </span>
+        </span>}
       </h2>
       <div className="cards-comments" data-testid="card-comments">
         {review.comments.map((c) => (
@@ -176,7 +180,7 @@ function ReviewSections({ card, project }: { card: Card; project: Project }) {
           </div>
         ))}
       </div>
-      <div className="cards-note">If {first} asks for more after round {review.maxRounds}, the lead stops and the card comes to you.</div>
+      {review.reviewer && review.maxRounds > 0 && <div className="cards-note">If {first} asks for more after round {review.maxRounds}, the lead stops and the card comes to you.</div>}
       <Activity card={card} project={project} legacy={false} />
     </>
   )
