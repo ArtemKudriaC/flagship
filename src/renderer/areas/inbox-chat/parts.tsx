@@ -72,17 +72,24 @@ export function AttachmentView({ a, thread }: { a: AttachmentX; thread: string }
   const src = usePreview(a)
   const lock = { disabled: remote, title: remote ? REMOTE_REASON : undefined }
   const open = (save?: boolean) => void dispatch('attachment.open', save ? { thread, id: a.id, save } : { thread, id: a.id })
+  if (a.kind === 'image' && src) {
+    return (
+      <button type="button" className="ic-att ic-att--photo" aria-label={`Open ${a.name}`} {...lock} title={remote ? REMOTE_REASON : `${a.name}, ${a.size}`} onClick={() => open()} data-testid={`attachment-${a.id}`}>
+        <img src={src} alt={a.name} data-testid="attachment-image" />
+      </button>
+    )
+  }
   if (a.kind === 'image') {
     return (
       <button type="button" className="ic-att ic-att--image" aria-label={`Open ${a.name}`} {...lock} onClick={() => open()} data-testid={`attachment-${a.id}`}>
         <span className="ic-att__ground">
-          {src ? <img className="att-img" src={src} alt={a.name} data-testid="attachment-image" /> : <span className="ic-att__page">
+          <span className="ic-att__page">
             <span className="skeleton" style={{ height: 8, width: '60%', background: 'var(--ink-strong-2)' }} />
             <span className="skeleton" style={{ height: 6, width: '100%' }} />
             <span className="skeleton" style={{ height: 6, width: '85%' }} />
             {a.snippet && <span className="ic-att__snippet">{a.snippet}</span>}
             <span className="skeleton" style={{ height: 14, width: '40%', background: 'var(--ink)' }} />
-          </span>}
+          </span>
         </span>
         <span className="ic-att__foot">
           <span style={{ flex: 1 }}>{a.name}</span>

@@ -50,7 +50,7 @@ export function ChiefScreen() {
         contentClassName="ic-col"
         testid="chief-log"
         scrollRef={parent}
-        tail={last?.msg.author === 'owner' ? <div className="chief__thinking" data-testid="chief-thinking"><span className="chief__pending"><Spinner />Thinking</span></div> : null}
+        tail={last?.msg.author === 'owner' ? <div className="chief__chiefmsg chief__thinking" style={{ padding: '28px 28px 0' }} data-testid="chief-thinking"><ChiefMark size={22} /><span className="chief__pending"><Spinner />Thinking</span></div> : null}
       >
         <div style={{ height: v.getTotalSize(), position: 'relative', width: '100%' }}>
           {v.getVirtualItems().filter((r) => r.index < items.length).map((r) => (

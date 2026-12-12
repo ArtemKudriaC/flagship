@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { AttachmentX } from '../../../shared/contract-inbox'
 import { useRoute } from '../../router'
 import { useRemoteOn } from '../../store'
-import { Icon, IconButton, pastedFiles, pickFiles, useVoice, VoiceMic } from '../../ui'
+import { Icon, IconButton, pastedFiles, pickFiles, usePreview, useVoice, VoiceMic } from '../../ui'
 import { LeadMark, SendArrow } from './parts'
 import type { Shape } from '../../../shared/contract'
 
@@ -43,12 +43,26 @@ function Tools({ draft }: { draft: ReturnType<typeof useDraft> }) {
   )
 }
 
+function ImageChip({ f, onRemove, children }: { f: AttachmentX; onRemove: () => void; children: React.ReactNode }) {
+  const src = usePreview(f)
+  if (f.kind !== 'image' || !src) return <>{children}</>
+  return (
+    <span className="ic-chip ic-chip--image" title={`${f.name}, ${f.size}`} data-testid="attachment-chip">
+      <img src={src} alt={f.name} data-testid="attachment-chip-image" />
+      <button type="button" className="ic-chip__x" aria-label="Remove" onClick={onRemove} data-testid="attachment-remove">
+        ✕
+      </button>
+    </span>
+  )
+}
+
 function PendingChips({ draft }: { draft: ReturnType<typeof useDraft> }) {
   if (!draft.files.length) return null
   return (
     <div className="ic-chips">
       {draft.files.map((f) => (
-        <span className="ic-chip" key={f.id} data-testid="attachment-chip">
+        <ImageChip key={f.id} f={f} onRemove={() => draft.setFiles((c) => c.filter((x) => x.id !== f.id))}>
+        <span className="ic-chip" data-testid="attachment-chip">
           <span className="ic-chip__thumb">
             <span className="ic-chip__page" />
           </span>
@@ -61,6 +75,7 @@ function PendingChips({ draft }: { draft: ReturnType<typeof useDraft> }) {
             ✕
           </button>
         </span>
+        </ImageChip>
       ))}
     </div>
   )

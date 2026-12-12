@@ -235,3 +235,65 @@ test('the lead chat on the Projects screen renders only the rows on screen for a
   await expect(log.getByText('Panel line 3000')).toBeVisible()
   expect(await log.getByText(/^Panel line \d+$/).count()).toBeLessThan(80)
 })
+
+test('an open lead question shows in its chat with answer buttons that send the answer', async () => {
+  await page.evaluate(() => {
+    const store = (window as any).__flagship.store
+    const s = store.getState()
+    const ask = { id: 'q-chat', project: 'ai-core', kind: 'question', title: 'Redraw three covers?', detail: '', options: ['(a) redraw', '(b) code only'], default: '(a)', risk: 'low', createdAt: '2026-12-12T22:30:00Z', status: 'open', actions: [] }
+    store.setState({ snap: { ...s.snap, asks: { ...s.snap.asks, 'q-chat': ask } } })
+  })
+  await open('#/chat/lead-ai-core')
+  const card = page.locator('[data-testid="chat-ask-q-chat"]')
+  await expect(card).toContainText('Redraw three covers?')
+  await expect(page.locator('[data-testid="chat-ask-q-chat-0"]')).toHaveText('(a) redraw')
+  await page.screenshot({ path: path.join(shots, 'chat-ask.png') })
+  const before: number = await page.evaluate(() => (window as any).__flagship.sent.length)
+  await page.click('[data-testid="chat-ask-q-chat-0"]')
+  expect(await page.evaluate((n) => (window as any).__flagship.sent.slice(n), before)).toContain('ask.answer')
+})
+
+test('an image in a chat shows as a large preview at its own proportions', async () => {
+  await open('#/chat/lead-zami')
+  const data = await page.evaluate(() => {
+    const c = document.createElement('canvas')
+    c.width = 1600
+    c.height = 900
+    const g = c.getContext('2d')!
+    g.fillStyle = '#888'
+    g.fillRect(0, 0, 1600, 900)
+    return c.toDataURL('image/png').split(',')[1]
+  })
+  fs.appendFileSync(file('threads/lead-zami/messages.jsonl'), JSON.stringify({ id: 'm-img', n: 99, ts: new Date().toISOString(), author: 'owner', text: 'Look at this', attachments: [{ id: 'img1', name: 'shot.png', kind: 'image', size: 'PNG, 10 KB', data }], cards: [] }) + '\n')
+  const img = page.locator('[data-testid="attachment-img1"] img')
+  await expect(img).toBeVisible({ timeout: 8000 })
+  const box = (await img.boundingBox())!
+  expect(box.width).toBeGreaterThan(500)
+  expect(box.width).toBeLessThanOrEqual(561)
+  expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.05)
+  const frame = (await page.locator('[data-testid="attachment-img1"]').boundingBox())!
+  expect(Math.abs(frame.width - box.width)).toBeLessThan(2)
+  await page.screenshot({ path: path.join(shots, 'chat-image.png') })
+})
+
+test('a pasted image shows as a square thumbnail in the composer', async () => {
+  await open('#/chat/lead-zami')
+  await page.evaluate(async () => {
+    const c = document.createElement('canvas')
+    c.width = 800
+    c.height = 400
+    c.getContext('2d')!.fillRect(0, 0, 800, 400)
+    const blob: Blob = await new Promise((r) => c.toBlob((b) => r(b!), 'image/png'))
+    const dt = new DataTransfer()
+    dt.items.add(new File([blob], 'pasted.png', { type: 'image/png' }))
+    const input = document.querySelector('[data-testid="composer-input"], textarea') as HTMLElement
+    input.focus()
+    input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }))
+  })
+  const thumb = page.locator('[data-testid="attachment-chip-image"]').first()
+  await expect(thumb).toBeVisible()
+  const box = (await thumb.boundingBox())!
+  expect(Math.round(box.width)).toBe(140)
+  expect(Math.round(box.height)).toBe(140)
+  await page.screenshot({ path: path.join(shots, 'composer-thumb.png') })
+})

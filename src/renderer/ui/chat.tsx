@@ -74,11 +74,7 @@ export function Composer({ placeholder, onSend, line, compact, pills, testid = '
   const chips = files.length > 0 && (
     <div className="composer__chips">
       {files.map((f) => (
-        <span className="chip" key={f.id} data-testid="attachment-chip">
-          <Icon name="file" size={12} />
-          {f.name}
-          <button type="button" className="chip__x" aria-label="Remove" onClick={() => setFiles((c) => c.filter((x) => x.id !== f.id))}>✕</button>
-        </span>
+        <FileChip key={f.id} f={f} onRemove={() => setFiles((c) => c.filter((x) => x.id !== f.id))} />
       ))}
     </div>
   )
@@ -106,6 +102,25 @@ export function Composer({ placeholder, onSend, line, compact, pills, testid = '
         {tools}
       </div>
     </div>
+  )
+}
+
+function FileChip({ f, onRemove }: { f: Attachment; onRemove: () => void }) {
+  const src = usePreview(f)
+  if (f.kind === 'image' && src) {
+    return (
+      <span className="ic-chip ic-chip--image" title={`${f.name}, ${f.size}`} data-testid="attachment-chip">
+        <img src={src} alt={f.name} data-testid="attachment-chip-image" />
+        <button type="button" className="ic-chip__x" aria-label="Remove" onClick={onRemove}>✕</button>
+      </span>
+    )
+  }
+  return (
+    <span className="chip" data-testid="attachment-chip">
+      <Icon name="file" size={12} />
+      {f.name}
+      <button type="button" className="chip__x" aria-label="Remove" onClick={onRemove}>✕</button>
+    </span>
   )
 }
 

@@ -47,7 +47,7 @@ test('pasting an image into the lead message box adds it, and the sent message s
   const input = page.locator('[data-testid="lead-composer-input"]')
   await input.click()
   await paste('[data-testid="lead-composer-input"]', 'pasted-shot.png')
-  await expect(page.locator('[data-testid="lead-composer"] [data-testid="attachment-chip"]')).toContainText('pasted-shot.png')
+  await expect(page.locator('[data-testid="lead-composer"] [data-testid="attachment-chip-image"]')).toHaveAttribute('alt', 'pasted-shot.png')
   await input.fill('see this')
   await page.locator('[data-testid="lead-composer-send"]').click()
   const img = page.locator('[data-testid="lead-log"] [data-testid="attachment-image"] img')
@@ -62,7 +62,7 @@ test('a file picked from disk keeps its real path, so squad can attach it', asyn
   fs.writeFileSync(file, Buffer.from(PNG, 'base64'))
   await go('#/projects/zami?tab=plan')
   await page.locator('[data-testid="lead-composer-file"]').setInputFiles(file)
-  await expect(page.locator('[data-testid="lead-composer"] [data-testid="attachment-chip"]')).toContainText('picked.png')
+  await expect(page.locator('[data-testid="lead-composer"] [data-testid="attachment-chip"]')).toHaveCount(1)
   await page.locator('[data-testid="lead-composer-input"]').fill('from disk')
   await page.locator('[data-testid="lead-composer-send"]').click()
   const kept = await page.evaluate(() => {
@@ -77,7 +77,7 @@ test('pasting an image works in the chat message box too', async () => {
   await go('#/chat/lead-ai-core')
   await page.locator('[data-testid="composer-input"]').click()
   await paste('[data-testid="composer-input"]', 'chat-shot.png')
-  await expect(page.locator('[data-testid="attachment-chip"]')).toContainText('chat-shot.png')
+  await expect(page.locator('[data-testid="attachment-chip-image"]')).toHaveAttribute('alt', 'chat-shot.png')
 })
 
 test('pasting plain text is left to the text field', async () => {
