@@ -123,7 +123,13 @@ test('the real source adopts a running lead only when squad can hand it over, an
       if (args[0] === 'snapshot') return { stdout: JSON.stringify(raw()), stderr: '' }
       if (args[0] === 'start' && args[1] === '--help') return { stdout: external ? 'usage: squad start <p> [--external <id> --pid <pid>]' : 'usage: squad start <p>', stderr: '' }
       if (args[0] === 'start') return { stdout: '', stderr: '' }
-      if (args[0] === 'wait') return ++waits === 1 ? { stdout: 'inbox: 1 new task(s); run bin/squad inbox app\n', stderr: '' } : { stdout: 'replaced: another wait took over\n', stderr: '' }
+      if (args[0] === 'wait') {
+        waits++
+        if (waits === 1) return { stdout: 'rearm: still listening\n', stderr: '' }
+        if (waits === 2) return { stdout: 'asleep: the project is idle\n', stderr: '' }
+        if (waits === 3) return { stdout: 'inbox: 1 new task(s); run bin/squad inbox app\n', stderr: '' }
+        return { stdout: 'replaced: another wait took over\n', stderr: '' }
+      }
       throw Object.assign(new Error('no'), { code: 1, stdout: '', stderr: 'no', timedOut: false })
     }
     const source = new SquadSource(areas, { root: dir, userData: dir, exec, leadStream: true, claude: path.join(import.meta.dirname, 'fake-claude.mjs'), pollMs: 3_600_000, detectMs: 3_600_000 })

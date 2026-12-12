@@ -165,7 +165,7 @@ export class SquadSource implements Source {
         continue
       }
       if (/^replaced\b/.test(line)) return
-      if (line) this.streams.say(project, line)
+      if (line && !/^(rearm|asleep)\b/.test(line)) this.streams.say(project, line)
     }
   }
 
