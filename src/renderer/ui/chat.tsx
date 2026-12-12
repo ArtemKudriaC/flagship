@@ -128,14 +128,8 @@ export function AttachmentPreview({ a }: { a: Attachment }) {
   const src = usePreview(a)
   if (a.kind === 'image' && src) {
     return (
-      <span aria-label={a.name} style={{ display: 'block', width: 340, borderRadius: 'var(--r-12)', overflow: 'hidden', boxShadow: 'var(--shadow-ring-inset)', background: 'var(--surface)', color: 'var(--ink)' }} data-testid="attachment-image">
-        <span style={{ height: 130, background: 'var(--fill)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <img className="att-img" src={src} alt={a.name} />
-        </span>
-        <span style={{ display: 'flex', gap: 8, padding: '8px 12px', fontSize: 12 }}>
-          <span style={{ flex: 1 }}>{a.name}</span>
-          <span style={{ color: 'var(--text-3)' }}>{a.size}</span>
-        </span>
+      <span className="ic-att ic-att--photo" aria-label={a.name} title={`${a.name}, ${a.size}`} data-testid="attachment-image">
+        <img src={src} alt={a.name} />
       </span>
     )
   }
@@ -207,7 +201,7 @@ export function MiniCard({ cardKey }: { cardKey: string }) {
 export function ChatMessage({ msg, project, leadName, variant }: { msg: Message; project?: Project; leadName?: string; variant?: 'panel' }) {
   if (msg.author === 'owner') {
     return (
-      <div className="msg-owner" data-testid={`msg-${msg.id}`}>
+      <div className={msg.attachments.length ? "msg-owner msg-owner--att" : "msg-owner"} data-testid={`msg-${msg.id}`}>
         <span className="msg-time">{hhmm(msg.ts)}</span>
         {msg.attachments.map((a) => <AttachmentPreview key={a.id} a={a} />)}
         {msg.text && <div className="msg-bubble">{msg.text}</div>}

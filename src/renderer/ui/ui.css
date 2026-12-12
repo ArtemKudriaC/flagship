@@ -85,7 +85,7 @@
 .bcard[aria-current='true']:hover { background: var(--ground); box-shadow: var(--shadow-ring-ink); }
 .ckey { display: inline-flex; align-items: center; min-width: 0; }
 .ckey__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bcard__top { display: flex; align-items: center; gap: 6px; color: var(--text-3); font-size: var(--fs-small); }
+.bcard__top { min-width: 0; overflow: hidden; display: flex; align-items: center; gap: 6px; color: var(--text-3); font-size: var(--fs-small); }
 .bcard__who { flex: none; margin-left: auto; color: var(--text-2); }
 .bcard__title { font-weight: 500; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .bcard__prog { display: flex; align-items: center; gap: 8px; font-size: var(--fs-small); color: var(--text-2); }

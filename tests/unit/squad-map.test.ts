@@ -148,3 +148,12 @@ test('a worker permission ask is a question with its three buttons, even when it
   assert.equal(ask.kind, 'question')
   assert.deepEqual(ask.options, ['Allow once', 'Always for this project', 'No'])
 })
+
+test('a merge request link in the Jira field becomes the card MR, not a Jira key', () => {
+  const i = input()
+  const list = i.cardLists.get('app')!
+  i.cardLists.set('app', list.map((c: any) => (c.key === 'a' ? { ...c, fields: { ...c.fields, jira: 'https://gitlab.com/g/r/-/merge_requests/10' } } : c)))
+  const { snap: s } = buildSnapshot(i, '/root')
+  assert.equal(s.cards.a.jira, undefined)
+  assert.equal(s.cards.a.mr, 'https://gitlab.com/g/r/-/merge_requests/10')
+})
