@@ -13,6 +13,7 @@ import { projectFolder } from './folders'
 import { Machines, ownerMachineFile } from './machine'
 import { Reader } from './reader'
 import { readPreview } from './attach'
+import { LeadStreams } from './leadstream'
 import { detectRemote, isUnreachable, REMOTE_OFF, unreachableText } from './remote'
 import { makeSquad, nodeExec, type Exec, type Squad } from './runner'
 
@@ -36,7 +37,12 @@ export interface SquadOptions {
   pollMs?: number
   detectMs?: number
   machineFile?: string
+  claude?: string
+  leadStream?: boolean
 }
+
+export const WAIT_TIMEOUT = 40 * 60 * 1000
+const ADOPT = new Set(['working', 'waiting', 'blocked', 'idle'])
 
 export const POLL_MS = 5000
 export const DETECT_MS = 60000
@@ -71,6 +77,8 @@ export class SquadSource implements Source {
   private ticks = 0
   private poller?: NodeJS.Timeout
   private detector?: NodeJS.Timeout
+  private streams: LeadStreams
+  private streamOn: boolean
 
   constructor(private areas: DataArea[], opts: SquadOptions = {}) {
     this.root = opts.root ?? discoverRoot()
@@ -86,6 +94,12 @@ export class SquadSource implements Source {
     this.host = opts.host ?? NO_HOST
     this.handlers = realHandlers(areas)
     this.snap = this.reader.build()
+    this.streamOn = opts.leadStream ?? (process.env.FLAGSHIP_SOURCE === 'squad' && process.env.FLAGSHIP_READONLY !== '1')
+    this.streams = new LeadStreams({
+      bin: opts.claude ?? process.env.SQUAD_CLAUDE ?? 'claude',
+      root: this.root,
+      onLive: (project, live) => this.setLive(['live', project], live),
+    })
   }
 
   async start(emit: (ops: Op[]) => void): Promise<Snapshot> {
@@ -111,7 +125,52 @@ export class SquadSource implements Source {
         await this.reader.refreshQueue(true)
       }),
     )
+    void this.adoptLeads()
     return this.snap
+  }
+
+  private async adoptLeads(): Promise<void> {
+    if (!this.streamOn || this.remote.on) return
+    try {
+      if (!(await this.squad(['start', '--help'])).includes('--external')) return
+    } catch {
+      return
+    }
+    for (const [project, lead] of Object.entries(this.snap.leads)) {
+      if (!ADOPT.has(lead.state) || this.streams.has(project) || !/^[\w.-]+$/.test(project)) continue
+      let id = ''
+      try {
+        id = fs.readFileSync(path.join(this.root, '.claude', 'squad', project, 'lead.id'), 'utf8').trim()
+      } catch {
+        continue
+      }
+      if (!/^[\w-]+$/.test(id)) continue
+      try {
+        await this.squad(['start', project, '--external', id, '--pid', String(process.pid)])
+      } catch {
+        continue
+      }
+      this.streams.open(project, id)
+      void this.relay(project)
+    }
+  }
+
+  private async relay(project: string): Promise<void> {
+    while (this.streams.has(project) && !this.stopped) {
+      let line = ''
+      try {
+        line = (await this.squad(['wait', project], { timeout: WAIT_TIMEOUT })).trim()
+      } catch {
+        await new Promise((r) => setTimeout(r, 5000))
+        continue
+      }
+      if (/^replaced\b/.test(line)) return
+      if (line) this.streams.say(project, line)
+    }
+  }
+
+  interruptLead(project: string): void {
+    if (!this.streams.interrupt(project)) fail('failed', 'The lead is not running in Flagship', 'lead.interrupt')
   }
 
   private async lastGood(): Promise<Snapshot> {
@@ -227,6 +286,7 @@ export class SquadSource implements Source {
 
   async liveTurn(project: string): Promise<LeadLive> {
     if (!/^[\w.-]+$/.test(project)) return IDLE_LIVE
+    if (this.streams.has(project)) return this.streams.live(project)
     try {
       return toLive(JSON.parse(await this.squad(['lead-live', project, '--json'])))
     } catch {
@@ -246,6 +306,7 @@ export class SquadSource implements Source {
   stop(): void {
     for (const f of this.stops) f()
     this.stopped = true
+    this.streams.closeAll()
     this.watcher?.close()
     clearTimeout(this.timer)
     clearTimeout(this.poller)
@@ -334,6 +395,7 @@ export class SquadSource implements Source {
       now: () => new Date().toISOString(),
     }
     if (cmd.name.startsWith('machine.')) return h(cmd.args, ctx)
+    if (cmd.name === 'lead.stop') this.streams.close(String(cmd.args.project))
     try {
       await h(cmd.args, ctx)
     } finally {

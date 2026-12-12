@@ -104,6 +104,10 @@ async function handle(port: Port, m: ToData): Promise<void> {
       const data = source instanceof SquadSource ? await source.liveTurn(p) : source instanceof FakeSource ? source.liveTurn(p) : IDLE_LIVE
       return port.postMessage({ t: 'result', id: m.id, ok: true, data })
     }
+    if (cmd.name === 'lead.interrupt') {
+      if (source instanceof SquadSource) source.interruptLead(String(cmd.args.project))
+      return port.postMessage({ t: 'result', id: m.id, ok: true })
+    }
     if (cmd.name === 'attachment.preview') {
       if (!(source instanceof SquadSource)) return port.postMessage({ t: 'result', id: m.id, ok: false, error: { code: 'not-found', message: 'no preview' } })
       return port.postMessage({ t: 'result', id: m.id, ok: true, data: source.preview(String(cmd.args.path)) })

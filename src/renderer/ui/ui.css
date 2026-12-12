@@ -231,3 +231,10 @@
 .answer__live { margin-top: 2px; display: flex; flex-direction: column; gap: 3px; }
 .answer__step { color: var(--text-3); font-size: var(--fs-meta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .answer__text { color: var(--ink); }
+.answer__stop { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 0; border-radius: var(--r-12); background: var(--fill); color: var(--text-2); cursor: pointer; }
+.answer__stop:hover { color: var(--ink); }
+.answer__todos { list-style: none; margin: 4px 0 2px; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: var(--fs-meta); color: var(--text-2); }
+.answer__todo { display: flex; align-items: center; gap: 7px; }
+.answer__todo--in_progress { color: var(--ink); font-weight: 500; }
+.answer__todo--completed { color: var(--text-3); text-decoration: line-through; }
+.answer__tick { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; border: 1.5px solid currentColor; border-radius: 50%; }
