@@ -175,3 +175,21 @@ test('the lead chat on the Projects screen has the button and the row too', asyn
   expect(await gap(log)).toBeLessThan(2)
   await page.screenshot({ path: path.join(shots, 'projects-answering.png') })
 })
+
+test('a chat left open stays read when new messages arrive in it', async () => {
+  await open('#/chat/lead-ai-core')
+  const badge = page.locator('[data-testid="thread-lead-ai-core"] .ic-badge')
+  const bump = (unread: number) =>
+    page.evaluate((u) => {
+      const store = (window as any).__flagship.store
+      const s = store.getState()
+      const t = s.snap.threads['lead-ai-core']
+      store.setState({ snap: { ...s.snap, threads: { ...s.snap.threads, 'lead-ai-core': { ...t, unread: u, updatedAt: new Date(Date.now() + u).toISOString() } } } })
+    }, unread)
+  await bump(1)
+  await expect(badge).toHaveText('1')
+  await expect(badge).toHaveCount(0, { timeout: 6000 })
+  await bump(2)
+  await expect(badge).toHaveText('2')
+  await expect(badge).toHaveCount(0, { timeout: 6000 })
+})

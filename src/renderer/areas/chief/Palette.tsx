@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { setQuery, useRoute } from '../../router'
+import { navigate, setQuery, useRoute } from '../../router'
 import { useStore } from '../../store'
 import { ChiefMark, Markdown } from '../../ui'
 import { ActionRows, NextBar, Spinner, Steps } from './parts'
@@ -19,7 +19,7 @@ export function Palette() {
 
   useEffect(() => input.current?.focus(), [])
   useEffect(() => {
-    if (convId && (reply?.draft || reply?.pending)) setQuery({ o: 'chief-chat', c: convId }, true)
+    if (convId && (reply?.draft || reply?.pending)) navigate('/chief', { c: convId })
   }, [convId, reply?.draft, reply?.pending])
 
   const ask = (q: string) => {

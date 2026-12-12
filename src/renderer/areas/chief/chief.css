@@ -38,3 +38,5 @@
 .chief__ask { transition: background-color var(--t-hover); }
 .chief__ask:hover:not(:focus-within) { background: var(--ground); border-radius: var(--r-14) var(--r-14) 0 0; }
 .chief__thinking { padding: 6px 0; }
+.chief__screenhead { display: flex; align-items: center; gap: 10px; }
+.chief__log--wide { padding: 28px; gap: 28px; }

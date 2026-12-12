@@ -194,13 +194,13 @@ export function AnsweringRow({ view, name, avatar, variant = 'chat', style }: Ro
                   <i />
                   <i />
                 </span>
-                {view.now && <span className="answer__muted" data-testid="answering-now">{view.now}</span>}
               </>
             ) : (
               <span className="answer__muted" data-testid="answering-line">No answer yet</span>
             )}
           </div>
         )}
+        {!line && view.kind === 'working' && view.now && <div className="answer__now" data-testid="answering-now">{view.now}</div>}
       </div>
     </div>
   )
