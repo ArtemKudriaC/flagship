@@ -228,3 +228,6 @@
 .menu__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .answer__head > b { white-space: nowrap; }
 .answer__now { margin-top: 2px; color: var(--text-2); font-size: var(--fs-chat); line-height: 1.55; overflow-wrap: anywhere; }
+.answer__live { margin-top: 2px; display: flex; flex-direction: column; gap: 3px; }
+.answer__step { color: var(--text-3); font-size: var(--fs-meta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.answer__text { color: var(--ink); white-space: pre-wrap; }

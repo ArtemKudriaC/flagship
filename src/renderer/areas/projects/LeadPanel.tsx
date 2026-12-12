@@ -31,7 +31,7 @@ export function LeadPanel({ project, lead }: { project: Project; lead: Lead }) {
         scrollClassName="lead__log"
         contentClassName="lead__msgs"
         testid="lead-log"
-        tail={<Answering lead={lead} messages={list} author={leadAuthor(project.id)} name={name} variant="panel" />}
+        tail={<Answering project={project.id} lead={lead} messages={list} author={leadAuthor(project.id)} name={name} variant="panel" />}
       >
         {list.map((m) => <ChatMessage key={m.id} msg={m} variant="panel" leadName={name} />)}
       </ChatScroller>

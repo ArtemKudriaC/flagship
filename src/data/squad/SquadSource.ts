@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import type { Command, Op, RemoteSettings, Snapshot } from '../../shared/contract'
+import { IDLE_LIVE, toLive, type Command, type LeadLive, type Op, type RemoteSettings, type Snapshot } from '../../shared/contract'
 import type { RestProposal } from '../../shared/contract-rest'
 import { hideProjects } from '../hidden'
 import { diff, setIn, writeOps } from '../snapshot'
@@ -223,6 +223,15 @@ export class SquadSource implements Source {
 
   private view(): RemoteSettings {
     return { on: this.remote.on, host: this.remote.host, user: this.remote.user, paired: this.remote.paired, offline: this.offline }
+  }
+
+  async liveTurn(project: string): Promise<LeadLive> {
+    if (!/^[\w.-]+$/.test(project)) return IDLE_LIVE
+    try {
+      return toLive(JSON.parse(await this.squad(['lead-live', project, '--json'])))
+    } catch {
+      return IDLE_LIVE
+    }
   }
 
   preview(file: string): { mime: string; data: string } {

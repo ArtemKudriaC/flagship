@@ -137,6 +137,15 @@ test('sending shows the answering row at once and the answer removes it', async 
   expect(await gap(list)).toBeLessThan(2)
   await page.screenshot({ path: path.join(shots, 'answering-now.png') })
 
+  fs.mkdirSync(file('lead-live'), { recursive: true })
+  write('lead-live/ai-core.json', { project: 'ai-core', turn: 't9', steps: [{ ts: minute(1), text: 'Running squad status' }, { ts: minute(2), text: 'Reading retry.md' }], text: 'The limit is set in retry.md', done: false })
+  await expect(rowEl.locator('[data-testid="answering-step"]')).toHaveText(['Running squad status', 'Reading retry.md'])
+  await expect(rowEl.locator('[data-testid="answering-text"]')).toHaveText('The limit is set in retry.md')
+  await expect(rowEl.locator('[data-testid="answering-now"]')).toHaveCount(0)
+  await page.screenshot({ path: path.join(shots, 'answering-live.png') })
+  write('lead-live/ai-core.json', { project: 'ai-core', steps: [], text: '', done: true })
+  await expect(rowEl.locator('[data-testid="answering-live"]')).toHaveCount(0)
+
   incoming('ai-core', 'The retry limit stays at 2.')
   await expect(rowEl).toHaveCount(0)
   expect(await gap(list)).toBeLessThan(2)
