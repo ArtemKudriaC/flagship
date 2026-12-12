@@ -67,8 +67,11 @@ local `squad` and needs no transport of its own.
   `chief/`, `.archive/`, `SQUAD.md`, the ai-core proposals file). The source polls `squad snapshot --json` every 5 seconds, a
   poll starts only after the last one ended, and the per-project reads (`card list`, `show`, `channel`, `show <p> <card>`)
   run when the snapshot changed and at least every 60 seconds; `queue --json` keeps its 15 second floor. Thread and chief
-  message history, tells, drafts and archived project names come from those local files, so they stay empty while remote is on
-  (squad has no command for them); sending still works. `projects[].path` and `leads[].tests` stay empty.
+  message history, tells and drafts come through squad while remote is on: `squad chief history --since <last> --json` first,
+  and only when it answers, `squad inbox <p> --json` per project and `squad history <p> <thread> --since <last> --json` for each
+  thread whose snapshot row changed, 24 threads a round, newest first, the rest on the next polls. A squad without these
+  commands leaves them empty, and the app never calls `inbox` there (without `--json` support it would mark tells read).
+  Archived project names stay empty; sending still works. `projects[].path` and `leads[].tests` stay empty.
 - Offline: an unreachable read keeps the last good snapshot and sets `settings.remote.offline`; the next successful read clears
   it. The Projects screens show it with the existing banner. If the server is unreachable at start, the saved
   `last-snapshot.json` is the first snapshot, marked offline.
@@ -197,7 +200,7 @@ Every squad-side line is also asserted (argument array, input, environment) by `
 | `chief.loadSettings` | `squad chief status --json`, then `squad chief goals --json` and `squad chief memory --json` when the chief is on. Allowed in read-only mode (it only reads) | verified read-only against the owner's real root |
 | `chief.setGoals {text}` | `squad chief goals <text>` (at most 4000 characters, empty text refused, a leading `--` gets a space), then `squad chief goals --json` | mapped, not exercised (owner-only) |
 | `chief.clearGoals` | `squad chief goals --clear`, then `squad chief goals --json` | mapped, not exercised (owner-only) |
-| `chief.forget {n, text}` | reads `squad chief memory --json` first and refuses when line `n` is not exactly `text` (the list is then refreshed), then `squad chief memory --forget <n>`, then reads the list again. Chief commands run one at a time | mapped, not exercised (owner-only). Gap: squad forgets by line number only, so a chief turn that writes a note between the read and the forget can shift the lines; the app cannot close this without a squad command that forgets by note text or id |
+| `chief.forget {n, text}` | reads `squad chief memory --json`; when it carries `notes` (ids), finds the note whose text is exactly `text` and runs `squad chief memory --forget-id <id>`, refusing when no note has that text or squad says the id is gone (the list is then refreshed). An older squad without `notes`: refuses when line `n` is not `text`, then `--forget <n>`. Then reads the list again. Chief commands run one at a time | mapped, not exercised (owner-only) |
 | `chief.clearMemory` | `squad chief memory --clear`, then `squad chief memory --json` | mapped, not exercised (owner-only) |
 | Chief drawer Model and Effort pills | none: `squad chief ask` takes neither, so `chief.send` drops `model` and `effort`. The drawer shows the pills only when `settings.chief.canPickModel` is true (the fake source) | not in the contract |
 | `chief.confirm` | `squad chief send <draft> --json`; if the owner edited the text: `squad tell <p> --request-id <id> <text>` and the app hides the draft | mapped, not exercised (owner-only) |

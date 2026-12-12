@@ -12,6 +12,7 @@ const CARD_TAIL_BYTES = 64 * 1024
 const POOL = 4
 const TELL_FILE = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)-\d+\.md$/
 const TELL_KEEP = 30
+const HISTORY_BATCH = 24
 
 interface Tail {
   offset: number
@@ -83,6 +84,9 @@ export class Reader {
   private drafts = new Map<string, Raw>()
   private queueAt = 0
   private remote = false
+  private behind = false
+  private chiefLast = 0
+  private marks = new Map<string, string>()
   private seen = ''
   private leadStates = new Map<string, Lead['state']>()
   refs: Refs = { cards: new Map(), threads: new Map(), leadThreads: new Map() }
@@ -101,6 +105,9 @@ export class Reader {
     this.chiefTail = { offset: 0, events: [] }
     this.drafts.clear()
     this.archived = []
+    this.behind = false
+    this.chiefLast = 0
+    this.marks.clear()
   }
 
   get isLegacy(): boolean {
@@ -256,14 +263,63 @@ export class Reader {
     const rawLeads: Raw[] = this.raw.leads ?? []
     await pool(rawLeads, (l) => this.loadProject(String(l.project), l.channel === 'free'))
     await this.loadReviews()
-    if (this.remote) return
+    if (this.remote) return this.remoteHistory()
     this.readArchived()
     this.readChief()
+  }
+
+  private async remoteHistory(): Promise<void> {
+    this.behind = false
+    try {
+      const c = await json(this.squad, ['chief', 'history', '--since', String(this.chiefLast), '--json'])
+      this.chiefTail.events.push(...((c.turns ?? []) as RawEvent[]))
+      this.chiefLast = Number(c.last) || 0
+      this.drafts = new Map(((c.drafts ?? []) as Raw[]).map((d) => [String(d.id), d]))
+    } catch (e) {
+      if (isUnreachable(e)) throw e
+      return
+    }
+    const stale: { p: string; id: string; card: boolean; mark: string; updated: string }[] = []
+    for (const p of this.projects()) {
+      const row = this.rowOf(p)
+      for (const t of (row.threads ?? row.status?.threads ?? []) as Raw[]) {
+        const id = String(t.id ?? t.thread)
+        const mark = JSON.stringify([t.last, t.events, t.updated])
+        if (this.marks.get(`${p}/${id}`) !== mark) stale.push({ p, id, card: Boolean(t.card), mark, updated: String(t.updated ?? '') })
+      }
+    }
+    stale.sort((a, b) => b.updated.localeCompare(a.updated))
+    this.behind = stale.length > HISTORY_BATCH
+    await pool(this.projects(), (p) => this.remoteTells(p))
+    await pool(stale.slice(0, HISTORY_BATCH), (t) => this.remoteThread(t.p, t.id, t.card, t.mark))
+  }
+
+  private async remoteTells(p: string): Promise<void> {
+    try {
+      const list = (await json(this.squad, ['inbox', p, '--json'])) as Raw[]
+      this.tells.set(p, list.slice(-TELL_KEEP).map((t) => ({ id: String(t.file), ts: String(t.ts ?? ''), text: String(t.text ?? '') })))
+    } catch (e) {
+      if (isUnreachable(e)) throw e
+    }
+  }
+
+  private async remoteThread(p: string, id: string, card: boolean, mark: string): Promise<void> {
+    const k = `${p}/${id}`
+    const into = card ? this.cardEvents : this.threadEvents
+    const had = into.get(k) ?? { offset: 0, events: [] }
+    try {
+      const h = await json(this.squad, ['history', p, id, '--since', String(had.offset), '--json'])
+      into.set(k, { offset: Number(h.last) || 0, events: [...had.events, ...((h.events ?? []) as RawEvent[])] })
+    } catch (e) {
+      if (isUnreachable(e)) throw e
+    }
+    this.marks.set(k, mark)
   }
 
   async poll(every: boolean): Promise<void> {
     await this.readSnapshot()
     if (every || JSON.stringify(this.raw) !== this.seen) await this.loadAll()
+    else if (this.remote && this.behind) await this.remoteHistory()
     await this.refreshQueue()
   }
 
