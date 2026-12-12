@@ -25,6 +25,7 @@ export function CardsScreen({ query, children }: { query: Record<string, string>
   const order = useStore((s) => s.snap.queue)
   const projects = useStore((s) => s.snap.projects)
   const leads = useStore((s) => s.snap.leads)
+  const server = useStore((s) => (s.snap.settings.remote?.on ? s.snap.settings.remote.host : ''))
   const archivedElsewhere = useStore((s) => Object.values(s.snap.projects).filter((p) => p.archived).length + Object.values(s.snap.threads).filter((t) => t.archived).length)
   const filters = useMemo(() => parseFilters(query), [query])
   const overview = query.view === 'overview'
@@ -142,7 +143,7 @@ export function CardsScreen({ query, children }: { query: Record<string, string>
       <Screen sidebar={sidebar} header={header}>
         {!empty && noHistory.length > 0 && (
           <div className="cards-notice" data-testid="cards-no-history">
-            No run history on this Mac for {noHistory.join(', ')}. The full board is on the Mac where squad runs these cards.
+            No run history {server ? `on ${server}` : 'on this Mac'} for {noHistory.join(', ')}. The full board is on the Mac where squad runs these cards.
           </div>
         )}
         {empty ? <EmptyState /> : overview ? <Overview project={filters.project} /> : <Board columns={columns} projects={projects} query={query} selected={selected} maxWorkers={maxWorkers} />}

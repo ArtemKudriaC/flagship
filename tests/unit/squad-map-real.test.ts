@@ -197,3 +197,25 @@ test('a deleted chat comes back when someone writes in it afterwards', () => {
   i.app.hiddenAt = { [`thread:${t.id}`]: '2999-01-01T00:00:00Z' }
   assert.equal(buildSnapshot(i, '/root').snap.threads[t.id], undefined)
 })
+
+test('on a machine with no run history, cards that have a file and no record leave the board too', () => {
+  const { i, row } = real()
+  const list = i.cardLists.get('app')!
+  const add = (key: string, status: string) => {
+    row.status.workers.push({ key, status, started: null, session: null, task_id: null })
+    row.cards.push({ key, fields: { title: key } })
+    list.push({ key, archived: false, fields: { title: key }, body: '' })
+  }
+  for (let n = 0; n < 12; n++) add(`far${n}`, 'orphaned')
+  add('norecord', 'waiting')
+  assert.equal(buildSnapshot(i, '/root').snap.cards.norecord.state, 'archived')
+})
+
+test('with run history here, a card with a file and no record keeps its state', () => {
+  const { i, row } = real()
+  const list = i.cardLists.get('app')!
+  row.status.workers.push({ key: 'norecord', status: 'waiting', started: null, session: null, task_id: null })
+  row.cards.push({ key: 'norecord', fields: { title: 'norecord' } })
+  list.push({ key: 'norecord', archived: false, fields: { title: 'norecord' }, body: '' })
+  assert.equal(buildSnapshot(i, '/root').snap.cards.norecord.state, 'waiting')
+})

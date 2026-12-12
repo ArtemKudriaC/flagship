@@ -39,7 +39,7 @@ export function Rail() {
         <span className="rail__logo">S</span>
         <span className="rail__mlabel">
           <Icon name={machine?.kind === 'server' ? 'server' : 'mac'} size={11} />
-          {machine?.name ?? 'Mac'}
+          <span className="rail__mname">{machine?.name ?? 'Mac'}</span>
         </span>
       </a>
       <a className="rail__item rail__chief" href={withO('chief')} aria-keyshortcuts="Meta+K" data-testid="rail-chief">

@@ -363,7 +363,8 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
   const keyFor = new Map<string, string>()
   const taken = new Set<string>()
   const live = (id: string) => (id.includes('/') ? id.split('/').pop() ?? id : id)
-  const neverRanHere = (w: Raw): boolean => w.status === 'orphaned' && !w.started && !w.session && !w.task_id
+  const blank = (w: Raw): boolean => !w.started && !w.session && !w.task_id
+  const neverRanHere = (w: Raw): boolean => w.status === 'orphaned' && blank(w)
   const strangers = projectRows.reduce((n, p) => n + ((p.status?.workers ?? []) as Raw[]).filter(neverRanHere).length, 0)
   for (const id of Object.keys(s.projects)) {
     if (s.projects[id].archived) continue
@@ -403,6 +404,7 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
       const events = input.cardEvents.get(`${id}/${real}`) ?? []
       const closing = [...events].sort((a, b) => b.n - a.n).find((e) => e.type === 'decision' || e.type === 'outcome')
       if (noHistory && w && neverRanHere(w) && stateInfo.state === 'failed') stateInfo.state = 'archived'
+      if (noHistory && w && w.status === 'waiting' && blank(w) && !heldBy.has(real)) stateInfo.state = 'archived'
       if (stateInfo.state === 'failed' && closing?.type === 'decision' && /^merged\b/i.test(String(closing.text ?? ''))) stateInfo.state = 'done'
       const card: Card = {
         key,
