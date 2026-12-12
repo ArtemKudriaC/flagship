@@ -427,7 +427,6 @@ export function buildSnapshot(input: Input, root: string): { snap: Snapshot; ref
         card.jira = String(fields.jira)
         card.source = 'Jira'
       }
-      if (w?.status === 'running') card.worker = real
       if (w?.reason) card.note = String(w.reason)
       const when = age(w?.started ?? w?.queued_at, input.now)
       if (when) card.age = when

@@ -103,7 +103,7 @@ export function Menu({ items, onClose, style, testid }: { items: MenuItem[]; onC
               }}
             >
               <Icon name={it.icon} style={it.checked === false ? { flex: 'none', visibility: 'hidden' } : { flex: 'none' }} />
-              {it.label}
+              <span className="menu__label">{it.label}</span>
             </button>
           </div>
         ))}
