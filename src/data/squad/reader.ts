@@ -288,7 +288,7 @@ export class Reader {
         if (this.marks.get(`${p}/${id}`) !== mark) stale.push({ p, id, card: Boolean(t.card), mark, updated: String(t.updated ?? '') })
       }
     }
-    stale.sort((a, b) => b.updated.localeCompare(a.updated))
+    stale.sort((a, b) => Number(a.card) - Number(b.card) || b.updated.localeCompare(a.updated))
     this.behind = stale.length > HISTORY_BATCH
     await pool(this.projects(), (p) => this.remoteTells(p))
     await pool(stale.slice(0, HISTORY_BATCH), (t) => this.remoteThread(t.p, t.id, t.card, t.mark))

@@ -42,7 +42,7 @@ const world = (): World => {
       const snap = raw()
       const app = snap.projects.find((p: { project: string }) => p.project === 'app')
       if (state.updated) app.threads[0].updated = state.updated
-      for (let i = 0; i < state.threads; i++) app.threads.push({ id: `x${i}`, card: false, title: `extra ${i}`, created: '2026-12-01T00:00:00Z', updated: '2026-12-01T00:00:00Z', unread: 0 })
+      for (let i = 0; i < state.threads; i++) app.threads.push({ id: `x${i}`, card: true, title: `extra ${i}`, created: '2026-12-01T00:00:00Z', updated: '2026-12-20T00:00:00Z', unread: 0 })
       return out(snap)
     }
     if (state.down) throw failure(255, 'squad: could not reach squad.example.net over ssh; use squad --local <command> to work on this machine')
@@ -110,14 +110,14 @@ test('remote: a squad without the history command reads no inbox and no thread',
   source.stop()
 })
 
-test('remote: many threads are read a batch at a time, newest first, until none is left', async () => {
+test('remote: many threads are read a batch at a time, chats before card threads, until none is left', async () => {
   const w = world()
   w.state.threads = 40
   const source = open(w, 10)
   await source.start(() => {})
   const first = named(w, 'history')
   assert.equal(first.length, 24)
-  assert.ok(first.some((a) => a[2] === 't1'))
+  for (const chat of ['t1', 't2', 'g1', 'g2']) assert.ok(first.some((a) => a[2] === chat), chat)
   await until(() => named(w, 'history').length === 45)
   await wait(80)
   assert.equal(named(w, 'history').length, 45)
