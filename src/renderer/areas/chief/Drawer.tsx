@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Attachment, ChiefMessage } from '../../../shared/contract'
 import { href, setQuery, useRoute } from '../../router'
 import { dispatch, set, useStore } from '../../store'
-import { Button, ChatScroller, ChiefMark, Composer, Drawer, Markdown, Menu } from '../../ui'
+import { Button, ChatScroller, ChiefMark, Composer, Drawer, Markdown, Menu, VirtualChatRows } from '../../ui'
 import { isMarkdown } from '../../ui/mdparse'
 import { ActionRows, Spinner, Steps } from './parts'
 import { sendToChief, sortedMessages } from './send'
@@ -121,24 +121,22 @@ export function ChiefComposer({ conv, preset }: { conv?: string; preset: Attachm
   )
 }
 
-export function ChiefLog({ conv, messages, className }: { conv?: string; messages: ChiefMessage[]; className?: string }) {
+export function ChiefLog({ conv, messages }: { conv?: string; messages: ChiefMessage[] }) {
+  const scroll = useRef<HTMLDivElement>(null)
   return (
     <ChatScroller
       count={messages.length}
       ownLast={messages[messages.length - 1]?.author === 'owner'}
       resetKey={conv}
-      className={className}
-      contentClassName={className ? 'chief__log ic-col chief__log--wide' : 'chief__log'}
       testid="chief-log"
+      scrollRef={scroll}
       tail={
         messages.length > 0 && messages[messages.length - 1].author === 'owner' ? (
           <div className="chief__thinking" data-testid="chief-thinking"><span className="chief__pending"><Spinner />Thinking</span></div>
         ) : null
       }
     >
-      {messages.map((m) => (
-        <ChiefLine key={m.id} conv={conv!} msg={m} />
-      ))}
+      <VirtualChatRows items={messages} keyOf={(m) => m.id} render={(m) => <ChiefLine conv={conv!} msg={m} />} scrollRef={scroll} padX={16} padY={16} gap={16} />
     </ChatScroller>
   )
 }

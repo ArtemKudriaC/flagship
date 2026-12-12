@@ -12,3 +12,9 @@ test('a live turn is read defensively: missing fields mean done, steps and text 
   assert.equal(live.steps[0].text, 'step 21')
   assert.equal(live.text.length, 8000)
 })
+
+test('live steps drop repeats in a row and keep the last three', async () => {
+  const { liveSteps } = await import('../../src/shared/contract')
+  const st = (text: string) => ({ ts: '', text })
+  assert.deepEqual(liveSteps([st('a'), st('cd'), st('cd'), st('cd'), st('b'), st('c')]).map((x) => x.text), ['cd', 'b', 'c'])
+})

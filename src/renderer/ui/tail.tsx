@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
-import { IDLE_LIVE, toLive, type Lead, type LeadLive, type Message } from '../../shared/contract'
+import { IDLE_LIVE, liveSteps, toLive, type Lead, type LeadLive, type Message } from '../../shared/contract'
 import { send } from '../store'
 import { answeringLine, answeringView, lastOwnerLine, leftToGiveUp, type AnsweringView } from './answering'
 import { Icon } from './icons'
+import { Markdown } from './Markdown'
 import { cx } from './util'
 
 const SLACK_PX = 80
@@ -204,10 +205,10 @@ export function AnsweringRow({ view, name, avatar, variant = 'chat', style, live
         )}
         {showLive ? (
           <div className="answer__live" data-testid="answering-live">
-            {live.steps.slice(-4).map((st, i) => (
+            {liveSteps(live.steps).map((st, i) => (
               <div key={`${st.ts}-${i}`} className="answer__step" data-testid="answering-step">{st.text}</div>
             ))}
-            {live.text && <div className="answer__now answer__text" data-testid="answering-text">{live.text}</div>}
+            {live.text && <div className="answer__now answer__text" data-testid="answering-text"><Markdown text={live.text} rich /></div>}
           </div>
         ) : (
           !line && view.kind === 'working' && view.now && <div className="answer__now" data-testid="answering-now">{view.now}</div>

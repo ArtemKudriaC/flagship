@@ -1,15 +1,16 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import type { Lead, Project } from '../../../shared/contract'
 import { dispatch, set, useStore } from '../../store'
 import { leadAuthor } from '../../../shared/contract-inbox'
 import { mergeMessages } from '../inbox-chat/threads'
-import { Answering, ChatMessage, ChatScroller, Composer } from '../../ui'
+import { Answering, ChatMessage, ChatScroller, Composer, VirtualChatRows } from '../../ui'
 
 export function LeadPanel({ project, lead }: { project: Project; lead: Lead }) {
   const thread = `lead-${project.id}`
   const messages = useStore((s) => s.snap.messages[thread])
   const list = useMemo(() => mergeMessages(messages), [messages])
   const stopped = lead.state === 'stopped'
+  const scroll = useRef<HTMLDivElement>(null)
   const name = lead.name ?? `${project.name} lead`
   return (
     <section className="lead" aria-label={`Talk to the ${name}`} data-testid="lead-panel">
@@ -25,15 +26,16 @@ export function LeadPanel({ project, lead }: { project: Project; lead: Lead }) {
         ) : null}
       </div>
       <ChatScroller
+        key={project.id}
         count={list.length}
         ownLast={list[list.length - 1]?.author === 'owner'}
         resetKey={project.id}
         scrollClassName="lead__log"
-        contentClassName="lead__msgs"
         testid="lead-log"
+        scrollRef={scroll}
         tail={<Answering project={project.id} lead={lead} messages={list} author={leadAuthor(project.id)} name={name} variant="panel" />}
       >
-        {list.map((m) => <ChatMessage key={m.id} msg={m} variant="panel" leadName={name} />)}
+        <VirtualChatRows items={list} keyOf={(m) => m.id} render={(m) => <ChatMessage msg={m} variant="panel" leadName={name} />} scrollRef={scroll} padX={0} padY={0} gap={14} />
       </ChatScroller>
       <div className="lead__compose">
         <Composer
