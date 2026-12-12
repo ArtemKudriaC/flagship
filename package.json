@@ -1,6 +1,6 @@
 {
   "name": "flagship",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "private": true,
   "description": "Flagship: desktop app for squad",
   "main": "out/main/index.cjs",
