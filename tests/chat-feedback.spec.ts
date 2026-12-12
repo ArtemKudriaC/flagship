@@ -143,6 +143,19 @@ test('sending shows the answering row at once and the answer removes it', async 
   await expect(rowEl.locator('[data-testid="answering-text"]')).toHaveText('The limit is set in retry.md')
   await expect(rowEl.locator('[data-testid="answering-now"]')).toHaveCount(0)
   await page.screenshot({ path: path.join(shots, 'answering-live.png') })
+  await expect(rowEl.locator('[data-testid="answering-stop"]')).toHaveCount(0)
+
+  write('lead-live/ai-core.json', {
+    project: 'ai-core', turn: 't10', stream: true, done: false, text: 'Checking the retry limit',
+    steps: [{ ts: minute(3), text: 'Read retry.md' }],
+    todos: [{ id: '1', text: 'Find the limit', status: 'completed' }, { id: '2', text: 'Checking the tests', status: 'in_progress' }, { id: '3', text: 'Answer', status: 'pending' }],
+  })
+  await expect(rowEl.locator('[data-testid="answering-todo"]')).toHaveText(['Find the limit', 'Checking the tests', 'Answer'])
+  await expect(rowEl.locator('[data-testid="answering-todo"]').nth(1)).toHaveAttribute('data-status', 'in_progress')
+  await page.screenshot({ path: path.join(shots, 'answering-stream.png') })
+  const sentBefore: number = await page.evaluate(() => (window as any).__flagship.sent.length)
+  await rowEl.locator('[data-testid="answering-stop"]').click()
+  await expect.poll(() => page.evaluate((n) => (window as any).__flagship.sent.slice(n), sentBefore)).toContain('lead.interrupt')
   write('lead-live/ai-core.json', { project: 'ai-core', steps: [], text: '', done: true })
   await expect(rowEl.locator('[data-testid="answering-live"]')).toHaveCount(0)
 

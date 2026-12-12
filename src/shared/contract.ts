@@ -301,6 +301,7 @@ export interface Snapshot {
   chief: Record<string, ChiefConversation>
   folders: Record<string, FolderInfo>
   improve?: ImproveSummary
+  live?: Record<string, LeadLive>
 }
 
 export function emptySnapshot(): Snapshot {
@@ -351,6 +352,7 @@ export const COMMANDS = {
   'attachment.open': { thread: 's', id: 's', save: 'b?' },
   'attachment.preview': { path: 's' },
   'lead.live': { project: 's' },
+  'lead.interrupt': { project: 's' },
   'secret.store': { id: 's' },
   'secret.useSaved': { id: 's' },
   'thread.rename': { id: 's', title: 's' },
@@ -474,13 +476,24 @@ export type ToRenderer =
   | { t: 'result'; id: number; ok: true; data?: unknown }
   | { t: 'result'; id: number; ok: false; error: CommandError }
 
-export interface LeadLive { steps: { ts: string; text: string }[]; text: string; done: boolean; turn?: string }
+export interface LiveTodo { id: string; text: string; status: 'pending' | 'in_progress' | 'completed' }
+export interface LeadLive { steps: { ts: string; text: string }[]; text: string; done: boolean; turn?: string; todos?: LiveTodo[]; stream?: boolean }
 export const IDLE_LIVE: LeadLive = { steps: [], text: '', done: true }
 
 export function toLive(raw: unknown): LeadLive {
   const r = (raw ?? {}) as Record<string, unknown>
   const steps = Array.isArray(r.steps) ? r.steps.slice(-50).map((x) => ({ ts: String((x as Record<string, unknown>)?.ts ?? ''), text: String((x as Record<string, unknown>)?.text ?? '') })).filter((x) => x.text) : []
-  return { steps, text: String(r.text ?? '').slice(0, 8000), done: r.done !== false, turn: r.turn == null ? undefined : String(r.turn) }
+  const todos = Array.isArray(r.todos)
+    ? r.todos.slice(0, 50).map((x, i) => {
+        const t = (x ?? {}) as Record<string, unknown>
+        const status = t.status === 'in_progress' || t.status === 'completed' ? t.status : 'pending'
+        return { id: String(t.id ?? i + 1), text: String(t.text ?? ''), status } as LiveTodo
+      }).filter((t) => t.text)
+    : undefined
+  const live: LeadLive = { steps, text: String(r.text ?? '').slice(0, 8000), done: r.done !== false, turn: r.turn == null ? undefined : String(r.turn) }
+  if (todos) live.todos = todos
+  if (r.stream === true) live.stream = true
+  return live
 }
 
 export const liveSteps = (steps: LeadLive['steps']): LeadLive['steps'] => steps.filter((st, i) => st.text !== steps[i - 1]?.text).slice(-3)

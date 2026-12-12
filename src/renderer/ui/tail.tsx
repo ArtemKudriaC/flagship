@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { IDLE_LIVE, liveSteps, toLive, type Lead, type LeadLive, type Message } from '../../shared/contract'
-import { send } from '../store'
+import { send, useStore } from '../store'
 import { answeringLine, answeringView, lastOwnerLine, leftToGiveUp, type AnsweringView } from './answering'
 import { Icon } from './icons'
 import { Markdown } from './Markdown'
@@ -176,9 +176,23 @@ interface RowProps {
   style?: CSSProperties
 }
 
-export function AnsweringRow({ view, name, avatar, variant = 'chat', style, live = IDLE_LIVE }: RowProps & { live?: LeadLive }) {
+function LiveTodos({ todos }: { todos: NonNullable<LeadLive['todos']> }) {
+  return (
+    <ul className="answer__todos" data-testid="answering-todos">
+      {todos.map((t) => (
+        <li key={t.id} className={cx('answer__todo', `answer__todo--${t.status}`)} data-testid="answering-todo" data-status={t.status}>
+          <span className="answer__tick" aria-hidden>{t.status === 'completed' && <Icon name="check" size={10} />}</span>
+          <span>{t.text}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function AnsweringRow({ view, name, avatar, variant = 'chat', style, live = IDLE_LIVE, onStop }: RowProps & { live?: LeadLive; onStop?: () => void }) {
   const line = answeringLine(view, name)
-  const showLive = !line && view.kind === 'working' && !live.done && (live.steps.length > 0 || !!live.text)
+  const todos = live.todos?.filter((t) => t.text) ?? []
+  const showLive = !line && (view.kind === 'working' || !!live.stream) && !live.done && (live.steps.length > 0 || !!live.text || todos.length > 0)
   return (
     <div className={cx('answer', `answer--${variant}`)} role="status" style={style} data-testid="answering-row" data-kind={view.kind}>
       {variant !== 'panel' && <span className="answer__mark">{avatar}</span>}
@@ -197,6 +211,11 @@ export function AnsweringRow({ view, name, avatar, variant = 'chat', style, live
                   <i />
                   <i />
                 </span>
+                {live.stream && !live.done && onStop && (
+                  <button type="button" className="answer__stop" onClick={onStop} aria-label="Stop" title="Stop" data-testid="answering-stop">
+                    <Icon name="stop" size={12} />
+                  </button>
+                )}
               </>
             ) : (
               <span className="answer__muted" data-testid="answering-line">No answer yet</span>
@@ -208,6 +227,7 @@ export function AnsweringRow({ view, name, avatar, variant = 'chat', style, live
             {liveSteps(live.steps).map((st, i) => (
               <div key={`${st.ts}-${i}`} className="answer__step" data-testid="answering-step">{st.text}</div>
             ))}
+            {todos.length > 0 && <LiveTodos todos={todos} />}
             {live.text && <div className="answer__now answer__text" data-testid="answering-text"><Markdown text={live.text} rich /></div>}
           </div>
         ) : (
@@ -230,9 +250,10 @@ interface AnsweringProps {
 }
 
 export function useLeadLive(project: string | undefined, on: boolean): LeadLive {
+  const pushed = useStore((s) => (project ? s.snap.live?.[project] : undefined))
   const [live, setLive] = useState<LeadLive>(IDLE_LIVE)
   useEffect(() => {
-    if (!project || !on) {
+    if (!project || !on || pushed) {
       setLive(IDLE_LIVE)
       return
     }
@@ -249,12 +270,13 @@ export function useLeadLive(project: string | undefined, on: boolean): LeadLive 
       stop = true
       clearTimeout(timer)
     }
-  }, [project, on])
-  return live
+  }, [project, on, !!pushed])
+  return pushed ? toLive(pushed) : live
 }
 
 export function Answering({ project, lead, messages, author, name, avatar, variant, style }: AnsweringProps) {
   const view = useAnswering(lead, messages, author)
   const live = useLeadLive(project, view?.kind === 'working')
-  return view ? <AnsweringRow view={view} name={name} avatar={avatar} variant={variant} style={style} live={live} /> : null
+  const onStop = project ? () => void send({ name: 'lead.interrupt', args: { project } }) : undefined
+  return view ? <AnsweringRow view={view} name={name} avatar={avatar} variant={variant} style={style} live={live} onStop={onStop} /> : null
 }
