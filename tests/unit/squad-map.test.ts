@@ -139,3 +139,12 @@ test('the thread squad lead-chat returned wins over the snapshot guess', () => {
   const { refs: r } = buildSnapshot(inp, '/root')
   assert.equal(r.leadThreads.get('app'), 't2')
 })
+
+test('a worker permission ask is a question with its three buttons, even when it names a key', () => {
+  const inp = input()
+  const raw = inp.snapshot as unknown as { asks: { project: string; items: object[] }[] }
+  raw.asks.push({ project: 'app', items: [{ id: 'q9', kind: 'permission', ts: '2026-12-12T21:00:00Z', project: 'app', card: 'a', question: 'Allow: Bash(echo $GEMINI_API_KEY) in app', options: ['Allow once', 'Always for this project', 'No'], default: 'No', link: '', status: 'open' }] })
+  const ask = buildSnapshot(inp, '/root').snap.asks.q9
+  assert.equal(ask.kind, 'question')
+  assert.deepEqual(ask.options, ['Allow once', 'Always for this project', 'No'])
+})
